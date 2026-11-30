@@ -21,7 +21,8 @@ const title = outcome.kind === 'results' && outcome.city
 
 <Base title={`${title} · ${siteConfig.brandName}`} description="Search tattoo artists in Phoenix, AZ and Fort Walton Beach, FL.">
   <main class="mx-auto max-w-5xl px-6 py-12">
-    <h1 class="mb-6 text-4xl font-bold">Search artists</h1>
+    <h1 class="mb-2 text-4xl font-bold">Search artists</h1>
+    <p class="mb-6 max-w-2xl text-white/80">Browse work in either city. Send a booking request from an artist’s profile. The artist must confirm it; there is no payment on this site.</p>
     <Flash />
     <form action="/search" method="get" class="mb-10 grid gap-4 rounded-3xl border border-white/10 bg-white/5 p-5 md:grid-cols-4" role="search">
       <label class="md:col-span-2">City, ZIP, name, or style
@@ -39,7 +40,10 @@ const title = outcome.kind === 'results' && outcome.city
           {STYLES.map((item) => <option value={item.slug} selected={style === item.slug}>{item.name}</option>)}
         </select>
       </label>
-      <button class="rounded-full bg-ink px-5 py-3 font-semibold md:col-span-4 md:w-fit" type="submit">Search</button>
+      <div class="flex flex-wrap items-center gap-4 md:col-span-4">
+        <button class="rounded-full bg-ink px-5 py-3 font-semibold" type="submit">Search</button>
+        <a href="/search" class="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">Clear search and filters</a>
+      </div>
     </form>
 
     {
@@ -59,9 +63,13 @@ const title = outcome.kind === 'results' && outcome.city
     }
     {
       outcome.kind === 'blocked' && (
-        <p class="text-lg">
-          We don’t list {outcome.place}. This directory is only Phoenix, AZ and Fort Walton Beach, FL.
-        </p>
+        <section class="rounded-3xl border border-white/10 p-6" aria-labelledby="outside-city-title">
+          <h2 id="outside-city-title" class="mb-2 text-2xl font-semibold">Outside our service area</h2>
+          <p class="mb-4 text-white/80">We don’t list {outcome.place}. We only serve Phoenix, AZ and Fort Walton Beach, FL.</p>
+          <div class="flex flex-wrap gap-4">
+            {CITIES.map((item) => <a class="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" href={cityPath(item.slug)}>Browse {item.name}, {item.state}</a>)}
+          </div>
+        </section>
       )
     }
     {
@@ -75,7 +83,13 @@ const title = outcome.kind === 'results' && outcome.city
           </p>
           {
             outcome.results.length === 0 ? (
-              <p>No published artists matched. Try one of the city pages.</p>
+              <section class="rounded-3xl border border-white/10 p-6" aria-labelledby="empty-results-title">
+                <h2 id="empty-results-title" class="mb-2 text-2xl font-semibold">No matching artists</h2>
+                <p class="mb-4 text-white/80">No published artists match your search. Clear the filters or browse a supported city. We won’t show a different location as a match.</p>
+                <div class="flex flex-wrap gap-4">
+                  {CITIES.map((item) => <a class="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" href={cityPath(item.slug)}>Browse {item.name}, {item.state}</a>)}
+                </div>
+              </section>
             ) : (
               <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {outcome.results.map((card) => <ArtistCard card={card} />)}
