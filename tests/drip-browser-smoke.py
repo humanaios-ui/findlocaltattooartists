@@ -10,7 +10,7 @@ with sync_playwright() as p:
             assert response and response.ok, route
             guide = page.locator("[data-flta-guide]")
             expect(guide).to_have_count(1)
-            assert not guide.get_attribute("open")
+            assert guide.get_attribute("open") is None
             trigger = guide.locator("summary")
             trigger.focus()
             page.keyboard.press("Enter")
@@ -20,6 +20,10 @@ with sync_playwright() as p:
             page.keyboard.press("Escape")
             expect(guide.locator(".guide-panel")).not_to_be_visible()
             expect(trigger).to_be_focused()
+            trigger.click()
+            expect(guide.locator(".guide-panel")).to_be_visible()
+            page.mouse.click(width - 2, 2)
+            expect(guide.locator(".guide-panel")).not_to_be_visible()
         for route, label in [("/search?q=Miami", "Outside service area"), ("/artists/nonexistent-drip-fixture", "Artist not found"), ("/bookings/nonexistent-drip-fixture", "Request not found")]:
             page.goto(BASE + route, wait_until="domcontentloaded")
             guide = page.locator("[data-flta-guide]")
