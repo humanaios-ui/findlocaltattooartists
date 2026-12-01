@@ -1,30 +1,14 @@
 ---
-import { CITIES, cityPath } from '../lib/cities';
+import { CITIES } from '../lib/cities';
+import { guideNavigation } from '../lib/guide-navigation';
 
 const role = Astro.locals.user?.role;
 const path = Astro.url.pathname;
 const demo = Astro.locals.demo === true;
-const groups = [
-  { title: 'Explore', links: [
-    { href: '/', label: 'Home', detail: 'Start here' },
-    { href: '/search', label: 'Find an artist', detail: 'Search styles and portfolios' },
-    ...CITIES.map(city => ({ href: cityPath(city.slug), label: city.name, detail: city.stateName })),
-  ] },
-  { title: 'Participate', links: role === 'artist'
-    ? [{ href: '/artist/dashboard', label: 'Your listing', detail: 'Manage your work and requests' }]
-    : role === 'admin'
-      ? [{ href: '/admin', label: 'Moderation', detail: 'Review listings' }]
-      : [{ href: '/artist/signup', label: 'List your work', detail: 'Join as an artist' },
-         { href: '/artist/login', label: 'Artist login', detail: 'Access your listing' }] },
-  { title: 'Understand', links: [
-    { href: '/terms', label: 'Terms', detail: 'Draft — pending legal review' },
-    { href: '/privacy', label: 'Privacy', detail: 'Draft — pending legal review' },
-  ] },
-];
-const here = groups.flatMap(group => group.links).find(link => link.href === path)?.label;
+const { groups, here } = guideNavigation(role, path);
 ---
 <details class="flta-guide" data-flta-guide>
-  <summary class="guide-trigger" aria-label="FLTA site guide">
+  <summary class="guide-trigger" aria-label="DRIP site guide">
     <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" focusable="false">
       <circle cx="24" cy="24" r="21" fill="#171717" stroke="#e6b7a9" stroke-width="1.5"/>
       <circle cx="24" cy="24" r="17" fill="none" stroke="#9f1239" stroke-width="1"/>
@@ -32,11 +16,11 @@ const here = groups.flatMap(group => group.links).find(link => link.href === pat
       <path d="M24 15c-5 5-8 9-8 12a8 8 0 0 0 16 0c0-3-3-7-8-12Z" fill="#9f1239" stroke="#f5e7da" stroke-width="1.1"/>
       <path d="M20 28c1.4 2 3 3 4 3s2.6-1 4-3" fill="none" stroke="#f5e7da" stroke-width="1.2" stroke-linecap="round"/>
     </svg>
-    <span>Site guide</span>
+    <span>DRIP · Site guide</span>
   </summary>
-  <nav class="guide-panel" aria-label="FLTA guide destinations">
+  <nav class="guide-panel" aria-label="DRIP guide destinations">
     <div class="guide-heading">
-      <p class="guide-title">Your tattoo guide</p>
+      <p class="guide-title">DRIP · Your tattoo guide</p>
       <p class="guide-muted">Choose your next step.</p>
       {here && <p class="guide-muted">You are here: {here}</p>}
     </div>
@@ -59,7 +43,7 @@ const here = groups.flatMap(group => group.links).find(link => link.href === pat
         <p>Booking is a request. The artist must confirm. Email delivery is not verified here. No payments on this site.</p>
       </div>
     </div>
-    <button type="button" class="guide-close" data-guide-close>Close guide</button>
+    <button type="button" class="guide-close" data-guide-close hidden>Close guide</button>
   </nav>
 </details>
 <script>
@@ -70,7 +54,11 @@ const here = groups.flatMap(group => group.links).find(link => link.href === pat
     guide.open = false;
     trigger?.focus();
   };
-  guide?.querySelector('[data-guide-close]')?.addEventListener('click', close);
+  const closeButton = guide?.querySelector<HTMLButtonElement>('[data-guide-close]');
+  if (closeButton) {
+    closeButton.hidden = false;
+    closeButton.addEventListener('click', close);
+  }
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && guide?.open && guide.contains(document.activeElement)) {
       event.preventDefault();

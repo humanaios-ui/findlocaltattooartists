@@ -1,11 +1,11 @@
-# FLTA Witness Guide E0 — proposed, not release-approved
+# FLTA Witness Guide E0 — DRIP — proposed, not release-approved
 
 ## Source and boundary
 
 - Witness Navigator v3.2: https://github.com/humanaios-ui/lasting-light-ai/blob/cee0b82014e91a8b3b4e4db7372bf29dacb91f69/public/witness-nav.js (blob 54bfacd5feb58fe0f91777da074ff78418e8ccb7).
 - FLTA baseline: df1e5c46f909e1e62351dd5f5eb4ba5303c96f2f.
 - Figma published prototype supplied by owner: https://skew-beam-81147771.figma.site/ — retrieval failed; exact visual parity UNKNOWN.
-- Original SVG ink-drop/compass is a provisional design, not an approved brand asset.
+- Original SVG ink-drop/compass is a provisional design, not an approved brand asset. DRIP is the owner-selected prototype name.
 - Global means site-wide on pages using Base.astro; not global marketplace coverage. Existing two-city restriction remains.
 
 Transfer the fixed lower-left entry, grouped destinations and current-page marker. Do not transfer simulated calibration scores, claims of live system observability, telemetry, conversation storage, external model calls or authority. Guide starts closed on each document; persistent availability is not persistent memory. Use ordinary links; server authorization remains authoritative. No new services, dependencies, permissions, transactions or deployment.
@@ -22,7 +22,7 @@ Transfer the fixed lower-left entry, grouped destinations and current-page marke
 | G06 | Demo vs non-demo | Fictional artists labeled in demo only; no live supply claim |
 | G07 | Booking pending, confirmed, email accepted, email failure | Guide never infers delivery or booking success; existing booking record remains authoritative |
 | G08 | 320px viewport, landscape, keyboard zoom and reduced motion | Guide usable, scrollable, dismissible; verify no essential controls obscured |
-| G09 | Disable JS | Native disclosure and links remain usable (extra close button and Escape enhancement require JS) |
+| G09 | Disable JS | Native disclosure and links remain usable; enhanced close button is hidden without JS, and Escape enhancement requires JS |
 | G10 | Network and storage inspection | No guide-specific network calls, storage, tracking or sensitive data collection |
 | G11 | npm run check; npm test; npm run build | All pass on pinned branch; no regression in existing workflows |
 | G12 | Independent guest and artist navigation task, compare baseline | Record completion, wrong turns, time and any false claims; do not infer benefit from presence of avatar |
