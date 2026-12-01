@@ -14,7 +14,7 @@ if (!view) Astro.response.status = 404;
 const open = view && (view.booking.status === 'requested' || view.booking.status === 'confirmed');
 ---
 
-<Base title={`Booking request · ${siteConfig.brandName}`}>
+<Base guideContext={view ? 'booking-found' : 'booking-missing'} title={`Booking request · ${siteConfig.brandName}`}>
   <main class="mx-auto max-w-2xl px-6 py-12">
     {
       !view ? (

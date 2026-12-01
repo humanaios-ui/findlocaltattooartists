@@ -19,7 +19,7 @@ const title = outcome.kind === 'results' && outcome.city
   : 'Search';
 ---
 
-<Base title={`${title} · ${siteConfig.brandName}`} description="Search tattoo artists in Phoenix, AZ and Fort Walton Beach, FL.">
+<Base guideContext={outcome.kind === 'picker' ? 'search-picker' : outcome.kind === 'blocked' ? 'search-blocked' : outcome.results.length === 0 ? 'search-empty' : 'search-results'} title={`${title} · ${siteConfig.brandName}`} description="Search tattoo artists in Phoenix, AZ and Fort Walton Beach, FL.">
   <main class="mx-auto max-w-5xl px-6 py-12">
     <h1 class="mb-2 text-4xl font-bold">Search artists</h1>
     <p class="mb-6 max-w-2xl text-white/80">Browse work in either city. Send a booking request from an artist’s profile. The artist must confirm it; there is no payment on this site.</p>

@@ -16,7 +16,7 @@ if (!profile) Astro.response.status = 404;
 const title = profile ? `${profile.listing.displayName} · ${profile.cityLabel}` : 'Artist not found';
 ---
 
-<Base title={`${title} · ${siteConfig.brandName}`} description={profile?.listing.bio ?? 'This listing is not public.'}>
+<Base guideContext={profile ? 'profile-found' : 'profile-missing'} title={`${title} · ${siteConfig.brandName}`} description={profile?.listing.bio ?? 'This listing is not public.'}>
   <main class="mx-auto max-w-5xl px-6 py-12">
     {
       !profile ? (
