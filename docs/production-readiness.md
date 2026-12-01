@@ -31,6 +31,8 @@ Use the published Figma demo as a visual reference, not deployable code. First s
 
 ## Deployment guard
 
+Cloudflare preview builds must also execute `DEPLOY_TARGET=cloudflare npm run build`, followed by `npx wrangler preview`. Do not replace the preview command with a production deploy. The repository Wrangler configuration sets `FLTA_DEMO=0` for previews; leave production database and mail credentials out of preview build variables and Preview Base. Configure only isolated staging resources and restrict preview access before functional testing. Until then, dynamic routes are expected to fail closed rather than display fictional artists. Verify generated Wrangler configuration, preview deployment and dynamic routes separately from the CI build. Retain production runtime variables and secrets when reviewing deployment settings; do not merge until the owner reviews configuration parity.
+
 Cloudflare build uses DEPLOY_TARGET=cloudflare. GitHub Pages is not the production host. Runtime secrets remain in hosting settings; build-time public configuration is separate. Verify actual deployment SHA, domain activation, Auth Site URL/redirects, verified sending-domain DNS and delivery for the configured application mail provider (Resend or Postmark), and Supabase Auth SMTP configuration and confirmation delivery independently before launch. Disable obsolete Pages publishing only with owner approval. Never load demo data into production.
 
 Do not mark any R case PASS solely from this document or from a different environment. Owner decides release, not the builder or Witness.
