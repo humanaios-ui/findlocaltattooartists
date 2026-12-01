@@ -31,6 +31,6 @@ Use the published Figma demo as a visual reference, not deployable code. First s
 
 ## Deployment guard
 
-Cloudflare build uses DEPLOY_TARGET=cloudflare. GitHub Pages is not the production host. Runtime secrets remain in hosting settings; build-time public configuration is separate. Verify actual deployment SHA, domain activation, Auth Site URL/redirects, Resend DNS and SMTP before launch. Disable obsolete Pages publishing only with owner approval. Never load demo data into production.
+Cloudflare build uses DEPLOY_TARGET=cloudflare. GitHub Pages is not the production host. Runtime secrets remain in hosting settings; build-time public configuration is separate. Verify actual deployment SHA, domain activation, Auth Site URL/redirects, verified sending-domain DNS and delivery for the configured application mail provider (Resend or Postmark), and Supabase Auth SMTP configuration and confirmation delivery independently before launch. Disable obsolete Pages publishing only with owner approval. Never load demo data into production.
 
 Do not mark any R case PASS solely from this document or from a different environment. Owner decides release, not the builder or Witness.
