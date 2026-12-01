@@ -33,6 +33,7 @@ const MESSAGES: Record<string, string> = {
   "email-failed": "Check your booking status. Email delivery could not be verified.",
   saved: "Saved.",
   sent: "Check your booking status. Email delivery is not verified.",
+  "report-sent": "Report submission status cannot be verified from this notice.",
   updated: "Updated.",
 };
 

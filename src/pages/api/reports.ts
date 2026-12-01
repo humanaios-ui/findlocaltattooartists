@@ -21,7 +21,7 @@ export const POST: APIRoute = async (context) => {
       email: formText(form, "email"),
       reason: formText(form, "reason"),
     });
-    return redirect(`/artists/${formText(form, "slug")}?notice=sent`);
+    return redirect(`/artists/${formText(form, "slug")}?notice=report-sent`);
   } catch (error) {
     return fail(error, back);
   }
