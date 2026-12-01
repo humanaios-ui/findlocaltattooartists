@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import WitnessGuide from '../components/WitnessGuide.astro';
 import { siteConfig, resolveSiteUrl } from '../config/site';
 import { CITIES, cityPath } from '../lib/cities';
 
@@ -60,7 +61,7 @@ const canonical = new URL(Astro.url.pathname, resolveSiteUrl({ PUBLIC_SITE_URL: 
       </div>
     </header>
     <slot />
-    <footer class="border-t border-white/10 px-6 py-10 text-sm text-white/70">
+    <footer class="border-t border-white/10 px-6 pt-10 pb-24 text-sm text-white/70">
       <div class="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p>{siteConfig.brandName}</p>
         <nav class="flex flex-wrap gap-4">
@@ -74,5 +75,6 @@ const canonical = new URL(Astro.url.pathname, resolveSiteUrl({ PUBLIC_SITE_URL: 
         Two cities only: Phoenix, AZ and Fort Walton Beach, FL. A booking is a request the artist confirms. This site does not take payment.
       </p>
     </footer>
+    <WitnessGuide />
   </body>
 </html>
