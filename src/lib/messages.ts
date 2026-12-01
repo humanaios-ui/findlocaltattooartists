@@ -30,9 +30,10 @@ const MESSAGES: Record<string, string> = {
   rate: "Too many attempts. Wait a while and try again.",
   captcha: "The human check failed. Try again.",
   server: "Something went wrong. Try again.",
-  "email-failed": "The request was saved, but the email could not be sent.",
+  "email-failed": "Check your booking status. Email delivery could not be verified.",
   saved: "Saved.",
-  sent: "Request sent. The artist has it, and a copy is in your email.",
+  sent: "Check your booking status. Email delivery is not verified.",
+  "report-sent": "Report submission status cannot be verified from this notice.",
   updated: "Updated.",
 };
 
