@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 
+import DripNextSteps from '../../components/DripNextSteps.astro';
 import Flash from '../../components/Flash.astro';
 import Base from '../../layouts/Base.astro';
 import { cityLabel } from '../../lib/cities';
@@ -67,8 +68,13 @@ const live = listing?.published && listing.moderationStatus === 'approved';
           </div>
           <form id="portfolio-upload" method="post" action="/api/portfolio" enctype="multipart/form-data" class="mt-6 grid max-w-xl gap-3">
             <label>Image
-              <input required type="file" name="file" accept="image/*" class="mt-1 block w-full" />
+              <input required type="file" name="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="mt-1 block w-full" aria-describedby="portfolio-format-help" />
+              <span id="portfolio-format-help" class="mt-1 block text-sm text-white/70">JPG/JPEG, PNG or WebP. Browser decoding is required. Up to 12 images per listing; each is converted to WebP, max 1.5 MB after compression. HEIC, PDF, video and website imports are not supported yet.</span>
             </label>
+            <figure data-local-preview hidden class="rounded-2xl border border-white/20 p-3">
+              <img data-local-image alt="Selected local portfolio image" class="max-h-64 w-full object-contain" />
+              <figcaption class="mt-2 text-sm text-white/70">Local preview only — not uploaded, approved or public.</figcaption>
+            </figure>
             <label>Description
               <input required minlength="3" name="alt" class="mt-1 w-full rounded-2xl border border-white/20 bg-black px-4 py-3" />
             </label>
@@ -90,11 +96,16 @@ const live = listing?.published && listing.moderationStatus === 'approved';
         </section>
       )
     }
+    <DripNextSteps />
   </main>
 </Base>
 
 <script>
   import { bindPortfolioUpload } from '../../scripts/compress';
+  import { bindLocalPortfolioPreview } from '../../scripts/local-portfolio-preview';
   const form = document.querySelector<HTMLFormElement>('#portfolio-upload');
-  if (form) bindPortfolioUpload(form);
+  if (form) {
+    bindPortfolioUpload(form);
+    bindLocalPortfolioPreview(form);
+  }
 </script>

@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 
+import DripNextSteps from '../../components/DripNextSteps.astro';
 import Flash from '../../components/Flash.astro';
 import Base from '../../layouts/Base.astro';
 import { CITIES } from '../../lib/cities';
@@ -18,10 +19,11 @@ const field = 'mt-1 w-full rounded-2xl border border-white/20 bg-black px-4 py-3
 ---
 
 <Base title={`Edit listing · ${siteConfig.brandName}`}>
-  <main class="mx-auto max-w-2xl px-6 py-12">
+  <main class="mx-auto max-w-5xl px-6 py-12">
     <h1 class="mb-6 text-4xl font-bold">{listing ? 'Edit listing' : 'Create listing'}</h1>
     <Flash />
-    <form method="post" action="/api/listings" class="mt-6 grid gap-4">
+    <div class="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <form id="artist-listing-editor" method="post" action="/api/listings" class="grid min-w-0 gap-4">
       <label>Name
         <input required minlength="2" maxlength="80" name="display_name" value={listing?.displayName ?? ''} class={field} />
       </label>
@@ -67,7 +69,32 @@ const field = 'mt-1 w-full rounded-2xl border border-white/20 bg-black px-4 py-3
         <input type="checkbox" name="published" checked={!listing || listing.published} />
         <span>Show this listing publicly after a moderator approves it.</span>
       </label>
+      <DripNextSteps />
       <button class="w-fit rounded-full bg-ink px-5 py-3 font-semibold" type="submit">Save listing</button>
     </form>
+    <aside aria-labelledby="listing-preview-title" class="min-w-0 rounded-3xl border border-white/20 bg-white/5 p-5 lg:sticky lg:top-6">
+      <h2 id="listing-preview-title" class="text-xl font-semibold">Live public profile preview</h2>
+      <p class="mt-2 text-sm text-white/70">Private draft preview. Saving is separate from moderator approval and public visibility. Only public-facing fields are mirrored here.</p>
+      <article class="mt-5 space-y-3 break-words rounded-2xl border border-white/10 p-4" data-profile-preview>
+        <h3 class="text-2xl font-semibold" data-preview="name">{listing?.displayName || "Artist name"}</h3>
+        <p class="text-white/70" data-preview="location">{CITIES.find(city => city.slug === listing?.citySlug)?.name ?? CITIES[0]?.name}</p>
+        <p class="text-white/80" data-preview="styles">{STYLES.filter(style => listing?.styleSlugs.includes(style.slug)).map(style => style.name).join(" · ") || "Choose your specialties"}</p>
+        <p class="text-white/70" data-preview="hours">{listing?.hours || "By appointment"}</p>
+        <p class="whitespace-pre-wrap text-white/90" data-preview="bio">{listing?.bio || "Your artist biography"}</p>
+        <p class="text-sm text-white/70" data-preview="phone" hidden></p>
+        <h4 class="pt-2 font-semibold">Portfolio</h4>
+        <p class="text-sm text-white/70">Approved images only appear publicly. Manage and preview uploads after saving your listing.</p>
+        <a href="/artist/dashboard" class="text-sm text-ink underline">Manage portfolio</a>
+      </article>
+      <noscript><p class="mt-3 text-sm">Live mirroring requires JavaScript. You can still save your listing.</p></noscript>
+    </aside>
+    </div>
   </main>
 </Base>
+
+<script>
+  import { bindListingPreview } from '../../scripts/listing-preview';
+  const form = document.querySelector<HTMLFormElement>('#artist-listing-editor');
+  const preview = document.querySelector<HTMLElement>('[data-profile-preview]');
+  if (form && preview) bindListingPreview(form, preview);
+</script>

@@ -12,7 +12,7 @@ function blobFromCanvas(canvas: HTMLCanvasElement, quality: number): Promise<Blo
 
 export async function compressToWebp(file: File): Promise<Blob> {
   if (file.size < 100) throw new Error("That file is empty or too small to be a photo.");
-  if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Choose a JPG, PNG or WebP image.");
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
