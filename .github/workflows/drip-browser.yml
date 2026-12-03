@@ -1,0 +1,44 @@
+name: DRIP local browser acceptance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/drip-browser-smoke.py'
+      - '.github/workflows/drip-browser.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run build
+      - run: pip install playwright==1.56.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Start isolated local synthetic demo and test
+        env:
+          FLTA_DEMO: '1'
+          HOST: '127.0.0.1'
+          PORT: '4321'
+          SESSION_SECRET: local-browser-test-only-not-a-production-secret
+        run: |
+          node dist/server/entry.mjs > "$RUNNER_TEMP/flta-browser.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4321/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python tests/drip-browser-smoke.py

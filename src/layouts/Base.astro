@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import WitnessGuide from '../components/WitnessGuide.astro';
+import type { GuideContext } from '../lib/guide-navigation';
 import { siteConfig, resolveSiteUrl } from '../config/site';
 import { CITIES, cityPath } from '../lib/cities';
 
@@ -8,9 +9,10 @@ interface Props {
   title: string;
   description?: string;
   overlay?: boolean;
+  guideContext?: GuideContext;
 }
 
-const { title, description = siteConfig.description, overlay = false } = Astro.props;
+const { title, description = siteConfig.description, overlay = false, guideContext } = Astro.props;
 const user = Astro.locals.user;
 const showDemo = Astro.locals.demo === true;
 const canonical = new URL(Astro.url.pathname, resolveSiteUrl({ PUBLIC_SITE_URL: import.meta.env.PUBLIC_SITE_URL }));
@@ -75,6 +77,6 @@ const canonical = new URL(Astro.url.pathname, resolveSiteUrl({ PUBLIC_SITE_URL: 
         Two cities only: Phoenix, AZ and Fort Walton Beach, FL. A booking is a request the artist confirms. This site does not take payment.
       </p>
     </footer>
-    <WitnessGuide />
+    <WitnessGuide context={guideContext} />
   </body>
 </html>

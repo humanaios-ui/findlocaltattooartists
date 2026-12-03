@@ -20,3 +20,27 @@ describe('DRIP navigation evidence boundary', () => {
     expect(guideNavigation(undefined, '/unknown-city').here).toBeUndefined();
   });
 });
+
+describe('DRIP contextual help', () => {
+  it.each([
+    ['search-picker', 'Choose a city'],
+    ['search-blocked', 'Outside service area'],
+    ['search-empty', 'No matching artists'],
+    ['search-results', 'Search results'],
+    ['profile-found', 'Artist profile'],
+    ['profile-missing', 'Artist not found'],
+    ['booking-found', 'Booking request'],
+    ['booking-missing', 'Request not found'],
+  ] as const)('uses the server outcome %s', (context, label) => {
+    expect(guideNavigation(undefined, '/private-token', context).here).toBe(label);
+    expect(JSON.stringify(guideNavigation(undefined, '/private-token', context))).not.toContain('private-token');
+  });
+  it('does not treat an unrecognized context as evidence', () => {
+    expect(guideNavigation(undefined, '/bookings/secret-token').here).toBeUndefined();
+  });
+  it('offers existing artist-only task links without granting access', () => {
+    expect(links('artist').map(l => l.href)).toContain('/artist/bookings');
+    expect(links('artist').map(l => l.href)).toContain('/artist/listing');
+    expect(links(undefined).map(l => l.href)).not.toContain('/artist/bookings');
+  });
+});
