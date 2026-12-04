@@ -49,7 +49,13 @@ export function createHandler(artwork) {
         status,
         headers: {...COMMON, 'content-type': type, 'content-length': String(byteLength(body)), ...extra},
       });
-      if (url.username || url.password || url.host !== HOST) return reply('Not found', 404);
+      if (url.username || url.password) return reply('Not found', 404);
+      const apex = `${CANONICAL}${url.pathname}${url.search}`;
+      if (url.host === `www.${HOST}` && (url.protocol === 'http:' || url.protocol === 'https:') && (request.method === 'GET' || request.method === 'HEAD')) {
+        if (new URL(apex).host !== HOST) return reply('Not found', 404);
+        return reply('', 301, 'text/plain; charset=utf-8', {location: apex});
+      }
+      if (url.host !== HOST) return reply('Not found', 404);
       if (url.protocol === 'http:' && (request.method === 'GET' || request.method === 'HEAD')) {
         const location = `${CANONICAL}${url.pathname}${url.search}`;
         if (new URL(location).host !== HOST) return reply('Not found', 404);
