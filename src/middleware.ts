@@ -4,10 +4,14 @@ import { verifySession } from "./lib/auth/session";
 import { siteConfig } from "./config/site";
 import { demoAllowed, readEnv, resolveMode, sessionSecret } from "./lib/mode";
 import { getRepository } from "./lib/repository";
+import { NOINDEX, readBuildRobotsEnv, shouldNoindex } from "./lib/robots";
 
 function plain(status: number, message: string): Response {
   const body = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${siteConfig.brandName}</title><body style="font-family:sans-serif;background:#070708;color:#fff;padding:2rem"><h1>${siteConfig.brandName}</h1><p>${message}</p></body></html>`;
-  return new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8" } });
+  return new Response(body, {
+    status,
+    headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": NOINDEX },
+  });
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -53,5 +57,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next();
   response.headers.set("x-content-type-options", "nosniff");
   response.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  // Only the canonical host is indexable. Static pages are covered by the meta tag in the layout.
+  if (
+    !context.isPrerendered &&
+    shouldNoindex({
+      prerendered: false,
+      urlHostname: context.url.hostname,
+      hostHeader: context.request.headers.get("host"),
+      siteEnv: { PUBLIC_SITE_URL: env.PUBLIC_SITE_URL },
+      buildEnv: readBuildRobotsEnv(),
+    })
+  ) {
+    response.headers.set("x-robots-tag", NOINDEX);
+  }
   return response;
 });

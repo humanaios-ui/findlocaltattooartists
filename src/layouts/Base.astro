@@ -4,6 +4,7 @@ import WitnessGuide from '../components/WitnessGuide.astro';
 import type { GuideContext } from '../lib/guide-navigation';
 import { siteConfig, resolveSiteUrl } from '../config/site';
 import { CITIES, cityPath } from '../lib/cities';
+import { NOINDEX, readBuildRobotsEnv, shouldNoindex } from '../lib/robots';
 
 interface Props {
   title: string;
@@ -15,7 +16,16 @@ interface Props {
 const { title, description = siteConfig.description, overlay = false, guideContext } = Astro.props;
 const user = Astro.locals.user;
 const showDemo = Astro.locals.demo === true;
-const canonical = new URL(Astro.url.pathname, resolveSiteUrl({ PUBLIC_SITE_URL: import.meta.env.PUBLIC_SITE_URL }));
+const siteEnv = { PUBLIC_SITE_URL: import.meta.env.PUBLIC_SITE_URL };
+const canonical = new URL(Astro.url.pathname, resolveSiteUrl(siteEnv));
+// Only the canonical host is indexable. Other hosts (vercel.app, workers.dev, previews) get noindex.
+const noindex = shouldNoindex({
+  prerendered: Astro.isPrerendered,
+  urlHostname: Astro.url.hostname,
+  hostHeader: Astro.isPrerendered ? null : Astro.request.headers.get('host'),
+  siteEnv,
+  buildEnv: readBuildRobotsEnv(),
+});
 ---
 
 <!doctype html>
@@ -25,6 +35,7 @@ const canonical = new URL(Astro.url.pathname, resolveSiteUrl({ PUBLIC_SITE_URL: 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.href} />
+    {noindex && <meta name="robots" content={NOINDEX} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
   </head>
