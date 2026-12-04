@@ -1,6 +1,6 @@
 # Deploy
 
-The canonical domain is not chosen. This file does not change DNS, GitHub Pages, Cloudflare, or Vercel accounts. GitHub Pages is not the host for this app: auth, uploads, and booking requests need a server. Leave GitHub Pages as it is until a human points the chosen domain at a real deploy and, only then, adds a redirect.
+The canonical domain is https://findlocaltattooartists.com, set in `src/config/site.ts`. Production runs on Cloudflare Workers; what is routed where today, and how to roll back, is in [runtime.md](runtime.md). This file does not change DNS, GitHub Pages, Cloudflare routes, or Vercel accounts. GitHub Pages is not a host for this app: auth, uploads, and booking requests need a server.
 
 `src/config/site.ts` holds the brand name and the default site URL. Set `PUBLIC_SITE_URL` in the host if a preview should use a different origin.
 
@@ -46,7 +46,9 @@ Do not set `FLTA_DEMO=1` on the public host. Without Supabase keys, a non-local 
 
 ## Cloudflare
 
-In the Workers / Pages project:
+The marketplace is the Worker `findlocaltattooartists`, built from this repo by the Cloudflare dashboard's Git integration. The dashboard owns its build command and its production variables and secrets. Do not copy those into the repo. As of 2026-12-04 the apex route points at a different Worker (`flta-public-landing`), so this app is deployed but not serving the canonical domain; see [runtime.md](runtime.md).
+
+In the Workers project:
 
 - Build command: `DEPLOY_TARGET=cloudflare npm run build`
 - Node 22
@@ -55,6 +57,8 @@ In the Workers / Pages project:
 The adapter compiles images at build time and prerenders static pages with Node, so the hero WebP does not depend on the Cloudflare Images binding. No KV binding is required; this app keeps its own cookies and sets Astro sessions off.
 
 ## Vercel
+
+Status on 2026-12-04: a Vercel project named `findlocaltattooartists` builds previews for pull requests, and its `findlocaltattooartists.vercel.app` address serves this app. It is not the canonical host and is not production. It is not yet marked noindex (that is a separate PR). Whether to keep, protect, or retire it is an owner decision.
 
 In the Vercel project:
 

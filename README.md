@@ -2,7 +2,9 @@
 
 A HumanAIOS-owned marketplace for tattoo artists in two cities: Phoenix, AZ and Fort Walton Beach, FL. Guests request a booking. The artist confirms or declines. Nothing on the site takes payment.
 
-The plan is issue #1. This tree builds on the Astro 7 scaffold from PR #2. The brand line is still “Poco Loco’s Local Tattoo Artists”, and the public URL is still undecided. Both live in `src/config/site.ts`.
+The plan is issue #1. This tree builds on the Astro 7 scaffold from PR #2. The canonical URL is https://findlocaltattooartists.com. The brand line in `src/config/site.ts` on `main` is still “Poco Loco’s Local Tattoo Artists”; the approved name “Find Local Tattoo Artists” arrives with PR #16. Both live in `src/config/site.ts`.
+
+**Status (2026-12-04): deployed, not production ready.** The apex currently shows a Coming Soon page, not this app. See [Where this runs today](docs/runtime.md).
 
 ## What works
 
@@ -41,14 +43,14 @@ Casey Quinn starts pending, so the operator queue has something to approve. Rile
 
 ## Supabase
 
-Create a project, then run `supabase/migrations/20261126120000_init.sql` in the SQL editor. Copy `.env.example` to `.env` and set:
+Create a project, then apply every file in `supabase/migrations/` in filename order (five files today: `init`, `harden_function_grants`, `rls_perf`, `public_read_split`, `portfolio_integrity`). Whether the live project has all five has not been checked; that comparison is part of issue #9. Copy `.env.example` to `.env` and set:
 
 - `PUBLIC_SUPABASE_URL`
 - `PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY` (server only — never prefix it with `PUBLIC_` and never commit it)
 - `SESSION_SECRET` (at least 16 random characters)
 
-In Authentication, turn off “confirm email” or rely on the server, which creates users with `email_confirm` already set. Create the operator in Authentication, then:
+Sign-up uses Supabase's normal email confirmation, so leave “Confirm email” on and set up a working SMTP sender (see the paragraph below). Create the operator in Authentication, then:
 
 ```sql
 insert into public.user_roles (user_id, role)
@@ -72,8 +74,8 @@ npm run preview
 
 ## Deployment
 
-Not pointed at a live domain. Cloudflare and Vercel build commands are in `docs/deploy.md`. Set `DEPLOY_TARGET=cloudflare` or `DEPLOY_TARGET=vercel` for those hosts. The default build is a Node server, which is what CI runs. DNS and hosting accounts are unchanged.
+Short version: Cloudflare Workers serve the canonical domain. Two Workers exist. `flta-public-landing` (Coming Soon) is on the apex route today, and `findlocaltattooartists` (this app) is deployed but not routed. Vercel and GitHub Pages are not the production host. DNS stays at GoDaddy and was not changed. How to switch back, what is on which host, and what still depends on unmerged PRs #10 and #16 is in [docs/runtime.md](docs/runtime.md). Build commands are in [docs/deploy.md](docs/deploy.md). The default `npm run build` is a Node server, which is what CI runs.
 
 ## Not in this repo yet
 
-A real Supabase project, email-provider verification, legal review of the draft Terms and Privacy, the canonical domain, the public brand, and the launch supply of real artists (M10 in issue #1). No Stripe, ads, affiliates, Pro tier, or extra cities.
+Verification of the live Supabase project against the migrations, email-provider verification, legal review of the draft Terms and Privacy, and the launch supply of real artists (M10 in issue #1). No Stripe, ads, affiliates, Pro tier, or extra cities.
