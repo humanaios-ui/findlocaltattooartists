@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {handle} from './worker.mjs';
+const root = 'https://findlocaltattooartists.com';
+const request = (path, options) => handle(new Request(root+path, options));
+test('public identity and no credential form',async()=>{const r=request('/');assert.equal(r.status,200);const s=await r.text();assert.match(s,/Coming Soon/);assert.match(s,/Invitation-only testing is not open yet/);assert.doesNotMatch(s,/<form|<script|<iframe|<input/i);assert.equal(r.headers.get('x-robots-tag'),'index, follow');});
+test('HEAD has no body',async()=>{const r=request('/',{method:'HEAD'});assert.equal(r.status,200);assert.equal(await r.text(),'');});
+for(const path of ['/search?style=blackwork','/artist/login','/artist/signup','/api/auth/login','/admin','/artists/example','/review','/_astro/private.js','/%61pi/auth/login','//review','/robots.txt','/favicon.ico']) test(`closed route ${path}`,()=>assert.equal(request(path).status,404));
+for(const method of ['POST','PUT','PATCH','DELETE','OPTIONS']) test(`reject ${method}`,()=>assert.equal(request('/',{method}).status,405));
+for(const url of ['http://findlocaltattooartists.com/','https://findlocaltattooartists.humanaios.workers.dev/','https://review.findlocaltattooartists.com/','https://www.findlocaltattooartists.com/']) test(`reject noncanonical ${url}`,()=>assert.equal(handle(new Request(url)).status,404));
+test('query not reflected',async()=>assert.doesNotMatch(await request('/?x=secret-test-token').text(),/secret-test-token/));
+test('security response headers',()=>{const r=request('/');assert.match(r.headers.get('content-security-policy'),/default-src 'none'/);assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);assert.equal(r.headers.get('cache-control'),'no-store');assert.equal(r.headers.get('x-frame-options'),'DENY');assert.equal(r.headers.get('set-cookie'),null);});
