@@ -38,6 +38,9 @@ import type {
 } from "../types";
 import { bytesToBase64, hashPassword, randomToken, verifyPassword } from "../auth/webcrypto";
 import type { DemoDatabase } from "./seed";
+import type { EmailMessage } from "../email/provider";
+import { siteConfig } from "../../config/site";
+import { DEMO_RESET_TTL_MS, isResetTokenHash, resetLink } from "../recovery";
 
 function nowIso(now: Date): string {
   return now.toISOString();
@@ -96,6 +99,9 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
     return user.artistId;
   }
 
+  /** One-time reset tokens, kept only in memory like the rest of the demo data. */
+  const resets = new Map<string, { userId: string; expiresAt: number }>();
+
   return {
     mode: "demo",
 
@@ -151,6 +157,36 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
       const ok = await verifyPassword(password, user.passwordSalt, user.passwordHash);
       if (!ok) return null;
       return { user: toSession(user), tokens: null };
+    },
+
+    async requestPasswordReset(email, redirectTo, now = at()): Promise<EmailMessage[]> {
+      const address = email.trim().toLowerCase();
+      if (!isEmail(address)) throw new AppError("email");
+      const user = db.users.find((item) => item.email === address);
+      if (!user) return [];
+      const token = randomToken();
+      resets.set(token, { userId: user.id, expiresAt: now.getTime() + DEMO_RESET_TTL_MS });
+      const text = [
+        "Someone asked to reset the password for this address.",
+        `Choose a new password: ${resetLink(redirectTo, token)}`,
+        "If that was not you, ignore this email. The link works once and expires in one hour.",
+        siteConfig.brandName,
+      ].join("\n\n");
+      const html = `<p>${text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n\n/g, "</p><p>")}</p>`;
+      return [{ to: address, subject: "Reset your password", text, html }];
+    },
+
+    async resetPassword(input, now = at()): Promise<void> {
+      validatePassword(input.password);
+      if (!isResetTokenHash(input.tokenHash)) throw new AppError("reset-link");
+      const entry = resets.get(input.tokenHash);
+      resets.delete(input.tokenHash);
+      if (!entry || entry.expiresAt < now.getTime()) throw new AppError("reset-link");
+      const user = db.users.find((item) => item.id === entry.userId);
+      if (!user) throw new AppError("reset-link");
+      const salt = randomToken().slice(0, 16);
+      user.passwordSalt = salt;
+      user.passwordHash = await hashPassword(input.password, salt);
     },
 
     async userFromAccessToken() {

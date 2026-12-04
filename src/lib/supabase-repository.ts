@@ -41,6 +41,8 @@ import type {
   SignupInput,
 } from "./types";
 import { randomToken } from "./auth/webcrypto";
+import type { EmailMessage } from "./email/provider";
+import { isResetTokenHash } from "./recovery";
 
 interface ImageRow {
   id: string;
@@ -307,6 +309,36 @@ export function createSupabaseRepository(
         user,
         tokens: { accessToken: signed.data.session.access_token, refreshToken: signed.data.session.refresh_token },
       };
+    },
+
+    async requestPasswordReset(email, redirectTo): Promise<EmailMessage[]> {
+      const address = email.trim().toLowerCase();
+      if (!isEmail(address)) throw new AppError("email");
+      // Supabase answers the same way for unknown addresses, so this does not reveal accounts.
+      // Supabase sends the email itself; its template must link to `redirectTo` (see docs/password-recovery.md).
+      const sent = await anon().auth.resetPasswordForEmail(address, { redirectTo });
+      if (sent.error) {
+        console.error(sent.error.message);
+        throw new AppError("server");
+      }
+      return [];
+    },
+
+    async resetPassword(input): Promise<void> {
+      validatePassword(input.password);
+      if (!isResetTokenHash(input.tokenHash)) throw new AppError("reset-link");
+      const client = anon();
+      const verified = await client.auth.verifyOtp({ token_hash: input.tokenHash, type: "recovery" });
+      const session = verified.data.session;
+      if (verified.error || !session) throw new AppError("reset-link");
+      const updated = await client.auth.updateUser({ password: input.password });
+      if (updated.error) {
+        console.error(updated.error.message);
+        throw new AppError(/password/i.test(updated.error.message) ? "password" : "server");
+      }
+      // End every other session for this account, including the short-lived recovery session.
+      const ended = await service.auth.admin.signOut(session.access_token, "global");
+      if (ended.error) console.error(ended.error.message);
     },
 
     async userFromAccessToken(token) {

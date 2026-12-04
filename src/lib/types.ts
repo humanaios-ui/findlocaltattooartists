@@ -1,3 +1,4 @@
+import type { EmailMessage } from "./email/provider";
 import type { CitySlug } from "./cities";
 
 export type ModerationStatus = "pending" | "approved" | "hidden" | "removed";
@@ -248,6 +249,13 @@ export interface DataRepository {
   login(email: string, password: string): Promise<LoginResult | null>;
   userFromAccessToken(accessToken: string): Promise<SessionUser | null>;
   refresh(refreshToken: string): Promise<LoginResult | null>;
+  /**
+   * Start a password reset. Never reveals whether the address has an account.
+   * Returns the messages the app itself must send (demo mode). Supabase sends its own email, so it returns [].
+   */
+  requestPasswordReset(email: string, redirectTo: string, now?: Date): Promise<EmailMessage[]>;
+  /** Finish a reset with the one-time token from the email link. Throws AppError("reset-link") when the token is unusable. */
+  resetPassword(input: { tokenHash: string; password: string }, now?: Date): Promise<void>;
   dashboard(user: SessionUser, now?: Date): Promise<DashboardData>;
   saveListing(user: SessionUser, input: ListingInput): Promise<ListingRecord>;
   addImage(user: SessionUser, input: NewImageInput): Promise<PortfolioImageRecord>;
