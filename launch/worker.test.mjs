@@ -17,3 +17,5 @@ for(const url of ['http://findlocaltattooartists.com/','https://findlocaltattooa
 test('query not reflected',async()=>assert.doesNotMatch(await request('/?x=secret-test-token').text(),/secret-test-token/));
 test('security response headers',()=>{const r=request('/');assert.match(r.headers.get('content-security-policy'),/default-src 'none'/);assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);assert.equal(r.headers.get('cache-control'),'no-store');assert.equal(r.headers.get('x-frame-options'),'DENY');assert.equal(r.headers.get('set-cookie'),null);});
 test('missing artwork rejects startup',()=>assert.throws(()=>createHandler(new Uint8Array()),TypeError));
+
+test('canonical brand appears in title, summary and description', async()=>{const html=await request('/').text();assert.match(html,/<title>Find Local Tattoo Artists \| Coming Soon<\/title>/);assert.match(html,/<h2>Find Local Tattoo Artists<\/h2>/);assert.match(html,/content="Find Local Tattoo Artists — the digital tattoo experience is coming soon\."/);assert.doesNotMatch(html,/Poco\s+Loco/i);});
