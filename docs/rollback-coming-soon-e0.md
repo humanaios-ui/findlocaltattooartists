@@ -7,8 +7,8 @@ The apex route was moved on 2026-12-04T18:31Z.
 | Zone | `findlocaltattooartists.com` `74e96c7deedd75bc088f202628bc6449` |
 | Route | `6c2a5027ed6144cfab392d06eedddcce` |
 | Pattern | `findlocaltattooartists.com/*` |
-| Now serves | `flta-public-landing` version `5bd4cf63-652c-4fe0-bc2a-7968c792db27` |
-| Git SHA uploaded | `30873efe348706b0fc57d95accfe046ab605bfa9` |
+| Now serves | `flta-public-landing` version `fe9ed2b5-2ba1-4821-87f3-ee3908613da6` |
+| Git SHA uploaded | `08f190e` (includes the native pause control from `06952f3`; the route was first moved at `30873ef`) |
 | Previous script, still deployed | `findlocaltattooartists` (last modified 2026-12-03T14:03:15Z) |
 
 `www` is not a Worker route. It still returns 301 to the apex. That redirect was left alone.
@@ -34,7 +34,7 @@ The local test `node --test launch/rollback.test.mjs` still proves the checkpoin
 
 ## Observed after the move
 
-- `/` 200, title `Find Local Tattoo Artists | Coming Soon`, no script, `cache-control: no-store`.
+- `/` 200, title `Find Local Tattoo Artists | Coming Soon`, no script, native pause control, `cache-control: no-store`.
 - `/assets/landing.css` 200, `text/css`, contains `hero-life`.
 - `/assets/flta-world-gorilla.webp` 200, SHA-256 `31135c9f243ef1a40be33edc0877dc2d34755d2d5248427603423e8c3db60a6e`.
 - `/search`, `/artist/login`, and `/terms` 404.
