@@ -32,6 +32,7 @@
   "overrides": {
     "path-to-regexp": "6.3.0",
     "cross-spawn": "7.1.0",
-    "ws": "8.23.0"
+    "ws": "8.23.0",
+    "tar": "8.1.2"
   }
 }
