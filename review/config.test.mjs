@@ -8,7 +8,8 @@ test('review deployment has an isolated target and no public routes or alternate
   assert.equal(config.workers_dev,false);
   assert.equal(config.preview_urls,false);
   for(const key of ['routes','route','previews','assets','env','services','kv_namespaces','r2_buckets','triggers'])assert.equal(Object.hasOwn(config,key),false,key);
-  assert.deepEqual(config.vars,{REVIEW_MODE:'synthetic-only'});
+  assert.deepEqual(config.vars,{REVIEW_MODE:'synthetic-only',ACCESS_ISSUER:'https://lasting-light-ai-pages.cloudflareaccess.com'});
+  assert.match(config.vars.ACCESS_ISSUER,/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/);
   assert.equal(config.keep_vars,true);
 });
 test('only the dedicated quota database and AI binding are declared',()=>{
