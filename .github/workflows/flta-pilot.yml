@@ -1,0 +1,80 @@
+name: FLTA bounded pilot checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/flta-pilot.yml'
+  schedule:
+    - cron: '17 9 6-12 12 *'
+permissions:
+  contents: read
+concurrency:
+  group: flta-pilot-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  window:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      run: ${{ steps.scope.outputs.run }}
+      day: ${{ steps.scope.outputs.day }}
+    steps:
+      - name: Bound pilot to approved dates
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        shell: bash
+        run: |
+          day=$(TZ=America/Chicago date +%F)
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          case "$EVENT:$day" in
+            pull_request:*) echo "run=true" >> "$GITHUB_OUTPUT" ;;
+            schedule:2026-12-0[6-9]|schedule:2026-12-1[0-2]) echo "run=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "run=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+  ci:
+    needs: window
+    if: needs.window.outputs.run == 'true'
+    uses: ./.github/workflows/ci.yml
+  browser:
+    needs: window
+    if: needs.window.outputs.run == 'true'
+    uses: ./.github/workflows/drip-browser.yml
+  landing:
+    needs: window
+    if: needs.window.outputs.run == 'true'
+    uses: ./.github/workflows/launch-static.yml
+  receipt:
+    needs: [window, ci, browser, landing]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      WINDOW: ${{ needs.window.result }}
+      ENABLED: ${{ needs.window.outputs.run }}
+      DAY: ${{ needs.window.outputs.day }}
+      CI: ${{ needs.ci.result }}
+      BROWSER: ${{ needs.browser.result }}
+      LANDING: ${{ needs.landing.result }}
+      SOURCE_SHA: ${{ github.sha }}
+      EVENT: ${{ github.event_name }}
+    steps:
+      - name: Record exact-run outcome without release claims
+        shell: bash
+        run: |
+          {
+            echo "### FLTA pilot synthetic test receipt"
+            echo "- Source SHA: $SOURCE_SHA"
+            echo "- Event: $EVENT; local date: $DAY"
+            echo "- Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "- Window: $WINDOW; enabled: $ENABLED"
+            echo "- CI: $CI; browser: $BROWSER; landing: $LANDING"
+            echo "- Live authentication, deployment, human acceptance and benefit: NOT TESTED"
+            echo "- Authority effect: NONE"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$WINDOW" != success ]]; then exit 1; fi
+          if [[ "$ENABLED" == false ]]; then
+            echo "Outside pilot window: NOT RUN" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ "$ENABLED" == true && "$CI" == success && "$BROWSER" == success && "$LANDING" == success ]]
