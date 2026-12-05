@@ -87,3 +87,18 @@ test('IBI read-only path authenticates both approved tester slots, isolates AI a
   assert.equal((await handle(req('/ibi?test=1'),env,certs)).status,404);
   const s=setup();assert.match(await (await handle(req(),s.env,certs)).text(),/href="\/ibi"/);assert.equal(s.calls(),0);
 });
+
+test('field desk links fourteen protected full IBI reports and denies access/writes',async()=>{
+ const env={...env0};const r=await handle(req('/ibi/field'),env,certs);assert.equal(r.status,200);
+ const html=await r.text();const ids=[...html.matchAll(/href="\/ibi\/report\/([A-Z]{2})"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,14);
+ for(const id of ids){for(const t of [t1,t2]){
+  const res=await handle(req('/ibi/report/'+id,t),env,certs);assert.equal(res.status,200);
+  const body=await res.text();for(const term of ['12-dimension IBI','Intelligence acquisition demonstration','Matched resource candidates','Customer and artist protection','WWNL','UNKNOWN','Back to field desk'])assert.ok(body.includes(term),term);
+  assert.doesNotMatch(body,/<form|<script|<iframe/i);
+ } assert.equal((await handle(req('/ibi/report/'+id,''),env,certs)).status,403);}
+ assert.equal((await handle(req('/ibi/report/XX'),env,certs)).status,404);
+ assert.equal((await handle(req('/ibi/report/HH',t1,{method:'POST',body:'x'}),env,certs)).status,405);
+ assert.equal((await handle(req('/ibi/field',''),env,certs)).status,403);
+ assert.equal((await handle(req('/ibi/field?x=1'),env,certs)).status,404);
+ const s=setup();assert.match(await (await handle(req(),s.env,certs)).text(),/href="\/ibi\/field"/);assert.equal(s.calls(),0);
+});
