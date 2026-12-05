@@ -139,3 +139,13 @@ test('fixture never requests live side effects',()=>{
  for(const forbidden of ['fetch(', 'XMLHttpRequest','WebSocket(','createClient(','POST ', 'sendBeacon','exec(', 'eval('])assert(!code.includes(forbidden));
  assert.equal(fixture.authority_effect,'NONE');
 });
+
+
+test('public E1 research materials do not identify a personal family or upload genealogy',()=>{
+ const paths=['fixture.json','preview.html','README.md'];
+ for(const path of paths){
+  const content=readFileSync(new URL('./'+path,import.meta.url),'utf8').toLowerCase();
+  for(const forbidden of ['anderson','daniel','mayflower','gedcom','ancestry.com account','family photo upload'])
+   assert(!content.includes(forbidden),'Private-family keyword in '+path+': '+forbidden);
+ }
+});
