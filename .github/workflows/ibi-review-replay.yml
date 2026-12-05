@@ -19,3 +19,5 @@ jobs:
       - run: node --test review/worker.test.mjs research/ibi/desk.test.mjs
 
 # Replay the expanded field-desk and linked-report route tests.
+
+# Final source and resource precedent reconciliation replay.
