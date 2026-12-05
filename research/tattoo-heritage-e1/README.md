@@ -1,0 +1,62 @@
+# FLTA-TATTOO-HERITAGE-E1 — ratified research direction, not release approval
+
+**Human direction, 2026-12-05:** Ratify *tattoo history → style taxonomy → tattoo-artist artistic lineage / “genetics”* and a **generic Tattoo Family Album** concept. Use the repository's real webpage styles; remap DRIP's embodied movement and global/local resource selection. Remove the **personal Anderson Family Album from this integration**. No personal records are read, uploaded, transferred or deleted. The independent Heritage Miner reader is preserved separately.
+
+**Authority effect: NONE for code, data, publication, grants or site deployment.** This is a research/implementation proposal for independently reviewed admission. Do not merge or expose a live feature from this study alone.
+
+## Existing contract and exact reuse
+
+- `src/lib/styles.ts` is authoritative for **14 names/slugs**, checked at exact PR head by `movement.test.mjs`. Do **not** mutate the marketplace taxonomy on this branch.
+- `src/lib/search.ts`, `src/lib/cities.ts` and FLTA issue #1 restrict actual artist discovery to **Phoenix and Fort Walton Beach**; no global-supply promise. Read the *exact* latest source for any deployment implementation.
+- `src/lib/guide-navigation.ts` + `src/components/WitnessGuide.astro` are a small **route-aware DRIP guide**, not an avatar motion engine or source of permission.
+- Operations #1520 defines the **conceptual** DRIP hero: breathing idle; map on back; geographic zoom; zoom out to selected virtual shop; accessible direct routes; optional silent-by-default voice and separately regulated sound. The movement is **not presently a verified live application**.
+- Operations #1519 and #1091 distinguish **candidate resources** from **controlled/available resources** and support global educational knowledge versus location-limited availability. The open FLTA PR #24 is an **IBI private research desk**, not verified as the specific global/local selection PR the operator recalled. Preserve that link as unresolved rather than guessing.
+- FLTA #9 / Operations #1523 retain staging, production release, legal, security, marketing and human-review gates. No new route, public ingestion, account/booking/payment API or redirect in this candidate.
+
+## Graph: three boundaries and source semantics
+
+**GLOBAL / history** `HistoricalSource --CONTEXT_FOR--> Style` is a supported contextual link, **not proof of single style origin**, cultural ownership, historical artist identity, teaching, or copyright permission. Three grounded examples only; the other eleven style histories are explicitly `UNKNOWN` in this E1 fixture.
+
+**LOCAL / artists** `Artist --SELF_REPORTED_STYLE--> Style` can only become publicly discoverable on a verified, moderated, published artist profile in a supported market. Unverified artist matches remain absent, not hypothetical listings. `Artist --TAUGHT--> Artist` requires a dated, attributable teaching/apprenticeship source and participant permission; resemblance or shared style does not establish teacher lineage. `Artist --INFLUENCED_BY--> Artist` remains a distinct evidence type. This is **artistic lineage**, never inherited DNA.
+
+**PERSONAL / Tattoo Family Album** is a generic, optional, owner-controlled collection of original or licensed tattoo stories and art. It has no automatic human genealogy or artist access, no public-default setting, and no personal-name link. A client explicitly chooses what to share in a later reviewed flow. No individual or family identity is present here.
+
+**Cultural boundary:** The FLTA `tribal` style is an overly broad *marketplace category*, not a statement that multiple Indigenous cultural traditions share one origin or are publicly reproducible. History links must name source and nation when supported. A source link never grants commercial artwork reproduction. Traditional/ceremonial imagery remains on HOLD pending permission from appropriate rights/cultural authorities. Avoid training models on protected designs.
+
+## DRIP movement remap (design only)
+
+| Context | Movement concept | Public output | Boundary |
+|---|---|---|---|
+| `HOME_IDLE` | DRIP breathes; geographic map on his back | World overview plus style/history door | Idle motion is optional; no tracking |
+| `REGION_FOCUS` | Zoom into selected map area | Real marketplace city filter *only* for Phoenix/FWB | Other cities: history yes; local service NO |
+| `STYLE_HISTORY` | DRIP turns toward book/gallery | Museum/source links and explicit source limits | Links ≠ reproduction rights; context ≠ origin |
+| `STYLE_GRAPH` | DRIP opens artist/style timeline | 14 exact FLTA styles; source states; documented teaching edges | Similarity does not prove lineage |
+| `ARTIST_SELECTION` | DRIP zooms back out | Published moderated artist profile, if one is actually verified | No invented artist or availability |
+| `VIRTUAL_STUDIO` | DRIP opens **selected** door | Existing artist route/portfolio *after* verified choice | No speculative booking/payment |
+| `RESOURCE_CENTER` | DRIP's open hand presents choices | Global lessons vs location-scoped verified artist/work resources | Need and permission gate; never eligibility claim |
+| `PRIVATE_ALBUM` | DRIP opens optional generic album | Consent-controlled owner collection | Not a family genealogy upload, no cross-service sync |
+| `HOLD` | DRIP offers grounded fallback | Explanation, direct route, return | Avoid false success or coercive animation |
+
+Conventional map/list and keyboard routes remain available. Respect reduced-motion preferences, give mute controls for any separately approved audio. Do not convert narration into authority or claim that the Gorilla asset is available for unrestricted remix: see `docs/artwork-rights-e0.md`.
+
+## Verified source specimens / external research
+
+- The Henry Ford, early-20th-century Percy Waters tattoo flash: https://www.thehenryford.org/collections/explore/articles/tatoo-history-at-thf (historical example for FLTA `traditional`; not unique style origin)
+- Museum of Fine Arts Boston, *Tattoos in Japanese Prints*: https://www.mfa.org/exhibition/tattoos-in-japanese-prints (Japanese visual culture context; not a blanket translation of irezumi into all modern `japanese` work)
+- Smithsonian/NMAI, *History and Renaissance of Native Tattoos* (2026-07-31): https://www.smithsonianmag.com/blogs/national-museum-american-indian/2026/07/31/the-history-and-renaissance-of-native-tattoos/ (cultural distinctness, authority and appropriation concerns; `tribal` category warning)
+
+No external source imagery is copied; the URLs are links only. **Source availability and historical interpretation require independent review.** No real artist connection or benefit has been verified.
+
+## Executable E1 evaluation
+
+From repository root:
+
+```sh
+node --test research/tattoo-heritage-e1/movement.test.mjs
+python3 -m http.server 8000
+# open http://127.0.0.1:8000/research/tattoo-heritage-e1/preview.html
+```
+
+The source-tied tests verify: exact 14 styles; context-only museum links; unknown histories held; no false cultural origins; no false artist lineages; no verified public artist fabricated from synthetic data; global research remains discoverable while unsupported local supply is rejected; no invisible album sharing; accessible reduced-motion fallback; no authority or network side effects. The visual file is a **small source-fed HTML storyboard** with fictional artist names and a placeholder DRIP shape, not the licensed real hero and not a FLTA deployable route.
+
+**B2 only (function):** Deterministic synthetic invariants. **B3 (human benefit): UNKNOWN.** Necessary next test: one consenting *fictional* artist, one original design, one public history entry; compare baseline style-search versus graph + DRIP motion on comprehension, time, wrong-turns, false local availability and unauthorized disclosure. Do not add a new database or global search platform for this experiment.

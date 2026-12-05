@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "experiment": "FLTA-TATTOO-HERITAGE-E1",
+  "fixture_kind": "SYNTHETIC_ONLY_NO_PERSONAL_RECORDS",
+  "authority_effect": "NONE",
+  "as_of": "2026-12-05",
+  "scope": {
+    "global": "PUBLIC_INFORMATION_ONLY; NOT local artist inventory or eligibility",
+    "local": ["phoenix", "fort-walton-beach"],
+    "personal": "VOLUNTARY_PRIVATE; no external ancestry or Family Room sync",
+    "domain_boundary": "FLTA distinct homepage and user workspace; HumanAIOS.ai is framework Witness, not user account store",
+    "excluded": ["human genealogy", "biological DNA", "tribal membership inference", "scraping", "payment", "booking authorization", "new city release"]
+  },
+  "styles": [
+    {"slug":"traditional","name":"Traditional","history_ref":"h-percy-waters","relation":"HISTORICAL_EXAMPLE_NOT_STYLE_ORIGIN"},
+    {"slug":"neo-traditional","name":"Neo-Traditional","history_ref":null,"relation":"UNKNOWN"},
+    {"slug":"black-and-grey","name":"Black & Grey Realism","history_ref":null,"relation":"UNKNOWN"},
+    {"slug":"japanese","name":"Japanese","history_ref":"h-edo-prints","relation":"HISTORICAL_CONTEXT_NOT_UNIQUE_ORIGIN"},
+    {"slug":"fine-line","name":"Fine Line","history_ref":null,"relation":"UNKNOWN"},
+    {"slug":"illustrative","name":"Illustrative","history_ref":null,"relation":"UNKNOWN"},
+    {"slug":"watercolor","name":"Watercolor","history_ref":null,"relation":"UNKNOWN"},
+    {"slug":"blackwork","name":"Blackwork","history_ref":null,"relation":"UNKNOWN"},
+    {"slug":"script","name":"Script","history_ref":null,"relation":"UNKNOWN"},
+    {"slug":"geometric","name":"Geometric","history_ref":null,"relation":"UNKNOWN"},
+    {"slug":"color-realism","name":"Color Realism","history_ref":null,"relation":"UNKNOWN"},
+    {"slug":"tribal","name":"Tribal","history_ref":"h-indigenous-protocol","relation":"CATEGORY_WARNING_NO_SHARED_TRIBAL_ORIGIN"},
+    {"slug":"ornamental","name":"Ornamental","history_ref":null,"relation":"UNKNOWN"},
+    {"slug":"anime","name":"Anime","history_ref":null,"relation":"UNKNOWN"}
+  ],
+  "history_sources": [
+    {"id":"h-percy-waters","publisher":"The Henry Ford","url":"https://www.thehenryford.org/collections/explore/articles/tatoo-history-at-thf","statement":"Percy Waters historical flash artwork documents one U.S. tattooing practice, not a unique origin of the FLTA Traditional category","evidence_state":"SUPPORTED_CONTEXT","artwork_reuse_permission":"UNKNOWN_LINK_ONLY"},
+    {"id":"h-edo-prints","publisher":"Museum of Fine Arts Boston","url":"https://www.mfa.org/exhibition/tattoos-in-japanese-prints","statement":"Historical Japanese woodblock prints and tattoo iconography provide a documented context for the broad Japanese style label","evidence_state":"SUPPORTED_CONTEXT","artwork_reuse_permission":"UNKNOWN_LINK_ONLY"},
+    {"id":"h-indigenous-protocol","publisher":"Smithsonian National Museum of the American Indian","url":"https://www.smithsonianmag.com/blogs/national-museum-american-indian/2026/07/31/the-history-and-renaissance-of-native-tattoos/","statement":"Indigenous tattooing varies by nation and community; the FLTA label 'Tribal' cannot stand for a single lineage or grant reproduction permission","evidence_state":"SUPPORTED_CAUTION","artwork_reuse_permission":"UNKNOWN_LINK_ONLY"}
+  ],
+  "artists": [
+    {"id":"fictional-artist-iris","fictional":true,"name":"Iris Vale (fictional)","city":"phoenix","public_profile_confirmed":false,"styles":["traditional","japanese"],"availability":"SYNTHETIC_ONLY"},
+    {"id":"fictional-artist-mica","fictional":true,"name":"Mica Sol (fictional)","city":"phoenix","public_profile_confirmed":false,"styles":["traditional","fine-line"],"availability":"SYNTHETIC_ONLY"},
+    {"id":"fictional-artist-harbor","fictional":true,"name":"Harbor Reed (fictional)","city":"fort-walton-beach","public_profile_confirmed":false,"styles":["blackwork","geometric"],"availability":"SYNTHETIC_ONLY"}
+  ],
+  "artist_edges": [
+    {"from":"fictional-artist-iris","to":"fictional-artist-mica","type":"TAUGHT","source":"synthetic-consensual-teaching-claim-001","status":"SYNTHETIC_SUPPORTED","not_a_biological_relationship":true},
+    {"from":"fictional-artist-harbor","to":"fictional-artist-iris","type":"STYLE_SIMILARITY","source":null,"status":"UNVERIFIED","not_a_biological_relationship":true}
+  ],
+  "generic_album": {"id":"synthetic-tattoo-album-001","owner":"fictional-visitor","private":true,"opt_in":true,"shares":[],"artwork_license":"ORIGINAL_SYNTHETIC","artist_credit":"fictional-artist-mica","style":"traditional","public_by_default":false,"family_genealogy_attachment":false},
+  "resources": [
+    {"id":"global-history","type":"HISTORICAL_SOURCE","scope":"GLOBAL","access":"PUBLIC_LINK","rights":"LINK_ONLY","geography":null,"control":"INFORMATION_ONLY"},
+    {"id":"local-artist","type":"PUBLIC_ARTIST_LISTING","scope":"LOCAL","access":"VERIFIED_PROFILE_REQUIRED","rights":"ARTIST_CHOICE","geography":["phoenix","fort-walton-beach"],"control":"NOT_ESTABLISHED"},
+    {"id":"personal-album","type":"PRIVATE_USER_COLLECTION","scope":"PERSONAL","access":"OWNER_EXPLICIT_CONSENT","rights":"OWNER_CONTROLLED","geography":null,"control":"PRIVATE_NO_PUBLICATION"}
+  ],
+  "motion_states": ["HOME_IDLE","REGION_FOCUS","STYLE_HISTORY","STYLE_GRAPH","ARTIST_SELECTION","VIRTUAL_STUDIO","RESOURCE_CENTER","PRIVATE_ALBUM","HOLD"],
+  "provenance": {
+    "style_source":"src/lib/styles.ts on FLTA main; exact 14-style equality enforced by executable test",
+    "supported_city_source":"src/lib/cities.ts; launch cities Phoenix and Fort Walton Beach",
+    "guide_source":"src/lib/guide-navigation.ts and src/components/WitnessGuide.astro",
+    "movement_source":"Operations #1520 concept, NOT an implemented animation",
+    "resource_source":"Operations #1091, #588, #1519 and PR #24 IBI; no exact global-vs-local PR confirmed"
+  }
+}
