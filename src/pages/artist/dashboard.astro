@@ -72,7 +72,7 @@ const live = listing?.published && listing.moderationStatus === 'approved';
               <span id="portfolio-format-help" class="mt-1 block text-sm text-white/70">JPG/JPEG, PNG or WebP. Browser decoding is required. Up to 12 images per listing; each is converted to WebP, max 1.5 MB after compression. HEIC, PDF, video and website imports are not supported yet.</span>
             </label>
             <figure data-local-preview hidden class="rounded-2xl border border-white/20 p-3">
-              <img data-local-image alt="Selected local portfolio image" class="max-h-64 w-full object-contain" />
+              <canvas data-local-image role="img" aria-label="Selected local portfolio image" class="max-h-64 max-w-full h-auto mx-auto object-contain"></canvas>
               <figcaption class="mt-2 text-sm text-white/70">Local preview only — not uploaded, approved or public.</figcaption>
             </figure>
             <label>Description
