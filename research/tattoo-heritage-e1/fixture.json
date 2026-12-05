@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "experiment": "FLTA-TATTOO-HERITAGE-E1",
   "fixture_kind": "SYNTHETIC_ONLY_NO_PERSONAL_RECORDS",
   "authority_effect": "NONE",
@@ -32,14 +32,14 @@
     {
       "slug": "neo-traditional",
       "name": "Neo-Traditional",
-      "history_ref": null,
-      "relation": "UNKNOWN"
+      "history_ref": "h-neotrad-brickstore",
+      "relation": "DOCUMENTED_CONTEMPORARY_STYLE_CONTEXT_NOT_ORIGIN"
     },
     {
       "slug": "black-and-grey",
       "name": "Black & Grey Realism",
-      "history_ref": null,
-      "relation": "UNKNOWN"
+      "history_ref": "h-blackgrey-nhm",
+      "relation": "DOCUMENTED_CHICANO_BLACK_GREY_CONTEXT_NOT_ALL_REALISM"
     },
     {
       "slug": "japanese",
@@ -50,32 +50,32 @@
     {
       "slug": "fine-line",
       "name": "Fine Line",
-      "history_ref": null,
-      "relation": "UNKNOWN"
+      "history_ref": "h-fineline-npr",
+      "relation": "DOCUMENTED_SINGLE_NEEDLE_CONTEXT_NOT_UNIQUE_FINE_LINE_ORIGIN"
     },
     {
       "slug": "illustrative",
       "name": "Illustrative",
-      "history_ref": null,
-      "relation": "UNKNOWN"
+      "history_ref": "h-illustrative-brickstore",
+      "relation": "DOCUMENTED_BROAD_VISUAL_CATEGORY_NOT_UNIQUE_ORIGIN"
     },
     {
       "slug": "watercolor",
       "name": "Watercolor",
-      "history_ref": null,
-      "relation": "UNKNOWN"
+      "history_ref": "h-watercolor-mcadenver",
+      "relation": "DOCUMENTED_ARTIST_TECHNIQUE_NOT_UNIQUE_STYLE_ORIGIN"
     },
     {
       "slug": "blackwork",
       "name": "Blackwork",
-      "history_ref": null,
-      "relation": "UNKNOWN"
+      "history_ref": "h-blackwork-brickstore",
+      "relation": "DOCUMENTED_BROAD_BLACK_INK_CATEGORY_NOT_UNIQUE_ORIGIN"
     },
     {
       "slug": "script",
       "name": "Script",
-      "history_ref": null,
-      "relation": "UNKNOWN"
+      "history_ref": "h-script-henryford",
+      "relation": "DOCUMENTED_LETTERING_FLASH_CONTEXT_NOT_MODERN_STYLE_ORIGIN"
     },
     {
       "slug": "geometric",
@@ -131,6 +131,90 @@
       "url": "https://www.smithsonianmag.com/blogs/national-museum-american-indian/2026/07/31/the-history-and-renaissance-of-native-tattoos/",
       "statement": "Indigenous tattooing varies by nation and community; the FLTA label 'Tribal' cannot stand for a single lineage or grant reproduction permission",
       "evidence_state": "SUPPORTED_CAUTION",
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+    },
+    {
+      "id": "h-neotrad-brickstore",
+      "publisher": "Brick Store Museum",
+      "url": "https://www.brickstoremuseum.org/exhibitions/onlineexhibits/storiesinink/",
+      "statement": "The museum describes Neo-Traditional as an evolution of American Traditional with Art Nouveau and Art Deco influences; it does not independently date the first use or verify a sole founder.",
+      "evidence_state": "SUPPORTED_CONTEXT",
+      "source_kind": "INSTITUTIONAL_EXHIBITION_OR_COLLECTION",
+      "source_checked": "2026-12-05",
+      "historical_origin_verified": false,
+      "artist_genealogy_verified": false,
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+    },
+    {
+      "id": "h-blackgrey-nhm",
+      "publisher": "Natural History Museum of Los Angeles County",
+      "url": "https://nhm.org/press/press-tattoo-exhibition-spotlights-southern-californian-artists-natural-history-museum-los",
+      "statement": "The museum documents Southern California Chicano and single-needle black-and-grey practice; this does not establish the origin of every kind of Black & Grey Realism.",
+      "evidence_state": "SUPPORTED_CONTEXT",
+      "source_kind": "INSTITUTIONAL_EXHIBITION_OR_COLLECTION",
+      "source_checked": "2026-12-05",
+      "historical_origin_verified": false,
+      "artist_genealogy_verified": false,
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+    },
+    {
+      "id": "h-fineline-npr",
+      "publisher": "NPR",
+      "url": "https://www.nprillinois.org/equity-justice/2018-04-15/black-and-gray-and-brown-a-tattoo-styles-chicano-roots",
+      "statement": "Interviews document fine-line single-needle work in Los Angeles Chicano tattoo history; they do not show that all modern fine-line tattooing derives from one community or studio.",
+      "evidence_state": "SUPPORTED_CONTEXT",
+      "source_kind": "REPORTED_PARTICIPANT_TESTIMONY",
+      "source_checked": "2026-12-05",
+      "historical_origin_verified": false,
+      "artist_genealogy_verified": false,
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+    },
+    {
+      "id": "h-illustrative-brickstore",
+      "publisher": "Brick Store Museum",
+      "url": "https://www.brickstoremuseum.org/exhibitions/onlineexhibits/storiesinink/",
+      "statement": "The museum describes Illustrative tattooing as a flexible category including etching, abstraction and calligraphy; its breadth precludes any one historically established origin.",
+      "evidence_state": "SUPPORTED_CONTEXT",
+      "source_kind": "INSTITUTIONAL_EXHIBITION_OR_COLLECTION",
+      "source_checked": "2026-12-05",
+      "historical_origin_verified": false,
+      "artist_genealogy_verified": false,
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+    },
+    {
+      "id": "h-watercolor-mcadenver",
+      "publisher": "Museum of Contemporary Art Denver",
+      "url": "https://mcadenver.org/exhibitions/amanda-wachob",
+      "statement": "The museum credits Amanda Wachob with pioneering her painting-inspired watercolor technique in 2008; this does not establish that she invented every watercolor-like tattoo.",
+      "evidence_state": "SUPPORTED_CONTEXT",
+      "source_kind": "INSTITUTIONAL_EXHIBITION_OR_COLLECTION",
+      "source_checked": "2026-12-05",
+      "historical_origin_verified": false,
+      "artist_genealogy_verified": false,
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+    },
+    {
+      "id": "h-blackwork-brickstore",
+      "publisher": "Brick Store Museum",
+      "url": "https://www.brickstoremuseum.org/exhibitions/onlineexhibits/storiesinink/",
+      "statement": "The museum identifies Blackwork as a broad category using black ink across geometric, ornamental and illustrative approaches; it does not establish a single origin, culture or lineage.",
+      "evidence_state": "SUPPORTED_CONTEXT",
+      "source_kind": "INSTITUTIONAL_EXHIBITION_OR_COLLECTION",
+      "source_checked": "2026-12-05",
+      "historical_origin_verified": false,
+      "artist_genealogy_verified": false,
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+    },
+    {
+      "id": "h-script-henryford",
+      "publisher": "The Henry Ford",
+      "url": "https://www.thehenryford.org/collections/explore/artifact/380264",
+      "statement": "Percy Waters archival tattoo flash preserves lettering in a scroll as an example of historical tattoo text; it does not establish the later FLTA Script category or its earliest practitioner.",
+      "evidence_state": "SUPPORTED_CONTEXT",
+      "source_kind": "INSTITUTIONAL_EXHIBITION_OR_COLLECTION",
+      "source_checked": "2026-12-05",
+      "historical_origin_verified": false,
+      "artist_genealogy_verified": false,
       "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
     }
   ],
@@ -253,5 +337,22 @@
     "movement_source": "Operations #1520 concept, NOT an implemented animation",
     "resource_source": "Operations #1091, #588, #1519 and PR #24 IBI; no exact global-vs-local PR confirmed",
     "hero_band_route": "Research-only state. No live production route or verified hero asset/motion rig."
+  },
+  "research_review": {
+    "label": "FLTA-TATTOO-HERITAGE-E2",
+    "researched_on": "2026-12-05",
+    "historical_context_linked_count": 10,
+    "unknown_history_count": 4,
+    "unknown_style_reasons": {
+      "geometric": "Archaeological geometric markings across many cultures are not evidence for one modern FLTA Geometric style lineage or origin.",
+      "color-realism": "Museums document realism and photorealistic tattooing, but consulted material did not independently establish the distinct modern Color Realism category's historical lineage.",
+      "ornamental": "Ornament appears in many separate tattoo traditions; source material did not identify a distinct universal FLTA Ornamental origin without collapsing cultural histories.",
+      "anime": "Research found broad pop-culture influence, not a sufficiently explicit museum/archival history of the modern FLTA Anime tattoo style."
+    },
+    "resolution_rule": "Only source-grounded context is promotable. A period motif, technique or museum style description is not proof of exclusive origin, artist apprenticeship, cultural permission, commercial rights, or local artist availability.",
+    "sourcing_method": "Review named institutional collections/exhibitions and first-hand reported interviews; repeated links to one museum are not independent verification; commercial style summaries are not treated as proof.",
+    "artifact_rights": "LINK_ONLY; no downloaded images and no permission implied",
+    "human_review": "REQUIRED",
+    "authority_effect": "NONE"
   }
 }
