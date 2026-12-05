@@ -1,0 +1,19 @@
+name: IBI review candidate replay
+on:
+  push:
+    branches: [research/ibi-persistence-e0-20261205]
+    paths: ['.github/workflows/ibi-review-replay.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - run: node --test review/worker.test.mjs research/ibi/desk.test.mjs
