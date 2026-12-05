@@ -1,6 +1,6 @@
 # FLTA-TATTOO-HERITAGE-E1 — ratified research direction, not release approval
 
-**Human direction, 2026-12-05:** Ratify *tattoo history → style taxonomy → tattoo-artist artistic lineage / “genetics”* and a **generic Tattoo Family Album** concept. Use the repository's real webpage styles; remap DRIP's embodied movement and global/local resource selection. Remove the **personal Anderson Family Album from this integration**. No personal records are read, uploaded, transferred or deleted. The independent Heritage Miner reader is preserved separately.
+**Human direction, 2026-12-05:** Ratify *tattoo history → style taxonomy → tattoo-artist artistic lineage / “genetics”* and a **generic Tattoo Family Album** concept. Use the repository's real webpage styles; remap DRIP's embodied movement and global/local resource selection. Exclude all **personal family albums and named genealogy projects from this integration**. No personal records are read, uploaded, transferred or deleted. The independent Heritage Miner reader is preserved separately.
 
 **Authority effect: NONE for code, data, publication, grants or site deployment.** This is a research/implementation proposal for independently reviewed admission. Do not merge or expose a live feature from this study alone.
 
