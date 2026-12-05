@@ -1,0 +1,29 @@
+name: FLTA Tattoo Heritage Band E0 motion comparison
+on:
+  pull_request:
+    paths:
+      - 'research/tattoo-heritage-e1/motion-e0/**'
+      - 'research/tattoo-heritage-e1/fixture.json'
+      - 'research/tattoo-heritage-e1/transmission-cases-e3.json'
+      - 'src/lib/styles.ts'
+      - '.github/workflows/tattoo-heritage-motion-e0.yml'
+  push:
+    paths:
+      - 'research/tattoo-heritage-e1/motion-e0/**'
+      - 'research/tattoo-heritage-e1/fixture.json'
+      - 'research/tattoo-heritage-e1/transmission-cases-e3.json'
+      - 'src/lib/styles.ts'
+      - '.github/workflows/tattoo-heritage-motion-e0.yml'
+permissions:
+  contents: read
+jobs:
+  frozen-motion-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify shared historical content and no authority bypass
+        run: node --test research/tattoo-heritage-e1/motion-e0/acceptance.test.mjs
