@@ -31,11 +31,11 @@ VHS is the named FLTA room for both FLTA promotion and artist-controlled product
 ## Retained long-term vision — artist-controlled digital representation
 See [VHS Virtual World License vision](flta-vhs-virtual-world-license.md). Preserve FLTA-LICENSE-E0 and FLTA-CRT-E0 under #1519; portable avatar, individual scoped rights and controlled virtual environments are staged research, not available functionality. GTA VI remains a baseline concept; physical robotic application is separately held. VHS-D1 remains the next engineering gate.
 
-The vision document now records ordered implementation steps for two later capabilities, both still HOLD and non-authoritative:
-- **E3 real-time virtual tattoo** (live artist giving a fictional character a tattoo in a controlled local room). Requires E1 surface, E2 policy, closed D1 remediations, and independent review. Multiplayer and game injection remain out of scope.
-- **E5 non-contact robotic simulation** and **E6 physical research**. E5 is simulation only with all actuator commands denied. E6 requires separate qualified engineering, legal, safety, and consent reviews; no physical execution is authorized.
+The vision document now records ordered implementation steps and an open-source precedent mapping for two later capabilities, both still HOLD and non-authoritative:
+- **E3 real-time virtual tattoo** (live artist giving a fictional character a tattoo in a controlled local room). Requires E1 surface, E2 policy, closed D1 remediations, and independent review. Multiplayer and game injection remain out of scope. Precedent candidates include MeshCoat, Nexus Vertex Painter, tattooyar, and TattLab; none are adopted.
+- **E5 non-contact robotic simulation** and **E6 physical research**. E5 is simulation only with all actuator commands denied. Precedent candidates include tatbot (MIT, research scope) and robotart; temporary-ink projects are not permanent-tattoo precedents. E6 requires separate qualified engineering, legal, safety, and consent reviews; no physical execution is authorized. Blackdot remains a commercial precedent candidate only.
 
-Neither capability is implied by the current offline studio prototype or marketplace gates. See the vision document for the full step lists and boundaries.
+Neither capability is implied by the current offline studio prototype or marketplace gates. See the vision document for the full step lists, precedent table, and boundaries. No open-source code is imported by this documentation.
 
 ## VHS-D1 superseding prototype checkpoint
 The earlier editable lesson and manifest description is historical: D1 replaces it with fixed fictional lesson selection and versioned non-authoritative artifact register. Read [D1 replay and remaining holds](prototypes/VHS-D1-REPLAY.md). Local test evidence is 35/35 Node + CSP PASS, 25 browser PASS / 2 BLOCKED. No secure-context browser hash receipt, file/HTTP navigation proof, live ledger, independent reviewer or production isolation established. VHS-D2 remains HOLD.
