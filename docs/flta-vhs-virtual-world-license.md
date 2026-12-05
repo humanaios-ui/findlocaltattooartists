@@ -25,9 +25,44 @@ Use [ODRL](https://www.w3.org/TR/odrl-model/) to represent permissions/prohibiti
 | E0 VHS | Synthetic media and non-authoritative register; VHS-F01–F09 negative replay | Offline prototype exists; remediation/independent review pending |
 | E1 digital artist | Fictional portable rigged avatar, original design, synthetic voice/lesson; verify format and permissions | HOLD; native Godot and full VRM not demonstrated |
 | E2 virtual-world license | Separate scoped grants, permitted/denied/expired/revoked use; missing/forged/stale policy fails closed | Partial prior synthetic fixture; independent replay pending |
-| E3 virtual studio | One fictional virtual tattoo in controlled room, no real person or game injection | HOLD |
+| E3 virtual studio | One fictional virtual tattoo in controlled room, no real person or game injection | HOLD — see implementation steps below |
 | E4 cross-runtime | Same frozen policy/asset across two permitted runtimes, equivalent expected decision and recorded usage; detect unsupported action, stale/copy mismatch and revocation | HOLD |
-| E5 robotic simulation | Non-contact digital representation handoff to independently validated simulated equipment boundary; deny all physical commands | HOLD |
-| E6 physical research | Separate qualified/legal/safety feasibility review and explicit scope decision | HOLD; no physical execution authorized |
+| E5 robotic simulation | Non-contact digital representation handoff to independently validated simulated equipment boundary; deny all physical commands | HOLD — see implementation steps below |
+| E6 physical research | Separate qualified/legal/safety feasibility review and explicit scope decision | HOLD; no physical execution authorized — see implementation steps below |
+
+### E3 — Real-time virtual tattoo (live artist → virtual character)
+**Disposition: HOLD.** Not present in current VHS HTML, marketplace, or release-desk code. Requires prior acceptance of E1 (usable character surface) and E2 (fail-closed policy), plus closed VHS-D1 remediations and independent exact-head review of the interactive prototype.
+
+Ordered implementation steps (local single-user first; multiplayer and game injection remain out of scope):
+1. Interactive renderer: local canvas or controlled Godot scene that accepts brush input at interactive rates and draws on a 3D surface. No network upload in the first fixture.
+2. Character surface: mesh with UV/skin mapping sufficient for stroke placement. Reuse only fictional or explicitly granted assets; no real-person scan without separate likeness consent.
+3. Brush and stroke model: pressure, width, opacity, color, undo/redo. Record strokes as versioned data, not only a final raster.
+4. Session identity: authenticated artist (or synthetic fixture identity), explicit design/use consent, revision counter, and the same non-authoritative quarantine contract already in `docs/prototypes/quarantine.mjs`. Output remains `QUARANTINE` / `authority_effect: NONE` until separate rights review.
+5. Negative tests: fabricated manifest with matching hashes never elevates authority; missing consent, stale revision, or wrong surface fails closed; no network calls in offline mode.
+6. Independent review of the exact build: SHA, observed interactive behavior, accessibility, and resource bounds. No claim of readiness from author tests alone.
+
+Multiplayer shared rooms, third-party game injection, and any real-person body surface remain separate later gates.
+
+### E5 — Non-contact robotic simulation
+**Disposition: HOLD.** Simulation only. All physical/actuator commands denied by the equipment boundary.
+
+Ordered implementation steps:
+1. Define a narrow equipment-boundary interface that accepts only non-contact parameters (design reference, scale, placement on a virtual surface) and explicitly rejects any actuator, depth, or skin-contact command.
+2. Style parameters may be derived only from specific artist-granted designs and parameters, never from a claim on general style. Require the same authenticated grant + digest binding as E2.
+3. Handoff from the E3 virtual session (or a frozen design package) produces a quarantined instruction packet. The simulated equipment boundary must fail closed on missing grant, stale digest, or any physical command.
+4. Log version, grant, decision, and receipt separately. No claim that successful simulation is a safety clearance.
+5. Independent review of the boundary and negative tests before any further stage.
+
+### E6 — Physical robotic application research
+**Disposition: HOLD. No physical execution authorized.** A virtual-world license is not a physical safety clearance.
+
+Ordered prerequisites (not software increments):
+1. Separate qualified engineering review of any candidate device: kinematics, sensing, emergency stop, infection-control surface, and jurisdiction-specific medical/device classification.
+2. Explicit artist consent for the exact designs, parameters, and physical application; revocation path that stops future authorized use.
+3. Human supervision model and stop controls. Unsupervised physical execution is outside current governance.
+4. Legal and privacy review before any human-skin study. No human testing is authorized by this document.
+5. Blackdot remains a precedent candidate only; no integration or interoperability claim is made here.
+
+Crossing from E5 simulation into real skin requires an explicit operator decision after the above reviews. It is not implied by marketplace, offline studio, or virtual-tattoo work.
 
 Next eligible work remains VHS-D1 remediation and independent exact-head replay, alongside recovering/replaying the existing local FLTA-LICENSE-E0 package. No engine integration or capture until applicable prerequisites reviewed; four real-pilot inputs still HOLD. B2 bounded function, B3 actual human benefit and B5 net benefit separate; actual benefit UNKNOWN. No new launch dependency or acceptance checkbox. Dot retains progression ownership.
