@@ -149,3 +149,14 @@ test('public E1 research materials do not identify a personal family or upload g
    assert(!content.includes(forbidden),'Private-family keyword in '+path+': '+forbidden);
  }
 });
+
+
+test('approved room name appears in research preview without implying actual family descent',()=>{
+ const html=readFileSync(new URL('./preview.html',import.meta.url),'utf8');
+ const readme=readFileSync(new URL('./README.md',import.meta.url),'utf8');
+ assert.match(html,/<title>Tattoo Heritage Band · FLTA DRIP Research Preview<\/title>/);
+ assert.match(html,/<h1>Tattoo Heritage Band<\/h1>/);
+ assert.match(readme,/\*\*Room name ratified:\*\* \*\*Tattoo Heritage Band\*\*/);
+ assert.match(readme,/not.*biological family/i);
+ assert.equal(fixture.authority_effect,'NONE');
+});
