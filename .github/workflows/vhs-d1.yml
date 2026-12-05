@@ -25,4 +25,4 @@ jobs:
         with:
           node-version: '22'
       - run: node docs/prototypes/check-csp.mjs
-      - run: node --test docs/prototypes/quarantine.test.mjs docs/prototypes/digest.test.mjs
+      - run: node --test docs/prototypes/quarantine.test.mjs docs/prototypes/digest.test.mjs docs/prototypes/d1-1.test.mjs docs/prototypes/csp-drift.test.mjs

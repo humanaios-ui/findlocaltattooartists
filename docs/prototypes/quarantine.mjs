@@ -17,3 +17,16 @@ export function quarantineDraft(m,companions,expected){
   const seen=new Set();for(const a of m.artifacts){if(!exact(a,['kind','bytes','sha256','digest_status'])||!kinds.includes(a.kind)||seen.has(a.kind)||!Number.isSafeInteger(a.bytes)||a.bytes<1||a.bytes>max||a.digest_status!=='MATCHABLE'||typeof a.sha256!=='string'||!/^[a-f0-9]{64}$/.test(a.sha256))return reject('INVALID_OR_UNKNOWN_DIGEST');seen.add(a.kind);const b=companions.get(a.kind);if(!Buffer.isBuffer(b)||b.length!==a.bytes||createHash('sha256').update(b).digest('hex')!==a.sha256)return reject('BYTE_MISMATCH')}
   return result('QUARANTINE','BYTE_MATCH_ONLY_UNVERIFIED');
 }
+
+// D1.1: a version-3 register or single-artifact sidecar can only enter quarantine.
+// Explicitly reject legacy in this entry point; v2 helper is historical replay only.
+export function quarantineV3(m,companions,expected){
+ const reject=r=>result('REJECT',r);
+ const extra=['self_attested','signature','export_request_only','retrieval_guaranteed'];
+ if(!exact(m,[...fields,...extra])||m.schema_version!==3||!['flta-studio-e0','flta-studio-artifact'].includes(m.schema)||m.self_attested!==true||m.signature!=='NONE'||m.export_request_only!==true||m.retrieval_guaranteed!==false)return reject('SCHEMA_OR_AUTHORITY');
+ if(m.schema==='flta-studio-artifact'&&(!Array.isArray(m.artifacts)||m.artifacts.length!==1))return reject('SIDECAR_CARDINALITY');
+ if(!exact(expected,['draft_revision','purpose','design_variant','lesson_id','proposed_uses'])||!Array.isArray(expected.proposed_uses)||JSON.stringify(m.proposed_uses)!==JSON.stringify(expected.proposed_uses))return reject('STALE_OR_WRONG_CONTEXT');
+ const {self_attested,signature,export_request_only,retrieval_guaranteed,...v2}=m;
+ const {proposed_uses,...scope}=expected;
+ return quarantineDraft({...v2,schema:'flta-studio-e0',schema_version:2},companions,scope);
+}

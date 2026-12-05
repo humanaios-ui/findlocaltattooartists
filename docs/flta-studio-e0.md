@@ -39,3 +39,6 @@ Neither capability is implied by the current offline studio prototype or marketp
 
 ## VHS-D1 superseding prototype checkpoint
 The earlier editable lesson and manifest description is historical: D1 replaces it with fixed fictional lesson selection and versioned non-authoritative artifact register. Read [D1 replay and remaining holds](prototypes/VHS-D1-REPLAY.md). Local test evidence is 35/35 Node + CSP PASS, 25 browser PASS / 2 BLOCKED. No secure-context browser hash receipt, file/HTTP navigation proof, live ledger, independent reviewer or production isolation established. VHS-D2 remains HOLD.
+
+## D1.1 offline provenance-boundary checkpoint
+See [D1.1 replay](prototypes/VHS-D1-1-REPLAY.md). Workspace fail-closed startup, self-attested v3 sidecar/register, missing digest hold, unified URL ownership, disclosure card and WAV metadata now implemented locally. Earlier D1 details are historical. Author-run local tests only; native secure browser hashing and hosted framing/auth remain unverified; no rights grant or deployment.
