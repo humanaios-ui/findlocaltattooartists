@@ -34,7 +34,8 @@ jobs:
           console.log('FLTA_MANIFEST_SHA256='+digest('package.json'));
           console.log('FLTA_LOCK_SHA256='+digest('package-lock.json'));
           console.log('FLTA_VERCEL_PACKAGES='+JSON.stringify(vercelPackages));
-          if(vercelPackages.length)throw Error('Vercel hosting packages remain');
+          if(vercelPackages.some(k=>k.includes('/@astrojs/vercel')||!after.packages[k].optional||!after.packages[k].peer))throw Error('Active Vercel hosting packages remain');
+          console.log('FLTA_OPTIONAL_PEER_REFERENCES='+JSON.stringify(Object.entries(after.packages).filter(([k,v])=>v.peerDependencies?.['@vercel/functions']).map(([k,v])=>({k,peer:v.peerDependencies['@vercel/functions'],optional:v.peerDependenciesMeta?.['@vercel/functions']?.optional}))));
           NODE
       - run: npm ci
       - run: npm run check
