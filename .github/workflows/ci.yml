@@ -28,6 +28,7 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: node --test release-desk/*.test.mjs
+      - run: node --test review/worker.test.mjs
       - run: npm audit --audit-level=moderate
       - run: npm run build
 
