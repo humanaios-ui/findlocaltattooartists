@@ -33,3 +33,6 @@ Until a separate reviewed importer exists, do not ingest the prototype register 
 
 ## Handoff acceptance
 Before any hosted VHS test, close applicable findings with exact-head evidence and independent reviewer; record unsupported cases as BLOCKED/UNKNOWN, not PASS. Confirm real pilot, publishing, network/provider, and commercial authority remain NONE. Actual human benefit UNKNOWN. This document records the work; it does not claim remediation is implemented.
+
+## Retained licensing vision
+[Artist-controlled digital representation and Virtual World License](flta-vhs-virtual-world-license.md) is the longer-term VHS research direction under #1519. This does not resolve VHS-F01–F09, create a legal grant, authorize actual likeness/voice capture or change deployment sequence. Draft manifest quarantine remains mandatory.

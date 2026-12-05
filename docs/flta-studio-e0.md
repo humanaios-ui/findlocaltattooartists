@@ -27,3 +27,6 @@ R2 Access policy checkpoint in #1523 comment 7434464843 records an exact two-ide
 
 ## VHS room designation and red-team remediation
 VHS is the named FLTA room for both FLTA promotion and artist-controlled production. Preserve FLTA-STUDIO-E0 as experiment ID. See [VHS red-team remediation and deployment contract](flta-vhs-red-team-e0.md) for F-01–F-05, frame isolation, browser replay and ledger quarantine requirements. All findings remain OPEN; this update does not modify the HTML or repeat tests. Map to F5 in #1521 and R2/R3/R4/R5 in #1523; private room first after isolation, scope and independent review. No additional marketplace launch requirement, publishing or real pilot authority.
+
+## Retained long-term vision — artist-controlled digital representation
+See [VHS Virtual World License vision](flta-vhs-virtual-world-license.md). Preserve FLTA-LICENSE-E0 and FLTA-CRT-E0 under #1519; portable avatar, individual scoped rights and controlled virtual environments are staged research, not available functionality. GTA VI remains a baseline concept; physical robotic application is separately held. VHS-D1 remains the next engineering gate.
