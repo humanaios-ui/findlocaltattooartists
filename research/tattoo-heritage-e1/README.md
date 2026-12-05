@@ -17,7 +17,7 @@
 
 ## Graph: three boundaries and source semantics
 
-**GLOBAL / history** `HistoricalSource --CONTEXT_FOR--> Style` is a supported contextual link, **not proof of single style origin**, cultural ownership, historical artist identity, teaching, or copyright permission. Three grounded examples only; the other eleven style histories are explicitly `UNKNOWN` in this E1 fixture.
+**GLOBAL / history** `HistoricalSource --CONTEXT_FOR--> Style` is a supported contextual link, **not proof of single style origin**, cultural ownership, historical artist identity, teaching, or copyright permission. E1 initially had three grounded links and eleven `UNKNOWN` histories. The bounded E2 source audit now links **10/14 contexts**, retains **4 UNKNOWN histories** (Geometric, Color Realism, Ornamental, Anime), and independently verifies **zero exclusive style origins**. See `HISTORY_RESEARCH_E2.md` and `history-research.test.mjs`. A museum category is not artist lineage or a license.
 
 **LOCAL / artists** `Artist --SELF_REPORTED_STYLE--> Style` can only become publicly discoverable on a verified, moderated, published artist profile in a supported market. Unverified artist matches remain absent, not hypothetical listings. `Artist --TAUGHT--> Artist` requires a dated, attributable teaching/apprenticeship source and participant permission; resemblance or shared style does not establish teacher lineage. `Artist --INFLUENCED_BY--> Artist` remains a distinct evidence type. This is **artistic lineage**, never inherited DNA.
 
