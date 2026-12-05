@@ -1,4 +1,6 @@
-# FLTA-TATTOO-HERITAGE-E1 — ratified research direction, not release approval
+# Tattoo Heritage Band — FLTA Tattoo Heritage E1 (research, not release approval)
+
+**Room name ratified:** **Tattoo Heritage Band**. This is the user-facing name of the optional tattoo history, styles, artist-lineage and personal collection experience. “Band” denotes a voluntary creative community, **not** biological family, proven artistic descent, or an identity credential. The generic Tattoo Family Album remains an opt-in feature inside the Band, not the room name.
 
 **Human direction, 2026-12-05:** Ratify *tattoo history → style taxonomy → tattoo-artist artistic lineage / “genetics”* and a **generic Tattoo Family Album** concept. Use the repository's real webpage styles; remap DRIP's embodied movement and global/local resource selection. Exclude all **personal family albums and named genealogy projects from this integration**. No personal records are read, uploaded, transferred or deleted. The independent Heritage Miner reader is preserved separately.
 
