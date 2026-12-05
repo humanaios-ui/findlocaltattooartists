@@ -1,0 +1,26 @@
+# FLTA-STUDIO-E0 — one room, two purposes
+Operator direction 2026-12-05: implement the creative functions within one room. Produce FLTA promotional content and give participating artists tools to produce their own content. Retain existing #1519 rights research, #1520 DRIP room navigation, #1523 R2/R4/R5 gates and marketing PR #18. No new service or separate database. authority_effect: NONE; #1495 / Z-010 Content only remains unchanged.
+
+## Local prototype
+[Open the standalone HTML source](prototypes/flta-studio-e0.html). Save and open locally in a supported browser. No public route or build entrypoint. No dependency or provider changes, network, uploads, actual recording, real product capture, storage service, account, payment or publication. Fictional Lumen Vey only. Two purpose modes: FLTA promotion and fictional artist promotion. Actual production role/tenant isolation not implemented.
+
+- Art: deterministic original geometric linework, three variants, PNG export.
+- Sound: locally synthesized three-second tone WAV, explicit playback, editable fictional lesson text export. Not an artist recording or voice generator.
+- Capture: synthetic product mock PNG, clearly marked concept, no claim of live UI.
+- Rights: independent proposed uses (portfolio, FLTA promo, artist promo, education, adaptation, virtual studio, merchandise, AI training), none selected by default; no licenses created. Manifest only records proposed uses and HOLD. Future actual rights verification needs owner/asset/license/scope/term/revocation evidence.
+- Production: three scenes, 360x640, nine-second silent WebM using browser canvas/MediaRecorder, cancel, reset, frame export and playback. Audio is separate; actual narration/mixing/captions not implemented. If browser lacks support, export still frames. No auto-publish or hidden service calls.
+- Library: local downloadable draft manifest; no persistent or multi-tenant library yet. Clear resets browser state, cannot remove already downloaded files.
+
+## Test evidence (author test, not independent acceptance)
+Exact HTML SHA-256 af9459d8961f6c9d781e7b20b1f5ecd074377491ba5fe047a8482c10c127adeb; expected Git blob 368ba8898ed1c5c3b0748e30a4fc882a47f3e849. Headless Chromium Playwright set_content on exact file, 390x844, hashed script/style CSP. File URL navigation blocked by test browser administrator policy; used direct page content harness (not an end-user file-open test). Initial wait_for_function string eval blocked by CSP; changed test to locator assertions, did not weaken CSP. 18/18 checks PASS: room loads, no mobile horizontal overflow, permissions default empty, art changes, artist mode, rights held, manifest scope, art PNG, mock PNG, sound no autoplay, WAV signature, lesson label, preview canvas, cancellation no output, WebM signature and bytes, reset, zero HTTP(S) requests and no JS errors. ffprobe independently read VP8 360x640, duration 8.901069s, 165632 bytes. Real Safari/iOS/Mac, playback review, accessibility, persistence, media rights and independent reviewer acceptance pending. Browser prototype only, no production readiness or B3/B5 claim.
+
+## Pilot participation — HOLD
+Operator requested talks for the participating artist, one authorized original design, one educational recording and one approved product capture. Retain those four prerequisites; no external outreach or recruitment initiated, no actual asset collected. Prepare a private discussion with prospective artist, operator and Randy once contact and scope authorized:
+1. Artist participation: what help would actually be useful? Voluntary, decline/withdraw without disadvantage; confirm artist's preferred attribution and return deliverable.
+2. Original design: artist selects one design, verifies authorship and third-party rights; separate written permission for portfolio, FLTA promotion and artist promotion; all other uses default off. Discuss territory, term, channel, attribution, revocation and any compensation; no AI training or commercial license by implication.
+3. Educational recording: artist chooses topic; obtain recording, likeness/voice, edit and distribution permission separately; review script and final cut; no voice cloning or unapproved recording. Avoid client or sensitive information.
+4. Product capture: use an approved exact build, synthetic dataset and sanitized screen; record SHA, date, rights and reviewer. Mark demo/roadmap; no private live credentials.
+Return agreed artwork exports, educational short and artist promo to artist for permitted use. Record actual usefulness, time, cost and corrections separately. No license wording adopted as legal agreement; qualified review needed.
+
+## Next gate
+Existing R2 private Access deny-everyone application is not an open lab. Separate staging and exact approved tester identities remain needed. After independent review of this prototype and approved scope, map one room into existing DRIP navigation and secure private review environment; verify author isolation, permission and withdrawal enforcement, media limits, provenance hashes, reviewed capture and R5 evidence handoff. No new checklist gates, checkbox acceptance, production route or invitations. Public distribution stays HOLD under MVP #1. Dot remains progression owner.
