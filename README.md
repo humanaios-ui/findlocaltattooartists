@@ -2,7 +2,7 @@
 
 A HumanAIOS-owned marketplace for tattoo artists in two cities: Phoenix, AZ and Fort Walton Beach, FL. Guests request a booking. The artist confirms or declines. Nothing on the site takes payment.
 
-The plan is issue #1. This tree builds on the Astro 7 scaffold from PR #2. The brand line is still “Poco Loco’s Local Tattoo Artists”, and the public URL is still undecided. Both live in `src/config/site.ts`.
+The plan is issue #1. This tree builds on the Astro 7 scaffold from PR #2. The approved brand is “Find Local Tattoo Artists” and the canonical URL is https://findlocaltattooartists.com. Both live in `src/config/site.ts`.
 
 ## What works
 
@@ -72,8 +72,8 @@ npm run preview
 
 ## Deployment
 
-Not pointed at a live domain. Cloudflare and Vercel build commands are in `docs/deploy.md`. Set `DEPLOY_TARGET=cloudflare` or `DEPLOY_TARGET=vercel` for those hosts. The default build is a Node server, which is what CI runs. DNS and hosting accounts are unchanged.
+The public Coming Soon homepage is served by the separate Cloudflare landing Worker. The marketplace is a distinct Cloudflare Worker; functional release and private review remain gated. Cloudflare is the sole intended hosted target. Set `DEPLOY_TARGET=cloudflare` for Workers; Workers Builds selects this adapter when `WORKERS_CI=1`. The default Node adapter is retained for local development and CI only. See `docs/deploy.md` and `docs/cloudflare-consolidation-e0.md`. Legacy Vercel account disconnection is pending provider-side inventory and verification.
 
 ## Not in this repo yet
 
-A real Supabase project, email-provider verification, legal review of the draft Terms and Privacy, the canonical domain, the public brand, and the launch supply of real artists (M10 in issue #1). No Stripe, ads, affiliates, Pro tier, or extra cities.
+A real Supabase project, email-provider verification, legal review of the draft Terms and Privacy, the launch supply of real artists (M10 in issue #1). No Stripe, ads, affiliates, Pro tier, or extra cities.
