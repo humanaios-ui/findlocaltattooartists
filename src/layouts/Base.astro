@@ -49,7 +49,10 @@ const canonical = new URL(Astro.url.pathname, resolveSiteUrl({ PUBLIC_SITE_URL: 
             user?.role === 'artist' ? (
               <a class="hover:text-ink" href="/artist/dashboard">Your listing</a>
             ) : (
-              <><a class="hover:text-ink" href="/artist/signup">Artist registration</a><a class="hover:text-ink" href="/artist/login">Artist login</a></>
+              <>
+                {!user && <a class="hover:text-ink" href="/artist/signup">Artist registration</a>}
+                <a class="hover:text-ink" href="/artist/login">Artist login</a>
+              </>
             )
           }
           {
