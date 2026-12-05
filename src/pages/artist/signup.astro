@@ -11,7 +11,8 @@ if (Astro.locals.user) return Astro.redirect('/artist/dashboard');
 
 <Base title={`Artist sign-up · ${siteConfig.brandName}`}>
   <main class="mx-auto max-w-md px-6 py-16">
-    <h1 class="mb-6 text-4xl font-bold">Artist sign-up</h1>
+    <h1 class="mb-6 text-4xl font-bold">Artist registration</h1>
+    <p class="mb-4 text-sm text-white/80">DRIP: Create your account first. Next, build your listing with a live preview, add your portfolio and submit your work for moderation.</p>
     <p class="mb-6 text-white/70">One listing, in Phoenix or Fort Walton Beach. You must be 18 or older.</p>
     <Flash />
     <form method="post" action="/api/auth/signup" class="mt-6 grid gap-4">
