@@ -1,7 +1,8 @@
+import json
 import pathlib
 import tempfile
 import unittest
-from replay_policy import navigation_check, navigation_error_state, run_directory
+from replay_policy import navigation_check, navigation_error_state, run_directory, abort_secure_navigation
 
 class NavigationError(Exception):
     pass
@@ -29,6 +30,24 @@ class ReviewRegressions(unittest.TestCase):
             a=run_directory(root,'replay-output');b=run_directory(root,'replay-output');self.assertNotEqual(a,b)
             (a/'browser-results.json').write_text('first');(b/'browser-results.json').write_text('second')
             self.assertEqual(frozen.read_text(),'historical');self.assertEqual((a/'browser-results.json').read_text(),'first')
+
+class NavigationReceiptTests(unittest.TestCase):
+    def test_failed_navigation_writes_fail_receipt_before_exit(self):
+        for exc in [NavigationError('net::ERR_CONNECTION_REFUSED'), NavigationError('Timeout 3000ms exceeded'), AssertionError('net::ERR_BLOCKED_BY_ADMINISTRATOR')]:
+            with self.subTest(exc=exc), tempfile.TemporaryDirectory() as directory:
+                results=[]
+                with self.assertRaises(SystemExit) as raised:
+                    abort_secure_navigation(directory, b'fixture', results, exc, NavigationError, ['hosted auth'])
+                self.assertEqual(raised.exception.code, 1)
+                receipt=json.loads((pathlib.Path(directory)/'browser-results-d1-1.json').read_text())
+                self.assertEqual((receipt['fail'],receipt['blocked'],receipt['aborted']), (1,0,True))
+                self.assertIn('remaining browser assertions (aborted)',receipt['not_tested'])
+    def test_admin_navigation_block_may_fall_back_without_abort(self):
+        with tempfile.TemporaryDirectory() as directory:
+            results=[]
+            self.assertFalse(abort_secure_navigation(directory,b'fixture',results,NavigationError('net::ERR_BLOCKED_BY_ADMINISTRATOR'),NavigationError,[]))
+            self.assertEqual(results,[])
+            self.assertFalse((pathlib.Path(directory)/'browser-results-d1-1.json').exists())
 
 if __name__=='__main__':
     unittest.main()

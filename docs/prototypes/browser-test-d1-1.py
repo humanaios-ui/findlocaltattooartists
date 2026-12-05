@@ -1,21 +1,22 @@
 import hashlib,json,pathlib,subprocess,os,html
 from playwright.sync_api import sync_playwright,expect,Error as PlaywrightError
-from replay_policy import navigation_error_state,run_directory
+from replay_policy import navigation_error_state,run_directory,abort_secure_navigation,write_browser_receipt
 ROOT=pathlib.Path(__file__).resolve().parent;DATA=(ROOT/'flta-studio-e0.html').read_bytes();out=run_directory(ROOT,'replay-d1-1');results=[];secure_navigation=[]
+NOT_TESTED=['real file navigation','actual HTTP host framing/auth','native bfcache navigation','Safari/iOS','independent reviewer']
 def check(n,f):
  try:f();results.append((n,'PASS'));print('PASS',n,flush=True)
  except Exception as e:results.append((n,'FAIL'));print('FAIL',n,str(e)[:300],flush=True)
 def eq(a,b):assert a==b,(a,b)
 def truth(a):assert a
 with sync_playwright() as pw:
- browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage'])
+ browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or ('/usr/bin/chromium' if pathlib.Path('/usr/bin/chromium').exists() else None),args=['--no-sandbox','--disable-dev-shm-usage'])
  def page(init=None,secure=False,js=True,content=None):
   ctx=browser.new_context(viewport={'width':390,'height':844},accept_downloads=True,java_script_enabled=js);p=ctx.new_page();errors=[];requests=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:requests.append(r.url))
   if secure:
    p.route('https://vhs.invalid/studio',lambda route:route.fulfill(status=200,content_type='text/html',body='<html></html>'))
    try:p.goto('https://vhs.invalid/studio',timeout=3000);secure_navigation.append('PASS')
    except Exception as e:
-    if navigation_error_state(e,PlaywrightError)!='BLOCKED':raise
+    abort_secure_navigation(out,DATA,results,e,PlaywrightError,NOT_TESTED)
     secure_navigation.append('BLOCKED')
     print('secure navigation blocked by browser policy; falling back to new about:blank page',flush=True);p.close();p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:requests.append(r.url))
   if init:p.evaluate('()=>{'+init+'}')
@@ -109,4 +110,4 @@ with sync_playwright() as pw:
    eq(p.evaluate('window.stops'),1);eq(e,[])
   check(n+' (mock recorder)',coverage);c.close()
  browser.close()
-summary={'sha256':hashlib.sha256(DATA).hexdigest(),'results':results,'pass':sum(s=='PASS' for _,s in results),'fail':sum(s=='FAIL' for _,s in results),'blocked':sum(s=='BLOCKED' for _,s in results),'not_tested':['real file navigation','actual HTTP host framing/auth','native bfcache navigation','Safari/iOS','independent reviewer']};print(json.dumps(summary));(out/'browser-results-d1-1.json').write_text(json.dumps(summary,indent=2)+'\n');raise SystemExit(bool(summary['fail']))
+summary=write_browser_receipt(out,'browser-results-d1-1.json',DATA,results,NOT_TESTED);raise SystemExit(bool(summary['fail']))

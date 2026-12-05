@@ -26,3 +26,6 @@ git show be188efe1b3f174d092ca5eab9e5f53c8241823d:docs/prototypes/flta-studio-e0
 VHS_D1_HTML=/tmp/vhs-d1-frozen.html python3 browser-test.py
 ```
 Both replay runners write under new run directories. Frozen receipts read-only. Browser/ffmpeg dependencies must already exist. No extra services or provider changes. Reviewers should inspect current exact head and rerun, including actual native secure-context and hosted framing only in authorized isolated R2 environment. Preserve outstanding audit/D2 gates.
+
+## D1.3 follow-up
+See [D1.3 reconciliation](VHS-D1-3-REVIEW.md) for two new findings, actual encoded-frame verification and CI evidence scope. Historical results above remain frozen. No acceptance inferred from a completed review check.

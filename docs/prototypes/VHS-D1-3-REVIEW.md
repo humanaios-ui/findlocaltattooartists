@@ -1,0 +1,26 @@
+# VHS-D1.3 — Reconcile independent review and actual encoded scene coverage
+
+Candidate implementation, author replay, independent acceptance HOLD; authority_effect: NONE. Parent 28d1e77b36bccd00c4c02303018c2316e70db9f9; unchanged HTML blob 899d7af8d09900e88fc04c3c52914eb1ca109405, SHA-256 1e5e6d6fb5aaed78ecedbe0f7972a4e94e74628f3cbe2718016bc6e944e06b14. The prior CodeRabbit check completed successfully with two new findings. Its static rereview did not execute repository tests or close the original threads. [Review check](https://github.com/humanaios-ui/findlocaltattooartists/runs/145660730601). Preserve previous receipts and all licensing/hosted gates.
+
+| Review evidence | Candidate reconciliation |
+|---|---|
+| New [4810809054](https://github.com/humanaios-ui/findlocaltattooartists/pull/18#discussion_r4810809054) | Non-administrator secure navigation failures call abort_secure_navigation: append FAIL, write fresh receipt with aborted=true, explicitly mark remaining assertions not tested, exit nonzero. Administrator policy block alone may continue fallback; assertion text resembling that error remains FAIL. Unit regression exercises timeout, refused connection, wrong exception type, and actual policy block. Receipt path is the fresh replay run directory. |
+| New [4810809055](https://github.com/humanaios-ui/findlocaltattooartists/pull/18#discussion_r4810809055) | CSP checker requires active style immediately after canonical head title and active script after main before closing body. Reject comments and unexpected inert/raw-text markup in workspace, duplicate literal blocks, and decoy/inactive block mutations in both check and --write modes without mutating the rejected source. Known standalone shape only; not general HTML sanitizer. |
+| Previous [4810212328](https://github.com/humanaios-ui/findlocaltattooartists/pull/18#discussion_r4810212328) | New decoded_scene_test.py obtains independent reference captures in a separate browser context (opening card at capture start, remaining scenes via preview controls), records actual WebM through unmodified MediaRecorder and decodes all frames through FFmpeg at 90x160 RGB. Require nearest scene mean absolute pixel error <=8, separation margin >=2, at least 3 frames per required scene, and strict ordered four-scene sequence. Reference minimum separation 8.387. Slowed test changes only interval from 100ms to 450ms, not recorder, clock or codec. Valid reencoded negative video with missing lesson rejects. This checks content coverage, not proof of visual fidelity for every pixel or all devices. |
+| Original M2/F08, CSP, replay-policy and receipt preservation | CI run at parent 28d1e77 [logs](https://github.com/humanaios-ui/findlocaltattooartists/actions/runs/47515699091/job/145660636102) actually executed 60 Node tests and 7 Python tests, CSP pass. Distinguish execution by hosted CI from independent reviewer acceptance; CodeRabbit recalculated CSP hashes statically but did not run tests. Existing schema-valid fabricated record -> QUARANTINE, false authority -> REJECT regressions retained. Prior receipt blobs frozen; existing Vercel marker removal preserved. New workflow runs revised deterministic suite plus separate browser/decoder job at PR head. No accepted=true or dispatch=true path added. |
+
+## Local evidence
+61/61 Node and 9/9 Python policy tests passed; CSP check passed. Exact unchanged HTML, current full browser replay 37 PASS / 0 FAIL / 1 BLOCKED, see [receipt](browser-results-d1-3.json). Native secure-origin WebCrypto still blocked by administrator policy; local test adapter validates matching sidecar bytes, not native browser hash. Actual [encoded scene receipt](decoded-scene-results-d1-3.json): normal 90 frames (10/27/27/26), delayed 20 frames (3/6/6/5) with 20 callbacks; ordered disclosure/art/lesson/vision, max errors 3.071 and 3.052, minimum margin 7.709 both. Negative clip 90 frames (30/30/0/30) rejects missing lesson. A normal decode produced a non-monotonic DTS warning; content test passed, playback timing compatibility remains unproven. No real media. Author wrote and ran these checks, not independent acceptance.
+
+## CI and reviewer reconciliation
+The existing workflow now includes an isolated GitHub-hosted vhs-browser job (pinned Playwright 1.57.0, Chromium installed for test, runner FFmpeg), full current offline browser replay and separate actual decoded-scene check, with JSON receipts uploaded as CI artifacts only. No secrets, real artists, provider operations, deployment or production credentials. Job status must be inspected at exact head; a passing check is evidence of its tested assertions only, and BLOCKED is not PASS. Preserve historical D1/D1.1/D1.2 records. Independent review and applicable hosted R2/D2, native-device/accessibility, trusted provenance and real pilot gates remain held. No self-resolution or dismissal. No live license grant.
+
+Replay from docs/prototypes:
+```sh
+node check-csp.mjs
+node --test quarantine.test.mjs digest.test.mjs d1-1.test.mjs csp-drift.test.mjs
+python3 -B -m unittest replay_policy_test.py
+python3 -B browser-test-d1-1.py
+python3 -B decoded_scene_test.py
+```
+New outputs go to fresh ignored run directories. Do not overwrite frozen receipts. No change to actual studio HTML or licensing implementation.

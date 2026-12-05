@@ -36,3 +36,6 @@ See [D1.1 replay](prototypes/VHS-D1-1-REPLAY.md) and [exact browser receipt](pro
 
 ## VHS-D1.2 review reconciliation
 [Review register and replay](prototypes/VHS-D1-2-REVIEW.md) records candidate corrections against CodeRabbit and Copilot. All supplied review findings have a candidate disposition; independent rereview and applicable hosted gates remain open. No existing finding automatically accepted, and no D2 authorization.
+
+## D1.3 follow-up
+See [D1.3 review reconciliation](prototypes/VHS-D1-3-REVIEW.md). New receipt-finalization and active block findings corrected at candidate level. Actual decoded scene coverage tested under normal and delayed callbacks; missing-lesson video rejected. Local evidence and separate CI replay added; independent reviewer acceptance and hosted controls remain held.
