@@ -1,0 +1,43 @@
+name: Shared audit repair replay (temporary)
+on:
+  push:
+    branches: [fix/tar-audit-override]
+    paths: ['.github/workflows/audit-repair-replay.yml']
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve patched packages and report exact lock changes
+        run: |
+          cp package-lock.json /tmp/flta-lock-before.json
+          npm pkg set overrides.cross-spawn=7.1.1 overrides.minimatch=11.0.10
+          npm install --package-lock-only --ignore-scripts --no-audit --fund=false
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const before = JSON.parse(fs.readFileSync('/tmp/flta-lock-before.json','utf8'));
+          const after = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          const delta = Object.keys({...before.packages,...after.packages}).sort().flatMap(k=>JSON.stringify(before.packages[k])===JSON.stringify(after.packages[k])?[]:[[k,after.packages[k]??null]]);
+          const digest = p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          console.log('FLTA_LOCK_DELTA='+JSON.stringify(delta));
+          console.log('FLTA_MANIFEST_SHA256='+digest('package.json'));
+          console.log('FLTA_LOCK_SHA256='+digest('package-lock.json'));
+          console.log('FLTA_TOPLEVEL='+JSON.stringify(Object.fromEntries(Object.entries(after).filter(([k])=>k!=='packages'))));
+          NODE
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm audit --audit-level=moderate
+      - run: npm run build
+      - run: npm run build
+        env:
+          DEPLOY_TARGET: cloudflare
