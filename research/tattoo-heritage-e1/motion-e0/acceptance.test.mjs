@@ -10,12 +10,18 @@ const officialSource=read('../../../src/lib/styles.ts');
 const officialBlock=officialSource.match(/export const STYLES\s*=\s*\[([\s\S]*?)\]\s*as const/);
 assert(officialBlock,'Missing canonical official style array');
 const official=[...officialBlock[1].matchAll(/\{\s*slug:\s*"([^"]+)"\s*,\s*name:\s*"([^"]+)"\s*\}/g)].map(m=>({slug:m[1],name:m[2]}));
-const decode=s=>s.replaceAll('&amp;','&').replaceAll('&lt;','<').replaceAll('&gt;','>');
+const encodeText=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+
+test('style text comparison preserves literal entity-looking text',()=>{
+ assert.equal(encodeText('Black & Grey'),'Black &amp; Grey');
+ assert.equal(encodeText('&lt;'), '&amp;lt;');
+ assert.equal(encodeText('<>'), '&lt;&gt;');
+});
 
 test('14 exact live FLTA styles are identical in both variants',()=>{
  assert.equal(official.length,14);
  assert.deepEqual(fixture.styles.map(x=>({slug:x.slug,name:x.name})),official);
- assert.deepEqual(names?.map(decode),official.map(x=>x.name));
+ assert.deepEqual(names,official.map(x=>encodeText(x.name)));
  assert.equal((page.match(/class="style-list"/g)||[]).length,1);
 });
 
