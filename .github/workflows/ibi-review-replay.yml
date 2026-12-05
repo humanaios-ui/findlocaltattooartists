@@ -16,10 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.23.5'
-      - run: node --test review/worker.test.mjs research/ibi/desk.test.mjs research/ibi/gap-map.test.mjs
+      - run: node --test review/worker.test.mjs research/ibi/desk.test.mjs research/ibi/gap-map.test.mjs research/ibi/resource-market.test.mjs
 
 # Replay the expanded field-desk and linked-report route tests.
 
 # Final source and resource precedent reconciliation replay.
 
 # E1 aggregate evidence and route replay.
+
+# Public resource and Path B replay.
