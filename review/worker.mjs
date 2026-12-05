@@ -1,3 +1,4 @@
+import {renderResourceSection} from '../research/ibi/resource-market.mjs';
 import {renderGaps} from '../research/ibi/gap-map.mjs';
 import {renderField,renderReport} from '../research/ibi/field-view.mjs';
 import {renderIBI} from '../research/ibi/workflow-map.mjs';
@@ -46,7 +47,7 @@ export async function handle(request,env,fetcher=fetch,timers={set:(fn,ms)=>setT
   if(!slot)return respond('Access denied',403);
   // Read-only research projection uses existing signed two-person Access gate; no D1 or AI binding touched.
   if(url.pathname==='/ibi')return request.method==='GET'?respond(renderIBI(),200,'text/html; charset=utf-8'):respond('Method not allowed',405);
-  if(url.pathname==='/ibi/gaps')return request.method==='GET'?respond(renderGaps(),200,'text/html; charset=utf-8'):respond('Method not allowed',405);
+  if(url.pathname==='/ibi/gaps')return request.method==='GET'?respond(renderGaps().replace('</main>',renderResourceSection()+'</main>'),200,'text/html; charset=utf-8'):respond('Method not allowed',405);
   if(url.pathname==='/ibi/field'||reportPath){
     if(request.method!=='GET')return respond('Method not allowed',405);
     const html=reportPath?renderReport(reportPath[1]):renderField();
