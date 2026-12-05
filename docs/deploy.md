@@ -1,6 +1,6 @@
 # Deploy
 
-The canonical domain is https://findlocaltattooartists.com. It already serves this Astro app. This file does not change DNS, GitHub Pages, Cloudflare routes, or Vercel accounts. GitHub Pages is not the host for this app: auth, uploads, and booking requests need a server. The Coming Soon handler in `launch/` is a separate Worker candidate. Do not point the production route at it from this document.
+The canonical domain is https://findlocaltattooartists.com. It currently serves the standalone Coming Soon Worker from `launch/`; the Astro marketplace is a separate Worker. Cloudflare is the sole intended hosted target. Keep the landing route, existing DNS/mail, and rollback resources intact. GitHub Pages is not an application host. The private review application must be isolated and Access-protected before functional testing. This document does not authorize deployment or provider-account deletion.
 
 `src/config/site.ts` holds the brand name and the default site URL. Set `PUBLIC_SITE_URL` in the host if a preview should use a different origin.
 
@@ -10,9 +10,8 @@ The canonical domain is https://findlocaltattooartists.com. It already serves th
 
 | Value | Adapter | When |
 |---|---|---|
-| `node` (default) | `@astrojs/node` standalone | Local `npm run build` and CI |
-| `cloudflare` | `@astrojs/cloudflare` | Cloudflare Workers / Pages |
-| `vercel` | `@astrojs/vercel` | Vercel |
+| `node` (default outside Workers Builds) | `@astrojs/node` standalone | Local development and CI only |
+| `cloudflare` | `@astrojs/cloudflare` | Cloudflare Workers; selected automatically with `WORKERS_CI=1` when `DEPLOY_TARGET` is unset |
 
 Pages are static unless they export `prerender = false`. The home page, terms, and privacy are static. Search, city pages, profiles, artist pages, bookings, and moderation render on each request so a moderator’s decision shows up without another build.
 
@@ -46,7 +45,7 @@ Do not set `FLTA_DEMO=1` on the public host. Without Supabase keys, a non-local 
 
 ## Cloudflare
 
-In the Workers / Pages project:
+In the Cloudflare Workers project for the marketplace (not the separate landing Worker):
 
 - Build command: `DEPLOY_TARGET=cloudflare npm run build`
 - Node 22
@@ -54,12 +53,6 @@ In the Workers / Pages project:
 
 The adapter compiles images at build time and prerenders static pages with Node, so the hero WebP does not depend on the Cloudflare Images binding. No KV binding is required; this app keeps its own cookies and sets Astro sessions off.
 
-## Vercel
+## Legacy hosting retirement
 
-In the Vercel project:
-
-- Build command: `DEPLOY_TARGET=vercel npm run build` (or set `DEPLOY_TARGET=vercel` in the project env and use `npm run build`)
-- Node 22
-- The same environment variables
-
-Do not change the custom domain from this repo.
+The Vercel Astro adapter is removed from the build targets and direct dependencies. Optional peer packages retained by npm through `unstorage` are not an active hosting integration. See `docs/cloudflare-consolidation-e0.md` for the provider-side inventory, Git disconnection, domain assignments, rollback and protected preview acceptance steps. Never copy production secrets into a preview; re-enter or rotate only the missing authorized binding through the provider's secret interface. Preserve existing Supabase and mail provider configuration. Do not delete the Vercel project, domains or DNS records as part of this source change.

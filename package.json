@@ -16,7 +16,6 @@
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",
     "@astrojs/node": "^11.1.14",
-    "@astrojs/vercel": "^11.0.22",
     "@supabase/supabase-js": "^2.119.2",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
@@ -31,8 +30,9 @@
   },
   "overrides": {
     "path-to-regexp": "6.3.0",
-    "cross-spawn": "7.1.0",
+    "cross-spawn": "7.1.1",
     "ws": "8.23.0",
-    "tar": "8.1.2"
+    "tar": "8.1.2",
+    "minimatch": "11.0.10"
   }
 }

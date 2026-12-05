@@ -72,7 +72,7 @@ npm run preview
 
 ## Deployment
 
-The canonical domain is routed to Cloudflare; the current release candidate still requires release review. Cloudflare and Vercel build commands are in `docs/deploy.md`. Set `DEPLOY_TARGET=cloudflare` or `DEPLOY_TARGET=vercel` for those hosts. The default build is a Node server, which is what CI runs. DNS and hosting accounts are unchanged.
+The public Coming Soon homepage is served by the separate Cloudflare landing Worker. The marketplace is a distinct Cloudflare Worker; functional release and private review remain gated. Cloudflare is the sole intended hosted target. Set `DEPLOY_TARGET=cloudflare` for Workers; Workers Builds selects this adapter when `WORKERS_CI=1`. The default Node adapter is retained for local development and CI only. See `docs/deploy.md` and `docs/cloudflare-consolidation-e0.md`. Legacy Vercel account disconnection is pending provider-side inventory and verification.
 
 ## Not in this repo yet
 
