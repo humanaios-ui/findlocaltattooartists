@@ -1,0 +1,78 @@
+{
+  "capturedAt": "2026-12-04T18:04:16Z",
+  "host": "https://findlocaltattooartists.com",
+  "productionWorker": "findlocaltattooartists",
+  "note": "Live Cloudflare responses before any Coming Soon route change. The production worker was not downloaded or deleted.",
+  "routes": [
+    {
+      "request": "https://findlocaltattooartists.com/",
+      "status": 200,
+      "location": null,
+      "title": "Poco Loco\u2019s Local Tattoo Artists",
+      "bytes": 9247,
+      "sha256": "cc148dd8119e84eb9007a8e26b7b7545f2eb274535093800a4e0c30e6b9e4182",
+      "poco": true,
+      "comingSoon": false
+    },
+    {
+      "request": "https://findlocaltattooartists.com/search",
+      "status": 200,
+      "location": null,
+      "title": "Search \u00b7 Poco Loco\u2019s Local Tattoo Artists",
+      "bytes": 8638,
+      "sha256": "836aed2f39c672a049455921fe287af346aaa23a95ed9242fbdc16d94e80f725",
+      "poco": true,
+      "comingSoon": false
+    },
+    {
+      "request": "https://findlocaltattooartists.com/terms",
+      "status": 307,
+      "location": "/terms/",
+      "title": "",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "poco": false,
+      "comingSoon": false
+    },
+    {
+      "request": "https://findlocaltattooartists.com/artist/login",
+      "status": 200,
+      "location": null,
+      "title": "Artist login \u00b7 Poco Loco\u2019s Local Tattoo Artists",
+      "bytes": 6987,
+      "sha256": "104644341b65c78487f309990a99e4065f8aab47d9b0f2288dcf935ac4dbf8d8",
+      "poco": true,
+      "comingSoon": false
+    },
+    {
+      "request": "https://findlocaltattooartists.com/privacy",
+      "status": 307,
+      "location": "/privacy/",
+      "title": "",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "poco": false,
+      "comingSoon": false
+    },
+    {
+      "request": "https://www.findlocaltattooartists.com/",
+      "status": 301,
+      "location": "https://findlocaltattooartists.com/",
+      "title": "301 Moved Permanently",
+      "bytes": 167,
+      "sha256": "446a6087825fa73eadb045e5a2e9e2adf7df241b571228187728191d961dda1f",
+      "poco": false,
+      "comingSoon": false
+    },
+    {
+      "request": "http://findlocaltattooartists.com/",
+      "status": 200,
+      "location": null,
+      "title": "Poco Loco\u2019s Local Tattoo Artists",
+      "bytes": 9247,
+      "sha256": "cc148dd8119e84eb9007a8e26b7b7545f2eb274535093800a4e0c30e6b9e4182",
+      "poco": true,
+      "comingSoon": false
+    }
+  ]
+}
