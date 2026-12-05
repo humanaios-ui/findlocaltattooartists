@@ -4,7 +4,8 @@ import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
 import { siteConfig } from './src/config/site.ts';
 
-const target = process.env.DEPLOY_TARGET ?? 'node';
+// Explicit target wins; Workers Builds injects WORKERS_CI=1 for preview builds.
+const target = process.env.DEPLOY_TARGET ?? (process.env.WORKERS_CI === '1' ? 'cloudflare' : 'node');
 
 /** @param {string | undefined} value */
 function hostnameOf(value) {
