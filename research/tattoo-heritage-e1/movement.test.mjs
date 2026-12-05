@@ -160,3 +160,26 @@ test('approved room name appears in research preview without implying actual fam
  assert.match(readme,/not.*biological family/i);
  assert.equal(fixture.authority_effect,'NONE');
 });
+
+test('DRIP homepage breathing concept has a named Tattoo Heritage Band entrance, no live route',()=>{
+  assert(fixture.motion_states.includes('HERITAGE_BAND'));
+  const r=navigate({state:'HOME_IDLE',action:'enter-heritage-band'});
+  assert.equal(r.state,'HERITAGE_BAND');
+  assert.equal(r.room,'Tattoo Heritage Band');
+  assert.equal(r.map_scope,'GLOBAL');
+  assert.equal(r.destination,'RESEARCH_ONLY_NO_LIVE_ROUTE');
+  assert.equal(r.animation,'DRIP_REVEALS_HERITAGE_BAND');
+  assert.equal(r.authority_effect,'NONE');
+  assert.equal(navigate({state:'HERITAGE_BAND',action:'enter-heritage-band'}).state,'HOLD');
+  assert.equal(navigate({state:'HERITAGE_BAND',action:'browse-global-history'}).state,'STYLE_HISTORY');
+  assert.equal(navigate({state:'HERITAGE_BAND',action:'open-virtual-studio'}).state,'HOLD');
+  const reduced=navigate({state:'HOME_IDLE',action:'enter-heritage-band',reducedMotion:true});
+  assert.equal(reduced.state,'HERITAGE_BAND');
+  assert.equal(reduced.animation,'NONE');
+  const html=readFileSync(new URL('./preview.html',import.meta.url),'utf8');
+  assert.match(html,/id="band"/);
+  assert.match(html,/id="home"/);
+  assert.match(html,/drip-idle-breath/);
+  assert.match(html,/prefers-reduced-motion:reduce/);
+  assert.match(html,/DRIP reveals the global tattoo-history/);
+});
