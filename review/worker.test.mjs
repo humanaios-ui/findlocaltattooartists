@@ -47,3 +47,5 @@ for(const late of ['resolve','reject'])test('timeout persists HOLD, blocks retry
   assert.equal((await handle(post(),s.env,certs,timers)).status,409);
   assert.equal(calls,1);assert.equal(cleared,1);
 });
+
+test('issuer with trailing slash fails closed',async()=>{assert.equal(await verify(t1,{...env0,ACCESS_ISSUER:issuer+'/'},certs),0);assert.equal(await verify(t1,env0,certs),1);});
