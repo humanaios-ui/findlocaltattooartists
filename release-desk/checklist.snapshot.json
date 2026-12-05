@@ -1,0 +1,242 @@
+{
+  "source": "https://github.com/humanaios-ui/operations/issues/1523",
+  "source_updated_at": "2026-12-04T17:50:50Z",
+  "gates": [
+    {
+      "id": "R0.01",
+      "requirement": "Confirm public brand, canonical URL, Figma reference/version, product scope and DRIP rights/license provenance."
+    },
+    {
+      "id": "R0.02",
+      "requirement": "Inventory branches, open PRs, runtime routes and environment ownership; freeze candidate SHA; link artifacts, dependency lock, CI and deployment ID."
+    },
+    {
+      "id": "R0.03",
+      "requirement": "Confirm owner release decision, independent reviewer, incident contact and Randy/operator acceptance roles; review repository write access/branch protection."
+    },
+    {
+      "id": "R0.04",
+      "requirement": "Preserve #1 MVP and #9 requirements; resolve governance cap/seed-record questions in operations, not implicit changes."
+    },
+    {
+      "id": "R0.05",
+      "requirement": "Define three release tiers: A static Coming Soon; B private invite-only lab; C limited two-city marketplace. Establish explicit excluded features and separate release decisions."
+    },
+    {
+      "id": "R0.06",
+      "requirement": "Publish route/role/environment matrix, risk register, release evidence template, stop rules, and rollback ownership."
+    },
+    {
+      "id": "R1.01",
+      "requirement": "Review exact #16 head and actual Figma-based render on phone/desktop; confirm brand title/meta, original DRIP artwork, accessible alt and rights, honest launch scope."
+    },
+    {
+      "id": "R1.02",
+      "requirement": "Re-run static handler checks; verify exact runtime entrypoint and binary/CSS asset hashes, MIME, size and caching; no unapproved external resources."
+    },
+    {
+      "id": "R1.03",
+      "requirement": "Verify CI build, dependency audit, CodeQL, RLS, smoke and required independent review at current SHA; no suppressed checks."
+    },
+    {
+      "id": "R1.04",
+      "requirement": "Verify isolated Cloudflare runtime using real HTTPS, expected 200 homepage/assets, correct final URL, no old brand, no synthetic listings or credential collection; deny writes, API, signup/admin and private paths; confirm HTTP redirect and host rules."
+    },
+    {
+      "id": "R1.05",
+      "requirement": "Reconcile #1521 domain gate: canonical + www checks, singular host aliases path/query preservation and registrar access; no unrelated DNS/mail/Vercel changes; explicitly approve revised search-closed semantics for Coming Soon if cutover."
+    },
+    {
+      "id": "R1.06",
+      "requirement": "Record existing live Worker/route/version and restoration procedure; rehearse rollback in isolated environment; owner approves exact candidate and cutover."
+    },
+    {
+      "id": "R1.07",
+      "requirement": "After authorized cutover verify canonical root/asset HTTP status, final URL, TLS, branding and intentional closed paths, alias behavior, alternate-host exposure, actual mobile view. Stop/rollback on mismatch."
+    },
+    {
+      "id": "R1.08",
+      "requirement": "Check public indexing, canonical metadata, social share, intentional robots/sitemap behavior; private content excluded by authentication, not merely robots."
+    },
+    {
+      "id": "R1.09",
+      "requirement": "Observe availability, errors and user feedback; owner accepts Tier A separately. Coming Soon does not imply marketplace live."
+    },
+    {
+      "id": "R2.01",
+      "requirement": "Inventory available staging project/Worker/Access resources; establish separate Supabase project/data/secrets and synthetic fixtures, no production credentials/data."
+    },
+    {
+      "id": "R2.02",
+      "requirement": "Approve two tester identities privately; configure least-privilege invite-only outer access; verify token signature, issuer, audience, expiration, denial by default."
+    },
+    {
+      "id": "R2.03",
+      "requirement": "Verify every hostname/version/branch/asset/API route for bypass, including workers.dev and Vercel previews; access-protect or disable as appropriate."
+    },
+    {
+      "id": "R2.04",
+      "requirement": "Verify FLTA app authentication independently: invitation/signup policy, confirmation, correct/incorrect login, recovery, safe redirects, role assignment, logout, expiry, revocation."
+    },
+    {
+      "id": "R2.05",
+      "requirement": "Test secure cookies, CSRF, session replay/fixation, rate limits, enumeration, injection, XSS, broken access control, direct URLs and admin isolation. Record applicable ASVS requirement IDs and negative tests."
+    },
+    {
+      "id": "R2.06",
+      "requirement": "Verify data migrations/constraints, RLS across anon/artist/admin and two artists, storage isolation/signed URLs, least-privilege keys; no service-role client exposure."
+    },
+    {
+      "id": "R2.07",
+      "requirement": "Verify backups/restoration in staging, safe migration rollback/forward strategy, access revocation, scrubbed logs, incident and retention plan."
+    },
+    {
+      "id": "R2.08",
+      "requirement": "Confirm private review routes unavailable until outer/inner gates pass; authorize invitations separately, no credentials in public issues/chat. Randy and operator each complete actual login and logout on their devices; record observed result privately."
+    },
+    {
+      "id": "R2.09",
+      "requirement": "Independently review and owner accept Tier B; private test accounts are not public users."
+    },
+    {
+      "id": "R3.01",
+      "requirement": "Artist signup, role/age/rights confirmation, profile fields, preview/save/edit, rejection of invalid input, access denial for other users."
+    },
+    {
+      "id": "R3.02",
+      "requirement": "Portfolio JPEG/PNG/WebP input and actual signatures/dimensions/pixel/byte limits; compression, metadata/privacy, malicious/oversize/unsupported files, remove, storage access, upload errors."
+    },
+    {
+      "id": "R3.03",
+      "requirement": "Moderator pending/approve/hide/remove, stolen-work reports, no unauthorized publication or cross-account access; audit events."
+    },
+    {
+      "id": "R3.04",
+      "requirement": "Search by Phoenix/Fort Walton Beach city/style, empty states, correct filtering, public profile links, accurate published content only, featured flag."
+    },
+    {
+      "id": "R3.05",
+      "requirement": "Guest inquiry, duplicate/replay protection, safe private manage link, artist confirm/decline/propose/cancel, race/error recovery; no payment or implied instant booking."
+    },
+    {
+      "id": "R3.06",
+      "requirement": "Verify stored inquiry separately from provider acceptance and human-confirmed receipt; email failure/retry/idempotency; authenticated sender DNS/SMTP, no secrets or tokens in logs."
+    },
+    {
+      "id": "R3.07",
+      "requirement": "Verify DRIP navigation and truthful guidance, live preview, review confirmation, debug export; no false claims of action/verification."
+    },
+    {
+      "id": "R3.08",
+      "requirement": "Complete one bounded Help Desk ordinary fix and one escalation in synthetic staging; no autonomous routing until R5 controls proven and separately ratified."
+    },
+    {
+      "id": "R3.09",
+      "requirement": "Independently replay full artist→moderation→guest→booking→artist receipt journey; exact SHA, device, role and expected/observed outcomes."
+    },
+    {
+      "id": "R4.01",
+      "requirement": "WCAG 2.2 AA target: keyboard, focus, labels, contrast, zoom/reflow, screen reader, errors/announcements, reduced motion; include human evaluation."
+    },
+    {
+      "id": "R4.02",
+      "requirement": "Mobile Safari/iOS, Android Chrome, desktop browsers; layout/orientation, slow links, missing images, no-JS/failure paths, clear recovery."
+    },
+    {
+      "id": "R4.03",
+      "requirement": "Define performance budget and measure actual page load/LCP/INP/CLS, image sizes and response latency on representative devices; do not claim field data from lab results."
+    },
+    {
+      "id": "R4.04",
+      "requirement": "Load/failure test within authorized synthetic environment and limits; define service thresholds, alert/incident response; no production stress without separate approval."
+    },
+    {
+      "id": "R4.05",
+      "requirement": "Review Terms/Privacy, age and consent, art/content licenses and reporting/removal, retention/deletion, third-party processors and applicable local requirements with qualified reviewer."
+    },
+    {
+      "id": "R4.06",
+      "requirement": "Review public metadata/canonical/sitemap/robots, search console ownership, no accidental staging indexing, no fake ratings/listings or overclaimed global scope."
+    },
+    {
+      "id": "R4.07",
+      "requirement": "Verify monitoring and privacy-safe diagnostics; distinguish outage, blocked probe and successful end-user outcome; rehearse restoration."
+    },
+    {
+      "id": "R4.08",
+      "requirement": "Independent security review and unresolved-risk register; block release on critical/high unresolved security or failed required gate; no automatic waivers."
+    },
+    {
+      "id": "R5.01",
+      "requirement": "Link this issue inside authenticated review environment only (read-only first); GitHub canonical checklist, not a second editable source of truth. Verify Randy's actual repository access; do not assume."
+    },
+    {
+      "id": "R5.02",
+      "requirement": "Implement tester view with gate ID, expected result, test instructions, build/environment, actual result, Pass/Fail/Blocked/Unknown, change request, optional redacted evidence, explicit submit/review."
+    },
+    {
+      "id": "R5.03",
+      "requirement": "Store private submissions with RLS, author, timestamps, immutable build/check IDs, append-only event trail, idempotency key and retention; no raw credentials, voice files, transcripts, tokens or private photos in GitHub."
+    },
+    {
+      "id": "R5.04",
+      "requirement": "DRIP classifies bug/change/question/resource gap; asks missing intent; drafts redacted GitHub issue/comment, shows it before human-approved submission; verify duplicate detection and link-back."
+    },
+    {
+      "id": "R5.05",
+      "requirement": "Test a least-privilege server-side GitHub App/approved connector; no browser token. Signed webhooks, replay prevention, schema validation, untrusted text treated as data, rate limits, retry/dead letter and reconciliation; no automatic authority escalation."
+    },
+    {
+      "id": "R5.06",
+      "requirement": "GitHub Actions run build/unit/RLS/CodeQL/audit/browser checks on changed SHA. Machine evidence updates proposed status, not human approval. Evidence failure stops pipeline; missing evidence UNKNOWN."
+    },
+    {
+      "id": "R5.07",
+      "requirement": "Approved bounded coding agent reads ticket and acceptance contract, reproduces fixture, drafts branch/PR, records test/rollback; independent reviewer + human ratification for merge/deploy. No production secrets, shell/network expansion, auto-merge or self-approval."
+    },
+    {
+      "id": "R5.08",
+      "requirement": "Resource Miner invoked only for identified missing tool/knowledge/access; check open-source precedent/licensing and alternatives, escalate genuine gaps; no purchase or permission expansion automatically."
+    },
+    {
+      "id": "R5.09",
+      "requirement": "Demonstrate one complete synthetic feedback→ticket→draft fix→CI→protected preview→human retest→acceptance loop; one blocked case stops and escalates; prevent duplicate PR and stale test acceptance."
+    },
+    {
+      "id": "R5.10",
+      "requirement": "Separate build completed, test passed, independent acceptance, human benefit, net benefit; log review time and human effort against baseline; no claims until observed."
+    },
+    {
+      "id": "R6.01",
+      "requirement": "All required previous product/security gates and #1/#9 accepted for exact build; separate release decision from Coming Soon and private lab."
+    },
+    {
+      "id": "R6.02",
+      "requirement": "Verify founding supply from #1: >=25 approved Phoenix and >=10 Fort Walton Beach artists, each with bio and >=4 images; genuine consent/rights, no demo supply."
+    },
+    {
+      "id": "R6.03",
+      "requirement": "Approved production migration, separate secrets, restoration proof, no synthetic rows; explicit rollout and incident plan, prior safe version."
+    },
+    {
+      "id": "R6.04",
+      "requirement": "Small consenting pilot; one genuine artist lists, customer finds and requests, artist independently confirms actual receipt and outcome; record real human evidence, not simulated events."
+    },
+    {
+      "id": "R6.05",
+      "requirement": "Approve launch-day definition from #1 including real confirmed request per city or documented FWB pipeline exception as specified there; retain two-city scope, no payments."
+    },
+    {
+      "id": "R6.06",
+      "requirement": "Authorized staged cutover/canary when compatible with data migrations and sessions; monitor errors/latency/security/data integrity; stop or rollback on defined breach, never unsafe schema rollback."
+    },
+    {
+      "id": "R6.07",
+      "requirement": "Recheck domain/aliases, public HTTPS/assets/search/signup/booking, notifications, private data denial and monitoring; archive exact release SHA/version and outcome."
+    },
+    {
+      "id": "R6.08",
+      "requirement": "Owner go/no-go and post-launch review; 90-day floors from #1 tracked separately; keep feedback loop and incident response operating. Payments, world-map animation, voice, virtual studio and website import remain separate gated future work, not launch-day dependencies."
+    }
+  ]
+}
