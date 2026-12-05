@@ -1,0 +1,52 @@
+name: FLTA Cloudflare-only lock replay (temporary)
+on:
+  push:
+    branches: [fix/tar-audit-override]
+    paths: ['.github/workflows/cloudflare-only-replay.yml']
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Remove the Vercel adapter and resolve the lock with npm
+        run: |
+          cp package-lock.json /tmp/flta-lock-before.json
+          npm pkg delete 'dependencies.@astrojs/vercel'
+          npm install --package-lock-only --ignore-scripts --no-audit --fund=false
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const before = JSON.parse(fs.readFileSync('/tmp/flta-lock-before.json','utf8'));
+          const after = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          const delta = Object.keys({...before.packages,...after.packages}).sort().flatMap(k=>JSON.stringify(before.packages[k])===JSON.stringify(after.packages[k])?[]:[[k,after.packages[k]??null]]);
+          const digest = p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          const vercelPackages=Object.keys(after.packages).filter(k=>/(^|\/)node_modules\/@(?:astrojs\/vercel|vercel\/)/.test(k));
+          console.log('FLTA_LOCK_DELTA='+JSON.stringify(delta));
+          console.log('FLTA_LOCK_KEYS='+JSON.stringify(Object.keys(after.packages)));
+          console.log('FLTA_MANIFEST_SHA256='+digest('package.json'));
+          console.log('FLTA_LOCK_SHA256='+digest('package-lock.json'));
+          console.log('FLTA_VERCEL_PACKAGES='+JSON.stringify(vercelPackages));
+          if(vercelPackages.length)throw Error('Vercel hosting packages remain');
+          NODE
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm audit --audit-level=moderate
+      - run: npm run build
+        env:
+          DEPLOY_TARGET: node
+      - run: npm run build
+        env:
+          DEPLOY_TARGET: cloudflare
+      - run: npm run build
+        env:
+          WORKERS_CI: '1'
+      - run: node --test launch/worker.test.mjs launch/rollback.test.mjs

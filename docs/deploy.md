@@ -1,6 +1,6 @@
 # Deploy
 
-The canonical domain is not chosen. This file does not change DNS, GitHub Pages, Cloudflare, or Vercel accounts. GitHub Pages is not the host for this app: auth, uploads, and booking requests need a server. Leave GitHub Pages as it is until a human points the chosen domain at a real deploy and, only then, adds a redirect.
+The canonical domain is https://findlocaltattooartists.com. It already serves this Astro app. This file does not change DNS, GitHub Pages, Cloudflare routes, or Vercel accounts. GitHub Pages is not the host for this app: auth, uploads, and booking requests need a server. The Coming Soon handler in `launch/` is a separate Worker candidate. Do not point the production route at it from this document.
 
 `src/config/site.ts` holds the brand name and the default site URL. Set `PUBLIC_SITE_URL` in the host if a preview should use a different origin.
 
@@ -62,4 +62,4 @@ In the Vercel project:
 - Node 22
 - The same environment variables
 
-Do not add a custom domain from this repo. That stays a human decision in issue #1.
+Do not change the custom domain from this repo.
