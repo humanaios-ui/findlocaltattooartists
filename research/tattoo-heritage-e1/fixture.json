@@ -143,7 +143,8 @@
       "source_checked": "2026-12-05",
       "historical_origin_verified": false,
       "artist_genealogy_verified": false,
-      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY",
+      "retrieval_mode": "INSTITUTIONAL_PAGE_INDEXED_TEXT; DIRECT_AUTOMATED_OPEN_BLOCKED"
     },
     {
       "id": "h-blackgrey-nhm",
@@ -155,7 +156,8 @@
       "source_checked": "2026-12-05",
       "historical_origin_verified": false,
       "artist_genealogy_verified": false,
-      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY",
+      "retrieval_mode": "DIRECT_PAGE_INSPECTED"
     },
     {
       "id": "h-fineline-npr",
@@ -167,7 +169,8 @@
       "source_checked": "2026-12-05",
       "historical_origin_verified": false,
       "artist_genealogy_verified": false,
-      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY",
+      "retrieval_mode": "DIRECT_PAGE_INSPECTED"
     },
     {
       "id": "h-illustrative-brickstore",
@@ -179,7 +182,8 @@
       "source_checked": "2026-12-05",
       "historical_origin_verified": false,
       "artist_genealogy_verified": false,
-      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY",
+      "retrieval_mode": "INSTITUTIONAL_PAGE_INDEXED_TEXT; DIRECT_AUTOMATED_OPEN_BLOCKED"
     },
     {
       "id": "h-watercolor-mcadenver",
@@ -191,7 +195,8 @@
       "source_checked": "2026-12-05",
       "historical_origin_verified": false,
       "artist_genealogy_verified": false,
-      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY",
+      "retrieval_mode": "INSTITUTIONAL_PAGE_INDEXED_TEXT; DIRECT_AUTOMATED_OPEN_BLOCKED"
     },
     {
       "id": "h-blackwork-brickstore",
@@ -203,7 +208,8 @@
       "source_checked": "2026-12-05",
       "historical_origin_verified": false,
       "artist_genealogy_verified": false,
-      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY",
+      "retrieval_mode": "INSTITUTIONAL_PAGE_INDEXED_TEXT; DIRECT_AUTOMATED_OPEN_BLOCKED"
     },
     {
       "id": "h-script-henryford",
@@ -215,7 +221,8 @@
       "source_checked": "2026-12-05",
       "historical_origin_verified": false,
       "artist_genealogy_verified": false,
-      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY"
+      "artwork_reuse_permission": "UNKNOWN_LINK_ONLY",
+      "retrieval_mode": "DIRECT_PAGE_INSPECTED"
     }
   ],
   "artists": [
@@ -353,6 +360,7 @@
     "sourcing_method": "Review named institutional collections/exhibitions and first-hand reported interviews; repeated links to one museum are not independent verification; commercial style summaries are not treated as proof.",
     "artifact_rights": "LINK_ONLY; no downloaded images and no permission implied",
     "human_review": "REQUIRED",
-    "authority_effect": "NONE"
+    "authority_effect": "NONE",
+    "access_limit": "Museum exhibition pages at brickstoremuseum.org and mcadenver.org were indexed with substantive text but resisted direct automated page opening. They are contextual leads for human confirmation, not independent document authentication."
   }
 }
