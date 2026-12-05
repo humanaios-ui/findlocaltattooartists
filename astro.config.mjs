@@ -33,12 +33,8 @@ async function adapterFor(name) {
     const { default: cloudflare } = await import('@astrojs/cloudflare');
     return cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' });
   }
-  if (name === 'vercel') {
-    const { default: vercel } = await import('@astrojs/vercel');
-    return vercel();
-  }
   if (name !== 'node') {
-    throw new Error(`Unknown DEPLOY_TARGET "${name}". Use node, cloudflare, or vercel.`);
+    throw new Error(`Unknown DEPLOY_TARGET "${name}". Use node or cloudflare.`);
   }
   return node({ mode: 'standalone' });
 }
