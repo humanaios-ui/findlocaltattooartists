@@ -47,3 +47,26 @@ for(const late of ['resolve','reject'])test('timeout persists HOLD, blocks retry
   assert.equal((await handle(post(),s.env,certs,timers)).status,409);
   assert.equal(calls,1);assert.equal(cleared,1);
 });
+
+test('issuer with trailing slash fails closed',async()=>{assert.equal(await verify(t1,{...env0,ACCESS_ISSUER:issuer+'/'},certs),0);assert.equal(await verify(t1,env0,certs),1);});
+
+test('diagnostic codes distinguish failures without leaking token or identity',async()=>{
+  const cases=[
+    [t1,{...env0,ACCESS_ISSUER:issuer+'/'},certs,'CONFIG'],
+    [t1,{...env0,REVIEW_EMAILS:'not json'},certs,'ALLOWLIST_FORMAT'],
+    ['',env0,certs,'ASSERTION_MISSING'],
+    ['bad',env0,certs,'ASSERTION_FORMAT'],
+    [await token({...claims,iss:'https://other.example'}),env0,certs,'ISSUER'],
+    [await token({...claims,aud:['other']}),env0,certs,'AUDIENCE'],
+    [await token({...claims,exp:0}),env0,certs,'LIFETIME'],
+    [await token({...claims,email:null}),env0,certs,'IDENTITY'],
+    [await token({...claims,email:'unapproved@example.invalid'}),env0,certs,'ALLOWLIST_MISMATCH'],
+    [t1,env0,async()=>{throw Error('private fixture marker')},'JWKS_FETCH'],
+    [t1,env0,async()=>Response.json({keys:[]}), 'JWKS_KEY'],
+    [t1,env0,async()=>Response.json({keys:[{kid:'test',kty:'RSA',e:'AQAB'}]}),'KEY_IMPORT'],
+    [t1.split('.').slice(0,2).join('.')+'.AAAA',env0,certs,'SIGNATURE']
+  ];
+  for(const [jwt,env,fetcher,expected] of cases){const seen=[];assert.equal(await verify(jwt,env,fetcher,Math.floor(Date.now()/1000),code=>seen.push(code)),0);assert.deepEqual(seen,[expected]);}
+  const seen=[];assert.equal(await verify(t1,env0,certs,Math.floor(Date.now()/1000),code=>seen.push(code)),1);assert.deepEqual(seen,[]);
+  assert.equal(await verify('',env0,certs,Math.floor(Date.now()/1000),()=>{throw Error('diagnostic unavailable')}),0);
+});

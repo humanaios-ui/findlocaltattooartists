@@ -8,18 +8,29 @@ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function decode(s){if(!/^[A-Za-z0-9_-]+$/.test(s))throw Error('encoding');return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));}
 function object(s){const o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(decode(s)));if(!o||typeof o!=='object'||Array.isArray(o))throw Error('shape');return o;}
 async function bounded(body,max){if(!body)throw Error('missing body');const r=body.getReader();let n=0;const parts=[];try{while(true){const {value,done}=await r.read();if(done)break;n+=value.byteLength;if(n>max){await r.cancel();throw Error('size');}parts.push(value);}}finally{r.releaseLock();}const bytes=new Uint8Array(n);let i=0;for(const p of parts){bytes.set(p,i);i+=p.byteLength;}return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
-export async function verify(token,env,fetcher=fetch,now=Math.floor(Date.now()/1000)){
+// Diagnostic codes are fixed literals, never token contents, identities, URLs, or errors.
+export async function verify(token,env,fetcher=fetch,now=Math.floor(Date.now()/1000),observe=()=>{}){
+  const deny=code=>{try{observe(code);}catch{}return 0;};
+  let stage='CONFIG';
   try{
-    if(env.REVIEW_MODE!=='synthetic-only'||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(env.ACCESS_ISSUER||'')||!env.ACCESS_AUD)return 0;
-    const emails=JSON.parse(env.REVIEW_EMAILS||'[]');if(!Array.isArray(emails)||emails.length!==2||new Set(emails).size!==2||emails.some(e=>typeof e!=='string'||e!==e.toLowerCase()||!e.includes('@')))return 0;
-    if(typeof token!=='string'||token.length>8192)return 0;
-    const parts=token.split('.');if(parts.length!==3)return 0;const h=object(parts[0]),p=object(parts[1]);
-    if(h.alg!=='RS256'||typeof h.kid!=='string'||!h.kid||p.iss!==env.ACCESS_ISSUER||!Array.isArray(p.aud)||!p.aud.includes(env.ACCESS_AUD)||!Number.isFinite(p.exp)||p.exp<=now||('nbf' in p&&(!Number.isFinite(p.nbf)||p.nbf>now))||typeof p.sub!=='string'||!p.sub||typeof p.email!=='string')return 0;
-    const slot=emails.indexOf(p.email.toLowerCase())+1;if(!slot)return 0;
-    const res=await fetcher(env.ACCESS_ISSUER+'/cdn-cgi/access/certs',{redirect:'error',signal:AbortSignal.timeout(5000)});if(!res.ok)return 0;const j=JSON.parse(await bounded(res.body,65536));if(!Array.isArray(j.keys))return 0;const keys=j.keys.filter(k=>k.kid===h.kid&&k.kty==='RSA');if(keys.length!==1)return 0;
-    const key=await crypto.subtle.importKey('jwk',{kty:'RSA',n:keys[0].n,e:keys[0].e,alg:'RS256',ext:true},{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
-    return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1]))?slot:0;
-  }catch{return 0;}
+    if(env.REVIEW_MODE!=='synthetic-only'||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(env.ACCESS_ISSUER||'')||!env.ACCESS_AUD)return deny('CONFIG');
+    stage='ALLOWLIST_FORMAT';
+    const emails=JSON.parse(env.REVIEW_EMAILS||'[]');if(!Array.isArray(emails)||emails.length!==2||new Set(emails).size!==2||emails.some(e=>typeof e!=='string'||e!==e.toLowerCase()||!e.includes('@')))return deny(stage);
+    stage='ASSERTION_MISSING';if(typeof token!=='string'||!token)return deny(stage);
+    stage='ASSERTION_FORMAT';if(token.length>8192)return deny(stage);
+    const parts=token.split('.');if(parts.length!==3)return deny(stage);const h=object(parts[0]),p=object(parts[1]);
+    stage='HEADER';if(h.alg!=='RS256'||typeof h.kid!=='string'||!h.kid)return deny(stage);
+    stage='ISSUER';if(p.iss!==env.ACCESS_ISSUER)return deny(stage);
+    stage='AUDIENCE';if(!Array.isArray(p.aud)||!p.aud.includes(env.ACCESS_AUD))return deny(stage);
+    stage='LIFETIME';if(!Number.isFinite(p.exp)||p.exp<=now||('nbf' in p&&(!Number.isFinite(p.nbf)||p.nbf>now)))return deny(stage);
+    stage='IDENTITY';if(typeof p.sub!=='string'||!p.sub||typeof p.email!=='string')return deny(stage);
+    stage='ALLOWLIST_MISMATCH';const slot=emails.indexOf(p.email.toLowerCase())+1;if(!slot)return deny(stage);
+    stage='JWKS_FETCH';const res=await fetcher(env.ACCESS_ISSUER+'/cdn-cgi/access/certs',{redirect:'error',signal:AbortSignal.timeout(5000)});if(!res.ok)return deny(stage);
+    stage='JWKS_FORMAT';const j=JSON.parse(await bounded(res.body,65536));if(!Array.isArray(j.keys))return deny(stage);
+    stage='JWKS_KEY';const keys=j.keys.filter(k=>k.kid===h.kid&&k.kty==='RSA');if(keys.length!==1)return deny(stage);
+    stage='KEY_IMPORT';const key=await crypto.subtle.importKey('jwk',{kty:'RSA',n:keys[0].n,e:keys[0].e,alg:'RS256',ext:true},{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+    stage='SIGNATURE';return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1]))?slot:deny(stage);
+  }catch{return deny(stage);}
 }
 const page=(slot,state,receipt)=>respond('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FLTA private review · DRIP</title><style>body{background:#191719;color:#f7e9df;font:17px system-ui;margin:0;padding:24px}main{max-width:650px;margin:auto}section{border:1px solid #8e5960;border-radius:18px;padding:22px;margin:20px 0}button{font:inherit;padding:14px;background:#7a1f2b;color:white;border:1px solid #e1a594;border-radius:9px}a{color:#f4c8b9}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}label{display:block;margin:16px 0}button:focus-visible,a:focus-visible{outline:3px solid white}</style><main><h1>Find Local Tattoo Artists</h1><p>Private review · Tester '+slot+' · Synthetic E0</p><section><h2>DRIP · Ask the guide</h2><p>Test whether a stored booking request and email provider acceptance establish inbox delivery.</p><p>Only the fixed fictional fixture goes to Workers AI. No real bookings, personal information or marketplace data. One model attempt per tester. Failed attempts are not retried.</p><p>Attempt: '+escape(state)+'</p>'+(receipt?'<pre>'+escape(receipt)+'</pre>':'')+(state==='AVAILABLE'?'<form action="/api/drip" method="post"><label><input name="consent" type="checkbox" value="yes" required> I agree to send the fixed synthetic fixture to Workers AI.</label><button type="submit">Run DRIP test</button></form>':'<p><a href="/">Refresh result</a></p>')+'</section><p>Advice only. No acceptance, dispatch or authority. <a href="/cdn-cgi/access/logout">Sign out</a></p></main></html>',200,'text/html; charset=utf-8');
 // Test seam controls the deadline only; the deployed handler always uses real timers.
@@ -27,7 +38,7 @@ export async function handle(request,env,fetcher=fetch,timers={set:(fn,ms)=>setT
   const url=new URL(request.url);
   if(url.protocol!=='https:'||url.host!==HOST||url.search)return respond('Not found',404);
   if(!['/','/api/session','/api/drip'].includes(url.pathname))return respond('Not found',404);
-  const slot=await verify(request.headers.get('cf-access-jwt-assertion'),env,fetcher);
+  const slot=await verify(request.headers.get('cf-access-jwt-assertion'),env,fetcher,Math.floor(Date.now()/1000),code=>console.warn(JSON.stringify({event:'FLTA_REVIEW_AUTH_DENIED',code})));
   if(!slot)return respond('Access denied',403);
   try{
     if(!env.QUOTA||!env.AI||env.REVIEW_MODE!=='synthetic-only')return respond('Review unavailable',503);
