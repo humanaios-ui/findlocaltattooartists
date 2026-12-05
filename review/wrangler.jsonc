@@ -7,7 +7,8 @@
   "keep_vars": true,
   "vars": {
     "REVIEW_MODE": "synthetic-only",
-    "ACCESS_ISSUER": "https://lasting-light-ai-pages.cloudflareaccess.com"
+    "ACCESS_ISSUER": "https://lasting-light-ai-pages.cloudflareaccess.com",
+    "ACCESS_AUD": "54dfc7245aeb47853d27ec53a2db4d127eda56974cd0a9c2a77f0ca09e30b75e"
   },
   "ai": {
     "binding": "AI"
