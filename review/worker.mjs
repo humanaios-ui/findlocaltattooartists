@@ -1,3 +1,4 @@
+import {renderField,renderReport} from '../research/ibi/field-view.mjs';
 import {renderIBI} from '../research/ibi/workflow-map.mjs';
 import {runGuideFixture,FIXTURE} from '../release-desk/guide-agent.mjs';
 export const HOST='review.findlocaltattooartists.com';
@@ -33,16 +34,22 @@ export async function verify(token,env,fetcher=fetch,now=Math.floor(Date.now()/1
     stage='SIGNATURE';return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1]))?slot:deny(stage);
   }catch{return deny(stage);}
 }
-const page=(slot,state,receipt)=>respond('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FLTA private review · DRIP</title><style>body{background:#191719;color:#f7e9df;font:17px system-ui;margin:0;padding:24px}main{max-width:650px;margin:auto}section{border:1px solid #8e5960;border-radius:18px;padding:22px;margin:20px 0}button{font:inherit;padding:14px;background:#7a1f2b;color:white;border:1px solid #e1a594;border-radius:9px}a{color:#f4c8b9}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}label{display:block;margin:16px 0}button:focus-visible,a:focus-visible{outline:3px solid white}</style><main><h1>Find Local Tattoo Artists</h1><p><a href="/ibi">IBI · artist and customer workflow research</a></p><p>Private review · Tester '+slot+' · Synthetic E0</p><section><h2>DRIP · Ask the guide</h2><p>Test whether a stored booking request and email provider acceptance establish inbox delivery.</p><p>Only the fixed fictional fixture goes to Workers AI. No real bookings, personal information or marketplace data. One model attempt per tester. Failed attempts are not retried.</p><p>Attempt: '+escape(state)+'</p>'+(receipt?'<pre>'+escape(receipt)+'</pre>':'')+(state==='AVAILABLE'?'<form action="/api/drip" method="post"><label><input name="consent" type="checkbox" value="yes" required> I agree to send the fixed synthetic fixture to Workers AI.</label><button type="submit">Run DRIP test</button></form>':'<p><a href="/">Refresh result</a></p>')+'</section><p>Advice only. No acceptance, dispatch or authority. <a href="/cdn-cgi/access/logout">Sign out</a></p></main></html>',200,'text/html; charset=utf-8');
+const page=(slot,state,receipt)=>respond('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FLTA private review · DRIP</title><style>body{background:#191719;color:#f7e9df;font:17px system-ui;margin:0;padding:24px}main{max-width:650px;margin:auto}section{border:1px solid #8e5960;border-radius:18px;padding:22px;margin:20px 0}button{font:inherit;padding:14px;background:#7a1f2b;color:white;border:1px solid #e1a594;border-radius:9px}a{color:#f4c8b9}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}label{display:block;margin:16px 0}button:focus-visible,a:focus-visible{outline:3px solid white}</style><main><h1>Find Local Tattoo Artists</h1><p><a href="/ibi">IBI · artist and customer workflow research</a> · <a href="/ibi/field">FLTA-SCOPE-E0 site visit desk</a></p><p>Private review · Tester '+slot+' · Synthetic E0</p><section><h2>DRIP · Ask the guide</h2><p>Test whether a stored booking request and email provider acceptance establish inbox delivery.</p><p>Only the fixed fictional fixture goes to Workers AI. No real bookings, personal information or marketplace data. One model attempt per tester. Failed attempts are not retried.</p><p>Attempt: '+escape(state)+'</p>'+(receipt?'<pre>'+escape(receipt)+'</pre>':'')+(state==='AVAILABLE'?'<form action="/api/drip" method="post"><label><input name="consent" type="checkbox" value="yes" required> I agree to send the fixed synthetic fixture to Workers AI.</label><button type="submit">Run DRIP test</button></form>':'<p><a href="/">Refresh result</a></p>')+'</section><p>Advice only. No acceptance, dispatch or authority. <a href="/cdn-cgi/access/logout">Sign out</a></p></main></html>',200,'text/html; charset=utf-8');
 // Test seam controls the deadline only; the deployed handler always uses real timers.
 export async function handle(request,env,fetcher=fetch,timers={set:(fn,ms)=>setTimeout(fn,ms),clear:id=>clearTimeout(id)}){
   const url=new URL(request.url);
   if(url.protocol!=='https:'||url.host!==HOST||url.search)return respond('Not found',404);
-  if(!['/','/api/session','/api/drip','/ibi'].includes(url.pathname))return respond('Not found',404);
+  const reportPath=/^\/ibi\/report\/([A-Z]{2})$/.exec(url.pathname);
+  if(!['/','/api/session','/api/drip','/ibi','/ibi/field'].includes(url.pathname)&&!reportPath)return respond('Not found',404);
   const slot=await verify(request.headers.get('cf-access-jwt-assertion'),env,fetcher,Math.floor(Date.now()/1000),code=>console.warn(JSON.stringify({event:'FLTA_REVIEW_AUTH_DENIED',code})));
   if(!slot)return respond('Access denied',403);
   // Read-only research projection uses existing signed two-person Access gate; no D1 or AI binding touched.
   if(url.pathname==='/ibi')return request.method==='GET'?respond(renderIBI(),200,'text/html; charset=utf-8'):respond('Method not allowed',405);
+  if(url.pathname==='/ibi/field'||reportPath){
+    if(request.method!=='GET')return respond('Method not allowed',405);
+    const html=reportPath?renderReport(reportPath[1]):renderField();
+    return html===null?respond('Not found',404):respond(html,200,'text/html; charset=utf-8');
+  }
   try{
     if(!env.QUOTA||!env.AI||env.REVIEW_MODE!=='synthetic-only')return respond('Review unavailable',503);
     if(request.method==='GET'&&['/','/api/session'].includes(url.pathname)){
