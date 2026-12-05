@@ -1,0 +1,36 @@
+name: FLTA IBI + Tattoo Heritage Band E4 bounded cross-branch replay
+on:
+  pull_request:
+    paths:
+      - 'research/tattoo-heritage-e1/**'
+      - 'src/lib/styles.ts'
+      - '.github/workflows/ibi-thb-e4-cross-branch.yml'
+  push:
+    paths:
+      - 'research/tattoo-heritage-e1/**'
+      - 'src/lib/styles.ts'
+      - '.github/workflows/ibi-thb-e4-cross-branch.yml'
+permissions:
+  contents: read
+jobs:
+  readonly-ibi-thb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Read Tattoo Heritage Band candidate PR
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read pinned IBI PR24 evidence only (never execute its unmerged code)
+        uses: actions/checkout@v4
+        with:
+          ref: 75a7bc07d53bf80dc2610f302f249019daedaa16
+          path: .ibi-pr24-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact source-ID / history / no-leak cross-branch experiment
+        env:
+          IBI_PR24_SOURCE_DIR: .ibi-pr24-source/research/ibi
+        run: node --test research/tattoo-heritage-e1/ibi-thb-e4.test.mjs
