@@ -18,3 +18,32 @@ test('signed identity and all claim failures',async()=>{assert.equal(await verif
 test('deny alternate host, unsigned request, closed route, cross origin and absent consent',async()=>{const s=setup();assert.equal((await handle(new Request('https://alternate.example/'),s.env,certs)).status,404);assert.equal((await handle(req('/',''),s.env,certs)).status,403);assert.equal((await handle(req('/artist/signup'),s.env,certs)).status,404);assert.equal((await handle(post(t1,'consent=yes','https://evil.example'),s.env,certs)).status,403);assert.equal((await handle(post(t1,'consent=no'),s.env,certs)).status,400);assert.equal((await handle(post(t1,'consent=yes&extra=x'),s.env,certs)).status,400);assert.equal((await handle(post(t1,'x'.repeat(129)),s.env,certs)).status,400);assert.equal(s.calls(),0);});
 test('complete signed synthetic journey, atomic duplicate stop and second tester isolation',async()=>{const s=setup();const first=await handle(req(),s.env,certs);assert.equal(first.status,200);assert.match(await first.text(),/Run DRIP test/);assert.equal(first.headers.get('cache-control'),'no-store');const rs=await Promise.all([handle(post(),s.env,certs),handle(post(),s.env,certs)]);assert.deepEqual(rs.map(x=>x.status).sort(),[200,409]);assert.equal(s.calls(),1);const receipt=await handle(req(),s.env,certs);assert.match(await receipt.text(),/UNKNOWN/);const other=await handle(req('/api/session',t2),s.env,certs);assert.equal((await other.json()).state,'AVAILABLE');assert.equal((await handle(post(t2),s.env,certs)).status,200);assert.equal(s.calls(),2);assert.equal((await handle(post(t2),s.env,certs)).status,409);assert.equal(s.db.prepare('SELECT count(*) AS n FROM attempts').get().n,2);});
 test('provider error consumes quota and cannot retry',async()=>{const s=setup();s.env.AI={run:async()=>{throw Error('secret error')}};const r=await handle(post(),s.env,certs);assert.equal(r.status,200);assert.match(await r.text(),/PROVIDER_ERROR/);assert.equal((await handle(post(),s.env,certs)).status,409);});
+
+test('page permits same-origin referrers but null Origin is still rejected',async()=>{
+  const s=setup();const page=await handle(req(),s.env,certs);
+  assert.equal(page.headers.get('referrer-policy'),'same-origin');
+  assert.equal((await handle(post(t1,'consent=yes','null'),s.env,certs)).status,403);
+  assert.equal(s.calls(),0);
+});
+for(const late of ['resolve','reject'])test('timeout persists HOLD, blocks retry and ignores late provider '+late,async()=>{
+  const s=setup();let calls=0,expire,finish,fail,started;
+  const providerStarted=new Promise(r=>{started=r;});
+  const provider=new Promise((r,j)=>{finish=r;fail=j;});
+  s.env.AI={run(){calls++;started();return provider;}};
+  let cleared=0;
+  const timers={set(fn,ms){assert.equal(ms,15000);expire=fn;return 7;},clear(id){assert.equal(id,7);cleared++;}};
+  const pending=handle(post(),s.env,certs,timers);await providerStarted;
+  assert.equal(typeof expire,'function');assert.equal(s.db.prepare('SELECT state FROM attempts WHERE slot=1').get().state,'RESERVED');
+  assert.equal((await handle(post(),s.env,certs,timers)).status,409);
+  expire();
+  const result=await pending;assert.equal(result.status,200);assert.match(await result.text(),/PROVIDER_TIMEOUT/);
+  const before=s.db.prepare('SELECT state,receipt FROM attempts WHERE slot=1').get();
+  assert.equal(before.state,'HOLD');const receipt=JSON.parse(before.receipt);
+  assert.equal(receipt.reason,'PROVIDER_TIMEOUT');assert.equal(receipt.authority_effect,'NONE');assert.equal(receipt.accepted,false);assert.equal(receipt.dispatch,false);
+  assert.equal((await handle(post(),s.env,certs,timers)).status,409);
+  if(late==='resolve')finish({response:{source_id:'synthetic-A',stored_request:'CONFIRMED',inbox_delivery:'UNKNOWN'}});else fail(Error('late provider failure'));
+  await new Promise(r=>setImmediate(r));
+  assert.deepEqual(s.db.prepare('SELECT state,receipt FROM attempts WHERE slot=1').get(),before);
+  assert.equal((await handle(post(),s.env,certs,timers)).status,409);
+  assert.equal(calls,1);assert.equal(cleared,1);
+});

@@ -29,6 +29,8 @@ jobs:
       - run: npm test
       - run: node --test release-desk/*.test.mjs
       - run: node --test review/*.test.mjs
+      - name: Functional readiness — real Chromium journey and regression mutation
+        run: node --test review/browser.e2e.mjs
       - name: Package isolated review Worker (no deployment)
         run: ./node_modules/.bin/wrangler deploy --config review/wrangler.jsonc --dry-run --outdir /tmp/flta-review-bundle
       - run: npm audit --audit-level=moderate
