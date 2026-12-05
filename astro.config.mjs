@@ -4,7 +4,8 @@ import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
 import { siteConfig } from './src/config/site.ts';
 
-const target = process.env.DEPLOY_TARGET ?? 'node';
+// Explicit target wins; Workers Builds injects WORKERS_CI=1 for preview builds.
+const target = process.env.DEPLOY_TARGET ?? (process.env.WORKERS_CI === '1' ? 'cloudflare' : 'node');
 
 /** @param {string | undefined} value */
 function hostnameOf(value) {
@@ -32,12 +33,8 @@ async function adapterFor(name) {
     const { default: cloudflare } = await import('@astrojs/cloudflare');
     return cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' });
   }
-  if (name === 'vercel') {
-    const { default: vercel } = await import('@astrojs/vercel');
-    return vercel();
-  }
   if (name !== 'node') {
-    throw new Error(`Unknown DEPLOY_TARGET "${name}". Use node, cloudflare, or vercel.`);
+    throw new Error(`Unknown DEPLOY_TARGET "${name}". Use node or cloudflare.`);
   }
   return node({ mode: 'standalone' });
 }
