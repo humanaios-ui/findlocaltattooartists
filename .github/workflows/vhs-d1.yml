@@ -1,0 +1,28 @@
+name: VHS D1 offline checks
+on:
+  pull_request:
+    paths:
+      - 'docs/prototypes/flta-studio-e0.html'
+      - 'docs/prototypes/*.mjs'
+      - '.github/workflows/vhs-d1.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/prototypes/flta-studio-e0.html'
+      - 'docs/prototypes/*.mjs'
+      - '.github/workflows/vhs-d1.yml'
+permissions:
+  contents: read
+jobs:
+  vhs-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node docs/prototypes/check-csp.mjs
+      - run: node --test docs/prototypes/quarantine.test.mjs docs/prototypes/digest.test.mjs

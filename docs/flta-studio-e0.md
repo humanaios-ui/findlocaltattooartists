@@ -30,3 +30,6 @@ VHS is the named FLTA room for both FLTA promotion and artist-controlled product
 
 ## Retained long-term vision — artist-controlled digital representation
 See [VHS Virtual World License vision](flta-vhs-virtual-world-license.md). Preserve FLTA-LICENSE-E0 and FLTA-CRT-E0 under #1519; portable avatar, individual scoped rights and controlled virtual environments are staged research, not available functionality. GTA VI remains a baseline concept; physical robotic application is separately held. VHS-D1 remains the next engineering gate.
+
+## VHS-D1 superseding prototype checkpoint
+The earlier editable lesson and manifest description is historical: D1 replaces it with fixed fictional lesson selection and versioned non-authoritative artifact register. Read [D1 replay and remaining holds](prototypes/VHS-D1-REPLAY.md). Local test evidence is 35/35 Node + CSP PASS, 25 browser PASS / 2 BLOCKED. No secure-context browser hash receipt, file/HTTP navigation proof, live ledger, independent reviewer or production isolation established. VHS-D2 remains HOLD.
