@@ -1,7 +1,10 @@
 import hashlib,json,pathlib,threading,subprocess,os
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-from playwright.sync_api import sync_playwright,expect
-ROOT=pathlib.Path(__file__).resolve().parent;HTML=ROOT/'flta-studio-e0.html';DATA=HTML.read_bytes()
+from playwright.sync_api import sync_playwright,expect,Error as PlaywrightError
+from replay_policy import navigation_check, run_directory
+ROOT=pathlib.Path(__file__).resolve().parent;HTML=pathlib.Path(os.environ.get('VHS_D1_HTML', ROOT/'flta-studio-e0.html')).resolve();DATA=HTML.read_bytes()
+if hashlib.sha256(DATA).hexdigest()!='d583d347629d7d844c6d008df9373df77e24390438bf2690ca457ca63f0a7693':
+ raise SystemExit('Historical D1 replay requires exact frozen HTML; set VHS_D1_HTML. Use browser-test-d1-1.py for current source.')
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,*a):pass
  def do_GET(self):
@@ -13,7 +16,7 @@ class Handler(BaseHTTPRequestHandler):
    self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(b'<iframe src="/studio"></iframe>' if self.path=='/frame' else b'<iframe src="/unprotected"></iframe>')
   else:self.send_error(404)
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}'
-results=[];out=ROOT/'replay-output';out.mkdir(exist_ok=True)
+results=[];out=run_directory(ROOT,'replay-output')
 def check(name,fn):
  try:fn();results.append((name,'PASS'));print('PASS',name,flush=True)
  except Exception as e:results.append((name,'FAIL'));print('FAIL',name,repr(e),flush=True)
@@ -57,7 +60,7 @@ with sync_playwright() as pw:
  check('actual render decode and byte length/digest capability',real_render)
  check('purpose change invalidates retained video',lambda:(p.locator('#purpose').select_option('artist'),expect(p.locator('#videoExport')).to_be_disabled(),eq(json.loads(export(p,'manifest','purpose.json'))['artifacts'],[])))
  check('no unintended network / script errors',lambda:(eq([r for r in requests if r.startswith('http')],[]),eq(errors,[])))
- p.screenshot(path=str(ROOT/'vhs-d1-preview.png'),full_page=True);ctx.close()
+ p.screenshot(path=str(out/'vhs-d1-preview.png'),full_page=True);ctx.close()
  def fault(name,script,action,expected):
   c,q,e,r=page(script)
   def run():
@@ -84,12 +87,15 @@ with sync_playwright() as pw:
  q.set_content('<iframe srcdoc="'+html.escape(DATA.decode(),quote=True)+'"></iframe>')
  check('local iframe guard refuses controls',lambda:expect(q.frame_locator('iframe').get_by_text('VHS held: open this offline prototype directly, not in a frame.')).to_be_visible());c.close()
  c=browser.new_context();q=c.new_page()
- try:
-  res=q.goto(url+'/studio',timeout=5000);eq(res.headers['content-security-policy'],"frame-ancestors 'none'");eq(res.headers['x-frame-options'],'DENY');q.goto(url+'/frame');eq(q.frame_locator('iframe').locator('#render').count(),0);results.append(('loopback HTTP frame denial','PASS'))
- except Exception as e:results.append(('loopback HTTP frame denial','BLOCKED'));print('BLOCKED loopback HTTP frame denial',str(e)[:180],flush=True)
+ def verify_headers(res):
+  eq(res.headers['content-security-policy'],"frame-ancestors 'none'");eq(res.headers['x-frame-options'],'DENY')
+ outcome,detail=navigation_check(lambda:q.goto(url+'/studio',timeout=5000),verify_headers,PlaywrightError)
+ if outcome=='PASS':
+  outcome,detail=navigation_check(lambda:q.goto(url+'/frame',timeout=5000),lambda _:eq(q.frame_locator('iframe').locator('#render').count(),0),PlaywrightError)
+ results.append(('loopback HTTP frame denial',outcome));print(outcome,'loopback HTTP frame denial',detail[:180],flush=True)
  c.close()
  c=browser.new_context();q=c.new_page()
- try:q.goto(HTML.as_uri(),timeout=5000);expect(q.get_by_role('heading',name='Virtual-Home-Studio')).to_be_visible(timeout=3000);results.append(('real file open','PASS'));print('PASS real file open',flush=True)
- except Exception as e:results.append(('real file open','BLOCKED'));print('BLOCKED real file open',str(e)[:200],flush=True)
+ outcome,detail=navigation_check(lambda:q.goto(HTML.as_uri(),timeout=5000),lambda _:expect(q.get_by_role('heading',name='Virtual-Home-Studio')).to_be_visible(timeout=3000),PlaywrightError)
+ results.append(('real file open',outcome));print(outcome,'real file open',detail[:200],flush=True)
  c.close();browser.close()
-server.shutdown();summary={'sha256':hashlib.sha256(DATA).hexdigest(),'results':results,'pass':sum(s=='PASS' for _,s in results),'fail':sum(s=='FAIL' for _,s in results),'blocked':sum(s=='BLOCKED' for _,s in results)};print(json.dumps(summary,indent=2));(ROOT/'browser-results.json').write_text(json.dumps(summary,indent=2)+'\n');raise SystemExit(bool(summary['fail']))
+server.shutdown();summary={'sha256':hashlib.sha256(DATA).hexdigest(),'results':results,'pass':sum(s=='PASS' for _,s in results),'fail':sum(s=='FAIL' for _,s in results),'blocked':sum(s=='BLOCKED' for _,s in results)};print(json.dumps(summary,indent=2));(out/'browser-results.json').write_text(json.dumps(summary,indent=2)+'\n');raise SystemExit(bool(summary['fail']))

@@ -44,3 +44,6 @@ Exact tested HTML SHA-256 `d583d347629d7d844c6d008df9373df77e24390438bf2690ca457
 
 ## VHS-D1 follow-up audit — exported artifact authenticity
 See [second static audit and open remediation plan](flta-vhs-d1-followup-audit.md). M1/M2 and L1–L8/I1–I2 remain open. Current source and exact-head GitHub checks reviewed; no fresh runtime replay or independent acceptance. Local draft hashes remain self-attested; no authority or hosted deployment.
+
+## D1.2 review reconciliation
+See [VHS-D1.2 review evidence](prototypes/VHS-D1-2-REVIEW.md). Removed obsolete .vercel-retrigger marker from candidate; previous history retained. No provider operation or deployment in this correction. Independent rereview, native secure hashing, actual HTTP framing and R2/D2 gates remain held.

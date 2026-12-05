@@ -19,3 +19,6 @@ To regenerate hashes, read exact UTF-8 bytes between each sole inline script/sty
 
 ## Historical replay scope
 This D1 receipt and browser harness apply to the exact D1 commit be188efe1b3f174d092ca5eab9e5f53c8241823d. For current v3 behavior use [VHS-D1-1-REPLAY.md](VHS-D1-1-REPLAY.md) and browser-test-d1-1.py. Do not interpret the historical receipt as evidence for the new HTML.
+
+## Corrected replay runner (D1.2)
+Use the **current corrected** browser-test.py with VHS_D1_HTML pointing to the exact historical D1 HTML (extract via git show as in [D1.2 review register](VHS-D1-2-REVIEW.md)). Do not use the original harness at historical commit for current acceptance: it masked some failed assertions as BLOCKED and overwrote tracked receipts. New output goes to fresh replay-output/run-*; the frozen receipt above remains historical evidence with those limitations.

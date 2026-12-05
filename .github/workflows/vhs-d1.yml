@@ -4,12 +4,14 @@ on:
     paths:
       - 'docs/prototypes/flta-studio-e0.html'
       - 'docs/prototypes/*.mjs'
+      - 'docs/prototypes/*.py'
       - '.github/workflows/vhs-d1.yml'
   push:
     branches: [main]
     paths:
       - 'docs/prototypes/flta-studio-e0.html'
       - 'docs/prototypes/*.mjs'
+      - 'docs/prototypes/*.py'
       - '.github/workflows/vhs-d1.yml'
 permissions:
   contents: read
@@ -26,3 +28,4 @@ jobs:
           node-version: '22'
       - run: node docs/prototypes/check-csp.mjs
       - run: node --test docs/prototypes/quarantine.test.mjs docs/prototypes/digest.test.mjs docs/prototypes/d1-1.test.mjs docs/prototypes/csp-drift.test.mjs
+      - run: python3 -B -m unittest discover -s docs/prototypes -p replay_policy_test.py

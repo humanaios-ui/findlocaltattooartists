@@ -1,6 +1,7 @@
 import hashlib,json,pathlib,subprocess,os,html
-from playwright.sync_api import sync_playwright,expect
-ROOT=pathlib.Path(__file__).resolve().parent;DATA=(ROOT/'flta-studio-e0.html').read_bytes();out=ROOT/'replay-d1-1';out.mkdir(exist_ok=True);results=[]
+from playwright.sync_api import sync_playwright,expect,Error as PlaywrightError
+from replay_policy import navigation_error_state,run_directory
+ROOT=pathlib.Path(__file__).resolve().parent;DATA=(ROOT/'flta-studio-e0.html').read_bytes();out=run_directory(ROOT,'replay-d1-1');results=[];secure_navigation=[]
 def check(n,f):
  try:f();results.append((n,'PASS'));print('PASS',n,flush=True)
  except Exception as e:results.append((n,'FAIL'));print('FAIL',n,str(e)[:300],flush=True)
@@ -12,9 +13,10 @@ with sync_playwright() as pw:
   ctx=browser.new_context(viewport={'width':390,'height':844},accept_downloads=True,java_script_enabled=js);p=ctx.new_page();errors=[];requests=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:requests.append(r.url))
   if secure:
    p.route('https://vhs.invalid/studio',lambda route:route.fulfill(status=200,content_type='text/html',body='<html></html>'))
-   try:p.goto('https://vhs.invalid/studio',timeout=3000)
+   try:p.goto('https://vhs.invalid/studio',timeout=3000);secure_navigation.append('PASS')
    except Exception as e:
-    if 'ERR_BLOCKED_BY_ADMINISTRATOR' not in str(e):raise
+    if navigation_error_state(e,PlaywrightError)!='BLOCKED':raise
+    secure_navigation.append('BLOCKED')
     print('secure navigation blocked by browser policy; falling back to new about:blank page',flush=True);p.close();p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:requests.append(r.url))
   if init:p.evaluate('()=>{'+init+'}')
   p.set_content(content if content is not None else DATA.decode());return ctx,p,errors,requests
@@ -23,7 +25,7 @@ with sync_playwright() as pw:
   d.value.save_as(out/name);return (out/name).read_bytes()
  def status(p,s):expect(p.locator('#status')).to_contain_text(s,timeout=3500)
  def assert_hold(p):p.locator('#manifest').click();status(p,'Unknown hashes held');p.locator('#sidecar').click();status(p,'Unknown hashes held')
- c,p,e,r=page(secure=True);secure=p.evaluate('!!globalThis.crypto?.subtle');print('actual browser WebCrypto available',secure,flush=True)
+ c,p,e,r=page(secure=True);secure=secure_navigation==['PASS'] and p.url=='https://vhs.invalid/studio' and p.evaluate('globalThis.isSecureContext && !!globalThis.crypto?.subtle');print('actual browser WebCrypto available',secure,flush=True)
  check('startup visible only if unavailable',lambda:(expect(p.locator('#workspace')).to_be_visible(),expect(p.locator('#startup')).to_be_hidden()))
  check('mobile no overflow and defaults empty',lambda:(truth(p.evaluate('document.documentElement.scrollWidth <= innerWidth')),eq(p.locator('fieldset input:checked').count(),0),eq(p.locator('textarea,input[type=file]').count(),0)))
  check('sound manual and WAV metadata',lambda:(p.locator('#sound').click(),truth(p.locator('#audio').evaluate('(el)=>el.paused')),truth(b'FICTIONAL / UNVERIFIED' in export(p,'soundExport','sound.wav'))))
@@ -39,7 +41,9 @@ with sync_playwright() as pw:
   def sidecar():
    m=json.loads(export(p,'sidecar','art-sidecar.json'));eq(m['schema'],'flta-studio-artifact');eq(m['signature'],'NONE');eq(len(m['artifacts']),1);eq(m['artifacts'][0]['sha256'],hashlib.sha256((out/'art.png').read_bytes()).hexdigest())
   check('single-artifact sidecar exact hash',sidecar)
- else:results.append(('actual native secure browser WebCrypto','BLOCKED'));check('insecure register and sidecar held',lambda:assert_hold(p))
+ else:
+  outcome='BLOCKED' if secure_navigation==['BLOCKED'] else 'FAIL'
+  results.append(('actual native secure browser WebCrypto',outcome));print(outcome,'actual native secure browser WebCrypto',flush=True);check('insecure register and sidecar held',lambda:assert_hold(p))
  check('real checkbox invalidates',lambda:(p.locator('input[value=education]').check(),expect(p.locator('#rights')).to_contain_text('1 proposed uses'),assert_hold(p)))
  check('sound regeneration invalidates all binding',lambda:(p.locator('#sound').click(),assert_hold(p)))
  check('programmatic state tamper rejects export',lambda:(p.locator('#lesson').evaluate("el=>el.value='shape'"),p.locator('#manifest').click(),status(p,'Invalid draft inputs')))
@@ -93,5 +97,16 @@ with sync_playwright() as pw:
    if cancelled:p.locator('#stop').click()
    expect(p.locator('#status')).to_contain_text(msg,timeout=7000);expect(p.locator('#render')).to_be_enabled();expect(p.locator('#videoExport')).to_be_disabled();eq(p.evaluate('window.stops'),1);eq(e,[])
   check(n+' releases tracks',fault);c.close()
+ # Clock jump fixture: skip lesson scene while preserving nonempty fake chunks.
+ for n,times,expected in [('complete draw coverage',[0,200,1500,4000,7200,9000],True),('skipped lesson scene',[0,200,1500,7200,9000],False),('skipped disclosure',[0,1500,4000,7200,9000],False)]:
+  clock="const stamps="+json.dumps(times)+";let i=0;Object.defineProperty(performance,'now',{configurable:true,value:()=>stamps[Math.min(i++,stamps.length-1)]});"
+  setup=mock%('',"this.state='inactive';this.ondataavailable?.({data:new Blob(['fixture not actual video'])});queueMicrotask(()=>this.onstop?.())")
+  c,p,e,r=page(init=clock+setup)
+  def coverage():
+   p.locator('#render').click();expect(p.locator('#render')).to_be_enabled(timeout=4000)
+   if expected:expect(p.locator('#videoExport')).to_be_enabled();status(p,'Silent draft rendered locally')
+   else:expect(p.locator('#videoExport')).to_be_disabled();status(p,'incomplete scene coverage')
+   eq(p.evaluate('window.stops'),1);eq(e,[])
+  check(n+' (mock recorder)',coverage);c.close()
  browser.close()
-summary={'sha256':hashlib.sha256(DATA).hexdigest(),'results':results,'pass':sum(s=='PASS' for _,s in results),'fail':sum(s=='FAIL' for _,s in results),'blocked':sum(s=='BLOCKED' for _,s in results),'not_tested':['real file navigation','actual HTTP host framing/auth','native bfcache navigation','Safari/iOS','independent reviewer']};print(json.dumps(summary));(ROOT/'browser-results-d1-1.json').write_text(json.dumps(summary,indent=2)+'\n');raise SystemExit(bool(summary['fail']))
+summary={'sha256':hashlib.sha256(DATA).hexdigest(),'results':results,'pass':sum(s=='PASS' for _,s in results),'fail':sum(s=='FAIL' for _,s in results),'blocked':sum(s=='BLOCKED' for _,s in results),'not_tested':['real file navigation','actual HTTP host framing/auth','native bfcache navigation','Safari/iOS','independent reviewer']};print(json.dumps(summary));(out/'browser-results-d1-1.json').write_text(json.dumps(summary,indent=2)+'\n');raise SystemExit(bool(summary['fail']))
