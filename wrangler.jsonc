@@ -1,0 +1,18 @@
+{
+  "name": "findlocaltattooartists",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-23",
+  "compatibility_flags": [
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist"
+  },
+  "previews": {
+    "vars": {
+      "FLTA_DEMO": "0"
+    }
+  },
+  "keep_vars": true
+}
