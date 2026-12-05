@@ -2,7 +2,7 @@ name: IBI review candidate replay
 on:
   push:
     branches: [research/ibi-persistence-e0-20261205]
-    paths: ['.github/workflows/ibi-review-replay.yml']
+    paths: ['.github/workflows/ibi-review-replay.yml', 'research/ibi/**', 'review/worker.mjs', 'review/worker.test.mjs']
 permissions:
   contents: read
 jobs:
