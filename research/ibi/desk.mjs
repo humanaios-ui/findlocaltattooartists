@@ -36,7 +36,10 @@ export function parseForm(raw){
  if(!wwnl.question||!wwnl.reason||!wwnl.source||!wwnl.next)throw Error("WWNL");
  return {expected:Number(v),answers,wwnl};
 }
-async function bounded(body,max=32768){
+// 17 text fields × 1,000 UTF-16 code units × up to 9 encoded bytes,
+// plus fixed form keys, consent and revision. Keep the streaming hard cap.
+const MAX_FORM_BYTES=160*1024;
+async function bounded(body,max=MAX_FORM_BYTES){
  if(!body)throw Error("body");const reader=body.getReader();let n=0;const parts=[];
  try{while(true){const {value,done}=await reader.read();if(done)break;n+=value.byteLength;if(n>max){await reader.cancel();throw Error("size");}parts.push(value);}}
  finally{reader.releaseLock();}
