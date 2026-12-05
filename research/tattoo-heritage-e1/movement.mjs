@@ -13,6 +13,9 @@ const states = new Set(fixture.motion_states);
 export function navigate({state, action, city=null, style=null, artist=null, reducedMotion=false, hasAlbumConsent=false, approvedProfile=false, culturalPermission=false}) {
   if (!states.has(state)) return {state:'HOLD',reason:'UNKNOWN_STATE',authority_effect:'NONE'};
   if (style && !styles.has(style)) return {state:'HOLD',reason:'UNKNOWN_STYLE',authority_effect:'NONE'};
+  if (action === 'enter-heritage-band') return state==='HOME_IDLE'
+    ? {state:'HERITAGE_BAND',room:'Tattoo Heritage Band',map_scope:'GLOBAL',animation:reducedMotion?'NONE':'DRIP_REVEALS_HERITAGE_BAND',destination:'RESEARCH_ONLY_NO_LIVE_ROUTE',authority_effect:'NONE'}
+    : {state:'HOLD',reason:'RETURN_HOME_BEFORE_ENTERING_BAND',authority_effect:'NONE'};
   if (action === 'browse-global-history') return {state:'STYLE_HISTORY',map_scope:'GLOBAL',animation:reducedMotion?'NONE':'DRIP_TURNS_TO_HISTORY',authority_effect:'NONE'};
   if (action === 'choose-region') return cities.has(city)
     ? {state:'REGION_FOCUS',map_scope:'LOCAL',city,animation:reducedMotion?'NONE':'MAP_BACK_ZOOM_IN',authority_effect:'NONE'}
