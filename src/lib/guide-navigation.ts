@@ -25,7 +25,7 @@ export function guideNavigation(role: string | undefined, path: string, context?
       ? [{ href: '/artist/dashboard', label: 'Your listing', detail: 'Manage your work and requests' }, { href: '/artist/listing', label: 'Edit listing', detail: 'Update your artist information' }, { href: '/artist/bookings', label: 'Booking requests', detail: 'Review guest requests' }]
       : role === 'admin'
         ? [{ href: '/admin', label: 'Moderation', detail: 'Review listings' }]
-        : [{ href: '/artist/signup', label: 'List your work', detail: 'Join as an artist' },
+        : [{ href: '/artist/signup', label: 'Artist registration', detail: 'Join as an artist' },
            { href: '/artist/login', label: 'Artist login', detail: 'Access your listing' }] },
     { title: 'Understand', links: [
       { href: '/terms', label: 'Terms', detail: 'Draft — pending legal review' },
@@ -33,6 +33,11 @@ export function guideNavigation(role: string | undefined, path: string, context?
     ] },
   ];
   const here = groups.flatMap(group => group.links).find(link => link.href === path)?.label;
+  const artistHelp: Record<string, string> = {
+    '/artist/signup': 'Create your account first. Then build your listing and portfolio.',
+    '/artist/listing': 'Edit your public-facing details and inspect the private live preview before saving.',
+    '/artist/dashboard': 'Manage your listing, review moderation status and preview portfolio images before uploading.',
+  };
   const contextual = context && Object.hasOwn(contextualHelp, context) ? contextualHelp[context] : undefined;
-  return { groups, here: contextual?.label ?? here, help: contextual?.help };
+  return { groups, here: contextual?.label ?? here, help: contextual?.help ?? (Object.hasOwn(artistHelp, path) ? artistHelp[path] : undefined) };
 }
