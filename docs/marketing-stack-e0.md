@@ -67,5 +67,5 @@ Review scope: main `e7f53b1bc60452b29253357117fb1ed4405bc7ab`, current PR heads,
 
 Priority order: (1) reconcile #1495 scope/cap and Tier A acceptance; (2) review/integrate deployed #16 source and common dependency correction, repair #10/#15/#17 failed checks without suppressing; (3) prove R2 isolation and real tester login; (4) prove R3/R4/R6 genuine journey and supply; (5) R5 live review desk and HAIOS-MM verified intake. Marketing preparation is parallel documentation only; must not divert the security/release lane. No checklist boxes accepted in this audit. No assertion of full implementation quality, legal compliance, human benefit or net benefit.
 
-## Studio prototype extension — 2026-12-05
-See [FLTA-STUDIO-E0](flta-studio-e0.md) and [offline one-room prototype](prototypes/flta-studio-e0.html). Both purposes use the same creative workflow. Real artist talks and four real-pilot inputs remain held pending approved scope; no publication or new authority.
+## FLTA Virtual-Home-Studio (VHS) — 2026-12-05
+VHS is a named FLTA room, not a new service. See [FLTA-STUDIO-E0](flta-studio-e0.md), [offline one-room prototype](prototypes/flta-studio-e0.html) and [red-team remediation and deployment contract](flta-vhs-red-team-e0.md). Draft exports remain unverified scratch data; authoritative ledger ingestion and hosted integration are HOLD. Both purposes use the same creative workflow. Real artist talks and four real-pilot inputs remain held pending approved scope; no publication or new authority.
