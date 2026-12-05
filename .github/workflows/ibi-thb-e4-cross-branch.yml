@@ -33,4 +33,6 @@ jobs:
       - name: Exact source-ID / history / no-leak cross-branch experiment
         env:
           IBI_PR24_SOURCE_DIR: .ibi-pr24-source/research/ibi
-        run: node --test research/tattoo-heritage-e1/ibi-thb-e4.test.mjs
+        run: |
+          node --test research/tattoo-heritage-e1/ibi-thb-e4.test.mjs
+          node --test research/tattoo-heritage-e1/style-development-e6.test.mjs
