@@ -102,3 +102,12 @@ test('field desk links fourteen protected full IBI reports and denies access/wri
  assert.equal((await handle(req('/ibi/field?x=1'),env,certs)).status,404);
  const s=setup();assert.match(await (await handle(req(),s.env,certs)).text(),/href="\/ibi\/field"/);assert.equal(s.calls(),0);
 });
+
+test('capability map stays inside two-tester read-only gate, independent of quota',async()=>{
+ const env={...env0};for(const t of [t1,t2]){const res=await handle(req('/ibi/gaps',t),env,certs);assert.equal(res.status,200);assert.equal(res.headers.get('cache-control'),'no-store');assert.match(await res.text(),/FLTA-IBI-RESOURCE-E1/);}
+ assert.equal((await handle(req('/ibi/gaps',''),env,certs)).status,403);
+ assert.equal((await handle(req('/ibi/gaps',t1,{method:'POST',body:'x'}),env,certs)).status,405);
+ assert.equal((await handle(req('/ibi/gaps?x=1'),env,certs)).status,404);
+ assert.equal((await handle(new Request('https://alternate.example/ibi/gaps'),env,certs)).status,404);
+ const desk=await handle(req('/ibi/field'),env,certs);assert.match(await desk.text(),/href="\/ibi\/gaps"/);
+});
