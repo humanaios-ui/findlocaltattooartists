@@ -47,3 +47,5 @@ for(const late of ['resolve','reject'])test('timeout persists HOLD, blocks retry
   assert.equal((await handle(post(),s.env,certs,timers)).status,409);
   assert.equal(calls,1);assert.equal(cleared,1);
 });
+
+test('misconfigured trailing slash issuer fails closed before key fetch',async()=>{let fetched=0;const s=setup();s.env.ACCESS_ISSUER=issuer+'/';assert.equal(await verify(t1,s.env,async()=>{fetched++;return certs();}),0);assert.equal(fetched,0);assert.equal(s.calls(),0);});
