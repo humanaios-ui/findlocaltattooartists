@@ -16,6 +16,14 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
       await repo.revokeInvite(formText(form, "id"));
       return redirect("/admin?notice=updated");
     }
+    if (formText(form, "action") === "revoke_access") {
+      await repo.revokeAccess(formText(form, "user_id"));
+      return redirect("/admin?notice=updated");
+    }
+    if (formText(form, "action") === "reap") {
+      await repo.reapUnlinkedIdentities();
+      return redirect("/admin?notice=updated");
+    }
     const created = await repo.createInvite(
       {
         email: formText(form, "email"),

@@ -28,7 +28,7 @@ export interface DemoDatabase {
   bookings: BookingRecord[];
   reports: ReportRecord[];
   emails: StoredEmail[];
-  invites: (InviteRecord & { codeHash: string })[];
+  invites: (InviteRecord & { codeHash: string; claimNonce: string | null })[];
 }
 
 const ACK = "2026-11-01T15:00:00.000Z";

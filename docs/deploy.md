@@ -33,7 +33,9 @@ Set these in the host, not in git:
 - `SUPABASE_SERVICE_ROLE_KEY` (server only)
 - `SESSION_SECRET` (16+ random characters)
 - `PUBLIC_SITE_URL` (optional)
-- `BETA_INVITE_REQUIRED` (optional; artist sign-up needs an invitation code on a real database unless set to `0`; see `docs/BETA-TEST-OPERATIONS.md`)
+- `BETA_INVITE_REQUIRED` (**required on a Supabase-backed deployment**: `1` = invite-only beta, `0` = open registration. If unset, sign-up is refused rather than defaulting to open; see `docs/BETA-TEST-OPERATIONS.md`)
+
+Password recovery needs the Supabase Auth recovery email template to link to `{{ .SiteURL }}/artist/reset?token_hash={{ .TokenHash }}&type=recovery`, and `PUBLIC_SITE_URL` plus the Auth redirect allow-list to name only the beta host. The token is verified only when the new-password form is submitted.
 - `EMAIL_FROM` plus either `RESEND_API_KEY` or `POSTMARK_SERVER_TOKEN`
 
 Apply every file in `supabase/migrations/` in filename order in the Supabase project first (the latest, `20261206160000_beta_invites.sql`, adds the invite table). Create the operator in Authentication, then:

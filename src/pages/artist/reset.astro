@@ -1,0 +1,32 @@
+---
+export const prerender = false;
+
+import Flash from '../../components/Flash.astro';
+import Base from '../../layouts/Base.astro';
+import { siteConfig } from '../../config/site';
+
+// The token is only checked when the form is submitted, so mail scanners that open the link cannot use it up.
+const tokenHash = Astro.url.searchParams.get('token_hash') ?? '';
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+---
+
+<Base title={`Choose a new password · ${siteConfig.brandName}`}>
+  <main class="mx-auto max-w-md px-6 py-16">
+    <h1 class="mb-6 text-4xl font-bold">Choose a new password</h1>
+    <Flash />
+    {tokenHash ? (
+      <form method="post" action="/api/auth/reset" class="mt-6 grid gap-4">
+        <input type="hidden" name="token_hash" value={tokenHash} />
+        <label>New password
+          <input required type="password" name="password" autocomplete="new-password" minlength="8" class="mt-1 w-full rounded-2xl border border-white/20 bg-black px-4 py-3" />
+        </label>
+        <label>Repeat new password
+          <input required type="password" name="password_confirm" autocomplete="new-password" minlength="8" class="mt-1 w-full rounded-2xl border border-white/20 bg-black px-4 py-3" />
+        </label>
+        <button class="rounded-full bg-ink px-5 py-3 font-semibold" type="submit">Change password</button>
+      </form>
+    ) : (
+      <p class="text-white/70">This page needs a recovery link from your email. <a class="text-ink underline" href="/artist/forgot">Request a new link</a>.</p>
+    )}
+  </main>
+</Base>

@@ -10,6 +10,8 @@ export type InviteParticipantType = (typeof INVITE_PARTICIPANT_TYPES)[number];
 export const MAX_INVITE_DAYS = 30;
 export const DEFAULT_INVITE_DAYS = 7;
 export const MAX_ACTIVE_INVITES = 10;
+/** A signup that stalls after claiming its invitation can retry once the lease lapses. */
+export const INVITE_CLAIM_LEASE_SECONDS = 600;
 
 export interface InviteRecord {
   id: string;
@@ -20,12 +22,19 @@ export interface InviteRecord {
   consentRecordedAt: string;
   expiresAt: string;
   revokedAt: string | null;
+  claimedAt: string | null;
   redeemedAt: string | null;
   redeemedBy: string | null;
   createdAt: string;
 }
 
-export type InviteStatus = "active" | "redeemed" | "revoked" | "expired";
+export type InviteStatus = "active" | "claimed" | "redeemed" | "revoked" | "expired";
+
+/** Proof of an in-flight claim. Only its holder may complete or release the invitation. */
+export interface InviteClaim {
+  invite: InviteRecord;
+  claimToken: string;
+}
 
 export interface NewInviteInput {
   email: string;
@@ -46,15 +55,31 @@ export function inviteStatus(invite: InviteRecord, now: Date): InviteStatus {
   if (invite.revokedAt) return "revoked";
   if (invite.redeemedAt) return "redeemed";
   if (Date.parse(invite.expiresAt) <= now.getTime()) return "expired";
+  if (invite.claimedAt && Date.parse(invite.claimedAt) > now.getTime() - INVITE_CLAIM_LEASE_SECONDS * 1000) return "claimed";
   return "active";
 }
 
-/** Invite-only signup is the default on a real database. Demo mode stays open unless asked. */
-export function inviteRequired(env: ServerEnv, mode: "demo" | "supabase"): boolean {
+export type InvitePolicy = "required" | "open" | "unset";
+
+/**
+ * The deployment must say explicitly whether sign-up is invite-only. An unset value is
+ * not guessed: signup is refused until "1" (invite-only beta) or "0" (open) is configured.
+ */
+export function invitePolicy(env: ServerEnv): InvitePolicy {
   const flag = env.BETA_INVITE_REQUIRED?.trim();
-  if (flag === "1") return true;
-  if (flag === "0") return false;
-  return mode === "supabase";
+  if (flag === "1") return "required";
+  if (flag === "0") return "open";
+  return "unset";
+}
+
+/** Resolves the signup gate. Demo mode (local development) stays open when nothing is configured. */
+export function signupGate(env: ServerEnv, mode: "demo" | "supabase"): "required" | "open" {
+  const policy = invitePolicy(env);
+  if (policy === "unset") {
+    if (mode === "demo") return "open";
+    throw new AppError("invite-config");
+  }
+  return policy;
 }
 
 export function generateInviteCode(): string {

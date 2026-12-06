@@ -14,7 +14,7 @@ import {
   validateListingInput,
   validatePassword,
 } from "./listing";
-import { generateInviteCode, hashInviteCode, inviteStatus, isInviteCodeShape, normalizeInviteCode, validateNewInvite, MAX_ACTIVE_INVITES, type InviteRecord } from "./invites";
+import { generateInviteCode, hashInviteCode, INVITE_CLAIM_LEASE_SECONDS, inviteStatus, isInviteCodeShape, MAX_ACTIVE_INVITES, normalizeInviteCode, validateNewInvite, type InviteRecord } from "./invites";
 import { isFeaturedActive, isPublicRecord, queryRecords, runSearch } from "./search";
 import { styleBySlug } from "./styles";
 import { createSupabase } from "./supabase";
@@ -97,6 +97,8 @@ interface InviteRow {
   consent_recorded_at: string;
   expires_at: string;
   revoked_at: string | null;
+  claimed_at: string | null;
+  claim_nonce?: string | null;
   redeemed_at: string | null;
   redeemed_by: string | null;
   created_at: string;
@@ -112,6 +114,7 @@ function inviteFromRow(row: InviteRow): InviteRecord {
     consentRecordedAt: row.consent_recorded_at,
     expiresAt: row.expires_at,
     revokedAt: row.revoked_at,
+    claimedAt: row.claimed_at,
     redeemedAt: row.redeemed_at,
     redeemedBy: row.redeemed_by,
     createdAt: row.created_at,
@@ -308,21 +311,24 @@ export function createSupabaseRepository(
       dbError(created.error);
       const userId = created.data.user?.id;
       if (!userId) throw new AppError("server");
-      const stamp = new Date().toISOString();
-      const roleInsert = await service.from("user_roles").insert({ user_id: userId, role: "artist" });
-      dbError(roleInsert.error);
-      const artistInsert = await service.from("artists").insert({
-        user_id: userId,
-        email,
-        age_acknowledged_at: stamp,
-        image_rights_acknowledged_at: stamp,
-      }).select("id").single();
-      dbError(artistInsert.error);
-      if (input.inviteId) {
-        const attached = await service.from("beta_invites").update({ redeemed_by: userId }).eq("id", input.inviteId);
-        dbError(attached.error);
+      let artistId: string;
+      try {
+        // Role, artist row and invitation redemption commit together or not at all.
+        const completed = await service.rpc("complete_artist_signup", {
+          p_user_id: userId,
+          p_email: email,
+          p_invite_id: input.invite?.id ?? null,
+          p_nonce: input.invite?.claimToken ?? null,
+        });
+        if (completed.error) throw new AppError(completed.error.message.includes("invite_unavailable") ? "invite" : "server");
+        artistId = String(required(completed.data));
+      } catch (error) {
+        // Compensate: an Auth identity without an FLTA account must not linger. If this also fails,
+        // the unlinked identity is swept by reapUnlinkedIdentities and has no access meanwhile.
+        const removed = await service.auth.admin.deleteUser(userId);
+        if (removed.error) console.error("signup compensation failed", removed.error.message);
+        throw error;
       }
-      const artistId = String(required(artistInsert.data).id);
       const session = created.data.session;
       if (!session) {
         return { user: { id: userId, email, role: "artist", artistId }, tokens: null, confirmEmail: true };
@@ -336,59 +342,39 @@ export function createSupabaseRepository(
     async claimInvite(code, email, now = new Date()) {
       const normalized = normalizeInviteCode(code);
       if (!isInviteCodeShape(normalized)) throw new AppError("invite");
-      // One conditional UPDATE is the atomic claim: concurrent signups cannot both match.
-      const claimed = await service
-        .from("beta_invites")
-        .update({ redeemed_at: now.toISOString() })
-        .eq("code_hash", await hashInviteCode(normalized))
-        .eq("email", email.trim().toLowerCase())
-        .is("redeemed_at", null)
-        .is("revoked_at", null)
-        .gt("expires_at", now.toISOString())
-        .select("*")
-        .maybeSingle();
+      const claimed = await service.rpc("claim_beta_invite", {
+        p_code_hash: await hashInviteCode(normalized),
+        p_email: email.trim().toLowerCase(),
+        p_lease_seconds: INVITE_CLAIM_LEASE_SECONDS,
+      });
       dbError(claimed.error);
-      if (!claimed.data) throw new AppError("invite");
-      return inviteFromRow(claimed.data as InviteRow);
+      const row = claimed.data as InviteRow | null;
+      if (!row?.id || !row.claim_nonce) throw new AppError("invite");
+      return { invite: inviteFromRow(row), claimToken: row.claim_nonce };
     },
 
-    async releaseInvite(inviteId) {
-      const released = await service.from("beta_invites").update({ redeemed_at: null }).eq("id", inviteId).is("redeemed_by", null);
+    async releaseInvite(claim) {
+      const released = await service.rpc("release_beta_invite", { p_invite_id: claim.id, p_nonce: claim.claimToken });
       dbError(released.error);
-    },
-
-    async completeInvite(inviteId, userId) {
-      const done = await service.from("beta_invites").update({ redeemed_by: userId }).eq("id", inviteId);
-      dbError(done.error);
     },
 
     async createInvite(input, adminUserId, now = new Date()) {
       const valid = validateNewInvite(input, now);
-      const open = await service
-        .from("beta_invites")
-        .select("id", { count: "exact", head: true })
-        .is("redeemed_at", null)
-        .is("revoked_at", null)
-        .gt("expires_at", now.toISOString());
-      dbError(open.error);
-      if ((open.count ?? 0) >= MAX_ACTIVE_INVITES) throw new AppError("invite-cap");
       const code = generateInviteCode();
-      const inserted = await service
-        .from("beta_invites")
-        .insert({
-          code_hash: await hashInviteCode(code),
-          email: valid.email,
-          participant_type: valid.participantType,
-          city_slug: valid.citySlug,
-          affiliation_note: valid.affiliationNote,
-          consent_recorded_at: now.toISOString(),
-          expires_at: valid.expiresAt,
-          created_by: adminUserId,
-        })
-        .select("*")
-        .single();
-      dbError(inserted.error);
-      return { code, invite: inviteFromRow(required(inserted.data) as InviteRow) };
+      const created = await service.rpc("create_beta_invite", {
+        p_code_hash: await hashInviteCode(code),
+        p_email: valid.email,
+        p_participant_type: valid.participantType,
+        p_city_slug: valid.citySlug,
+        p_affiliation_note: valid.affiliationNote,
+        p_expires_at: valid.expiresAt,
+        p_created_by: adminUserId,
+        p_cap: MAX_ACTIVE_INVITES,
+      });
+      if (created.error?.message.includes("invite_cap")) throw new AppError("invite-cap");
+      if (created.error?.message.includes("invite_open_exists")) throw new AppError("invite-duplicate");
+      dbError(created.error);
+      return { code, invite: inviteFromRow(required(created.data) as InviteRow) };
     },
 
     async listInvites(now = new Date()) {
@@ -400,9 +386,30 @@ export function createSupabaseRepository(
       });
     },
 
-    async revokeInvite(inviteId, now = new Date()) {
-      const revoked = await service.from("beta_invites").update({ revoked_at: now.toISOString() }).eq("id", inviteId).is("revoked_at", null);
+    async revokeInvite(inviteId) {
+      const revoked = await service.rpc("revoke_beta_invite", { p_invite_id: inviteId });
       dbError(revoked.error);
+      if (revoked.data === "already_redeemed") throw new AppError("invite-used");
+      if (revoked.data === "not_found") throw new AppError("not-found");
+    },
+
+    async revokeAccess(userId) {
+      const revoked = await service.rpc("revoke_artist_access", { p_user_id: userId });
+      dbError(revoked.error);
+      // A banned identity cannot refresh its session; access tokens already issued lapse at their own expiry.
+      const banned = await service.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
+      dbError(banned.error);
+    },
+
+    async reapUnlinkedIdentities(olderThanMs = 3_600_000) {
+      const ids = await service.rpc("unlinked_auth_identities", { p_older_than: `${Math.floor(olderThanMs / 1000)} seconds` });
+      dbError(ids.error);
+      let removed = 0;
+      for (const id of (ids.data ?? []) as string[]) {
+        const gone = await service.auth.admin.deleteUser(id);
+        if (!gone.error) removed += 1;
+      }
+      return removed;
     },
 
     async login(email, password): Promise<LoginResult | null> {
@@ -414,6 +421,29 @@ export function createSupabaseRepository(
         user,
         tokens: { accessToken: signed.data.session.access_token, refreshToken: signed.data.session.refresh_token },
       };
+    },
+
+    async requestPasswordReset(email) {
+      const address = email.trim().toLowerCase();
+      if (!isEmail(address)) return;
+      // Errors are swallowed so the response cannot reveal whether the address exists.
+      await anon()
+        .auth.resetPasswordForEmail(address, { redirectTo: `${resolveSiteUrl({ PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL })}/artist/reset` })
+        .catch(() => undefined);
+    },
+
+    async completePasswordReset(tokenHash, newPassword) {
+      validatePassword(newPassword);
+      const verified = await anon().auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+      const userId = verified.data.user?.id;
+      const accessToken = verified.data.session?.access_token;
+      if (verified.error || !userId || !accessToken) return false;
+      // Only accounts that still hold an FLTA role may recover; revoked participants stay out.
+      if (!(await profileFor(accessToken, userId, verified.data.user?.email ?? ""))) return false;
+      const updated = await service.auth.admin.updateUserById(userId, { password: newPassword });
+      if (updated.error) throw new AppError("config", "Password could not be changed.");
+      await service.auth.admin.signOut(accessToken, "global").catch(() => undefined);
+      return true;
     },
 
     async userFromAccessToken(token) {
@@ -460,6 +490,10 @@ export function createSupabaseRepository(
     async saveListing(user, input: ListingInput): Promise<ListingRecord> {
       if (user.role !== "artist" || !user.artistId) throw new AppError("forbidden");
       const value = validateListingInput(input);
+      const invited = await userClient().from("artists").select("invited_city_slug").eq("id", user.artistId).maybeSingle();
+      dbError(invited.error);
+      const invitedCity = (invited.data as { invited_city_slug: string | null } | null)?.invited_city_slug;
+      if (invitedCity && value.citySlug !== invitedCity) throw new AppError("city-invite");
       const existing = await ownListing(user);
       const client = userClient();
       const stamp = new Date().toISOString();

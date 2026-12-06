@@ -9,7 +9,7 @@ Readiness stages: `BETA_CANDIDATE_READY_FOR_REVIEW` → `PRIVATE_BETA_ACCEPTED` 
 | Capability | State |
 |---|---|
 | Artist sign-up, login, logout, listing, portfolio, moderation, search, profile, guest booking request, artist decision, reports | Implemented in the app; tested with synthetic data only |
-| Invite-only artist sign-up (single-use code bound to one email, expiry, revoke, consent recorded, Phoenix/Fort Walton Beach only) | Implemented in this branch; unit and Postgres RLS tests pass; not yet run in a protected environment |
+| Invite-only artist sign-up (single-use code bound to one email, expiry, revoke, consent recorded, Phoenix/Fort Walton Beach only) | Implemented in this branch; unit, Postgres lifecycle/concurrency and synthetic browser tests pass locally; not yet run in a protected environment. Password recovery pages exist but real email delivery is unverified |
 | Shop and customer accounts | Do **not** exist (excluded by #1). A shop representative signs up as an affiliated artist. A prospective customer uses the guest booking form. |
 | Password recovery | **Not implemented** (no recovery route). Manual path: Supabase → Authentication → Users → send recovery or reset; tracked as a gap in `docs/requirements-coverage.md` |
 | Email delivery proof | Not verified. Booking notices say delivery is unverified (#11). The artist's *Requests* page is the authoritative record. |
@@ -45,7 +45,29 @@ Readiness stages: `BETA_CANDIDATE_READY_FOR_REVIEW` → `PRIVATE_BETA_ACCEPTED` 
 8. **Test booking.** Ask an approved prospective customer to find the artist via search, open the profile and submit a booking request. Do not use real personal data from third parties.
 9. **Confirm receipt.** Do not rely on email. Ask the artist to open `/artist/bookings`, confirm they see the request and confirm, decline or propose a time. Record what the artist and customer each saw.
 10. **Feedback.** Collect observations; prepare a redacted GitHub issue (no names, emails, codes). Submit it yourself.
-11. **Revoke and remove.** In `/admin` → *Beta invitations* → **Revoke** (blocks unused codes). To remove an artist and their data: Supabase → Authentication → Users → delete user (cascades to their artist, listing and images rows); then delete their files in Storage → `portfolio` → the folder named with their auth user id (the same id shown in Authentication → Users). Record the date. Confirm the profile no longer appears in search.
+11. **Revoke and remove.** See "Revoking access and removing data" below; the three actions differ.
+
+## Revoking access and removing data
+
+| Situation | Action | Effect | Who can do it |
+|---|---|---|---|
+| Invitation not yet used (or sign-up in progress) | `/admin` → *Beta invitations* → **Revoke** | Code stops working. A sign-up already in progress fails and leaves no account. | Admin operator (Champion or a delegated admin) |
+| Participant already signed up | `/admin` → *Beta invitations* → **Revoke participant access** (shown on redeemed rows) | Removes their artist role, hides their listing, and bans the sign-in so refresh fails. Data is **kept**. | Admin operator |
+| Existing sessions | Same button | App access ends on the next request (role is gone). An already-issued token can still call Supabase directly until it expires (about 1 hour by default); Cloudflare Access removal (Zero Trust → Access → Policies) cuts the outer gate immediately. | Admin operator + Cloudflare account holder |
+| Stray sign-ups with no account (people who used the public Auth endpoint directly) | `/admin` → **Remove sign-ups with no account** | Deletes Auth identities with no role older than 1 hour. | Admin operator |
+| Removal of data on request | Supabase → Authentication → Users → delete the user (cascades to artist, listing, image rows); then Storage → `portfolio` → delete the folder named with that user id. Record the date. | Data gone; irreversible, and backups age out on the provider's schedule. | Supabase account holder. A permitted agent with a service key could script this, but only with explicit authorization; it is not granted today. |
+
+Retention: nothing is deleted automatically. Decide a retention period (open decision; see the matrix row R2.07) and tell participants. Never place participant emails or codes in GitHub issues.
+
+## Password recovery
+
+An artist who forgot their password opens `/artist/login` → **Forgot your password?**. The page always gives the same answer whether or not the email exists. Real recovery needs the Supabase recovery email template set to link to `/artist/reset?token_hash={{ .TokenHash }}&type=recovery` and a working mail provider (human-only: Supabase → Authentication → Email Templates). Until that is verified on the beta project, treat recovery as unverified and use the fallback: Supabase → Authentication → Users → send/set a new password. A revoked participant cannot recover an account.
+
+## Who does what
+
+- **Human-only:** consent and invitation decisions, creating the staging Supabase project, Cloudflare Access policies, mail provider and DNS, legal approval, release acceptance, appointing the independent reviewer, authorizing any real invitation.
+- **A permitted agent can do (no Champion technical work):** code and test changes on the PR branch, running tests, preparing migrations and runbook text, drafting redacted issues for you to submit, browser audits. Agents cannot hold your accounts, merge, deploy, or approve.
+- A missing agent permission is not automatically your job: ask whether another permitted executor, or a scoped delegation, can do it first.
 
 ## Human action cards
 
@@ -67,4 +89,4 @@ Tasks an agent can do without you: code corrections, tests, redacted ticket draf
 
 ## If something goes wrong
 
-Revoke invitations, remove the participant's access in Cloudflare Access, and use the rollback in `docs/deploy.md`. Preserve evidence; do not delete logs needed by the independent reviewer.
+Revoke invitations and participant access (see "Revoking access and removing data"), remove the participant in Cloudflare Access, and use the rollback in `docs/deploy.md`. Preserve evidence; do not delete logs needed by the independent reviewer.

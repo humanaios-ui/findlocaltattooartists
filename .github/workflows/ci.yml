@@ -81,3 +81,26 @@ jobs:
       - run: npm test
         env:
           DATABASE_URL: postgres://postgres@localhost:5432/flta
+
+  invited-journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: pip install playwright
+      - name: Start synthetic demo server
+        run: |
+          FLTA_DEMO=1 BETA_INVITE_REQUIRED=1 npx astro dev --port 4321 > /tmp/dev.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4321/artist/signup > /dev/null && exit 0; sleep 2; done
+          cat /tmp/dev.log; exit 1
+      - name: Invited signup and recovery journey (synthetic)
+        run: python3 tests/invited-signup-browser.py
+        env:
+          CHROME_PATH: /usr/bin/google-chrome

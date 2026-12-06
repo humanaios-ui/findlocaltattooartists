@@ -1,4 +1,4 @@
-import type { CreatedInvite, InviteRecord, InviteStatus, NewInviteInput } from "./invites";
+import type { CreatedInvite, InviteClaim, InviteRecord, InviteStatus, NewInviteInput } from "./invites";
 import type { CitySlug } from "./cities";
 
 export type ModerationStatus = "pending" | "approved" | "hidden" | "removed";
@@ -55,6 +55,8 @@ export interface ArtistRecord {
   email: string;
   ageAcknowledgedAt: string;
   imageRightsAcknowledgedAt: string;
+  /** City the participant was invited for; null for open registration. */
+  invitedCitySlug?: CitySlug | null;
   createdAt: string;
 }
 
@@ -174,8 +176,8 @@ export interface SignupInput {
   password: string;
   age: boolean;
   imageRights: boolean;
-  /** Set when the invite was claimed before signup. */
-  inviteId?: string;
+  /** Set when an invitation was claimed before signup. */
+  invite?: { id: string; claimToken: string };
 }
 
 export interface NewImageInput {
@@ -248,15 +250,23 @@ export interface DataRepository {
   cityListings(city: CitySlug, now?: Date): Promise<PublicCard[]>;
   publicProfile(slug: string, now?: Date): Promise<PublicProfile | null>;
   signup(input: SignupInput): Promise<LoginResult>;
-  /** Atomically claims an unexpired, unrevoked, unused invite bound to this email. Throws "invite" otherwise. */
-  claimInvite(code: string, email: string, now?: Date): Promise<InviteRecord>;
-  /** Undoes a claim when signup fails, so a typo does not burn the invite. */
-  releaseInvite(inviteId: string): Promise<void>;
-  completeInvite(inviteId: string, userId: string): Promise<void>;
+  /** Atomically leases an unexpired, unrevoked, unused invite bound to this email. Throws "invite" otherwise. */
+  claimInvite(code: string, email: string, now?: Date): Promise<InviteClaim>;
+  /** Gives the lease back when signup fails, so a typo does not burn the invite. */
+  releaseInvite(claim: { id: string; claimToken: string }): Promise<void>;
   createInvite(input: NewInviteInput, adminUserId: string, now?: Date): Promise<CreatedInvite>;
   listInvites(now?: Date): Promise<(InviteRecord & { status: InviteStatus })[]>;
+  /** Unused invitations only. Throws "invite-used" once redeemed; use revokeAccess for the participant. */
   revokeInvite(inviteId: string, now?: Date): Promise<void>;
+  /** Removes an artist's access and hides their listing. Data is kept for authorized removal. */
+  revokeAccess(userId: string): Promise<void>;
+  /** Deletes Auth identities with no FLTA role older than the cutoff. Returns how many were removed. */
+  reapUnlinkedIdentities(olderThanMs?: number, now?: Date): Promise<number>;
   login(email: string, password: string): Promise<LoginResult | null>;
+  /** Sends a recovery email when the address has an FLTA account. Never reveals whether it does. */
+  requestPasswordReset(email: string): Promise<void>;
+  /** Verifies a single-use recovery token, sets the new password and ends existing sessions. False if the token is invalid or used. */
+  completePasswordReset(tokenHash: string, newPassword: string): Promise<boolean>;
   userFromAccessToken(accessToken: string): Promise<SessionUser | null>;
   refresh(refreshToken: string): Promise<LoginResult | null>;
   dashboard(user: SessionUser, now?: Date): Promise<DashboardData>;

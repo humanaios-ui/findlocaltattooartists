@@ -27,14 +27,14 @@ describeIf("postgres row level security", () => {
         [artistA, artistB, admin],
       );
 
-      const artistRowA = await asUser(client, artistA, async () => {
-        const inserted = await client.query(
+      // Artist rows are created only by complete_artist_signup (service role); clients cannot insert them.
+      const artistRowA = (
+        await client.query(
           `insert into public.artists (user_id, email, age_acknowledged_at, image_rights_acknowledged_at)
            values ($1, 'a@example.com', now(), now()) returning id`,
           [artistA],
-        );
-        return inserted.rows[0].id as string;
-      });
+        )
+      ).rows[0].id as string;
       const listing = await asUser(client, artistA, async () => {
         const inserted = await client.query(
           `insert into public.listings (artist_id, slug, display_name, city_slug, bio, published)
