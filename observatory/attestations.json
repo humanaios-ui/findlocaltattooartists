@@ -1,0 +1,386 @@
+{
+  "schema": "flta-attestations/1",
+  "note": "Agent-entered observations of repository documents and local test runs. Each item is bound to the observed revision; a different observed revision makes the item STALE. Missing values stay null (UNKNOWN), never zero.",
+  "defaults": {
+    "repo": "humanaios-ui/findlocaltattooartists",
+    "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+    "observed_at": "2026-12-06T21:55:05.580Z"
+  },
+  "items": {
+    "intent": {
+      "kind": "docs",
+      "state": "BLUE",
+      "label": "DECLARED",
+      "detail": "Owned two-city marketplace (Phoenix, Fort Walton Beach): artists list, guests request, artist confirms; no payment.",
+      "ref": "README.md; issue #1",
+      "classification": "declared-intent",
+      "verification": "none"
+    },
+    "mvp": {
+      "kind": "docs",
+      "state": "BLUE",
+      "label": "PROPOSED",
+      "detail": "Issue #1 launch-day definition: M0-M9 in production, M10 supply (25 Phoenix, 10 Fort Walton Beach listings) and real booking requests per city.",
+      "ref": "issue #1",
+      "classification": "requirement",
+      "verification": "none"
+    },
+    "gates": {
+      "kind": "docs",
+      "state": "GRAY",
+      "label": "UNKNOWN",
+      "detail": "Operations #1523 snapshot lists 59 gates (R0-R6). The snapshot holds requirement text only; how many gates passed is UNKNOWN.",
+      "ref": "release-desk/checklist.snapshot.json",
+      "classification": "requirement-snapshot",
+      "verification": "none"
+    },
+    "tiers": {
+      "kind": "docs",
+      "state": "BLUE",
+      "label": "PROPOSED",
+      "detail": "R0.05 defines three tiers: A static Coming Soon, B private invite-only lab, C limited two-city marketplace.",
+      "ref": "release-desk/checklist.snapshot.json#R0.05",
+      "classification": "requirement",
+      "verification": "none"
+    },
+    "app-tree": {
+      "kind": "docs",
+      "state": "GREEN",
+      "label": "IMPLEMENTED",
+      "detail": "Astro 7 app, Supabase RLS migrations, email provider interface, moderation and booking routes exist in the tree. Existence in the tree is not acceptance.",
+      "ref": "src/; supabase/migrations/; README.md",
+      "classification": "repo-observed",
+      "verification": "tree-inspection"
+    },
+    "coming-soon-code": {
+      "kind": "docs",
+      "state": "GREEN",
+      "label": "IMPLEMENTED",
+      "detail": "Dependency-free static handler serves exactly three paths; local launch tests exist.",
+      "ref": "launch/worker.mjs; launch/README.md",
+      "classification": "repo-observed",
+      "verification": "local-run"
+    },
+    "review-worker": {
+      "kind": "docs",
+      "state": "AMBER",
+      "label": "CONDITIONAL",
+      "detail": "Synthetic-only private review Worker. Operator deployed it by dashboard; actual tester login and DRIP inference are recorded as pending.",
+      "ref": "review/README.md",
+      "classification": "operator-statement-in-doc",
+      "verification": "none"
+    },
+    "release-desk": {
+      "kind": "docs",
+      "state": "BLUE",
+      "label": "SYNTHETIC",
+      "detail": "Release desk and shared guide adapter are synthetic fixtures. No route, no database, no production access.",
+      "ref": "release-desk/README.md",
+      "classification": "synthetic-demonstration",
+      "verification": "local-run"
+    },
+    "ibi-desk": {
+      "kind": "experiments",
+      "state": "AMBER",
+      "label": "UNMOUNTED",
+      "detail": "IBI private field desk candidate is unmounted by design; 11/11 tests ran on a SQLite harness, not Supabase RLS; staging checklist all pending.",
+      "ref": "research/ibi/README.md",
+      "classification": "operator-statement-in-doc",
+      "verification": "local-run"
+    },
+    "resource-miner": {
+      "kind": "docs",
+      "state": "BLUE",
+      "label": "SYNTHETIC",
+      "detail": "Resource Miner appears as a public-source projection with no live acquisition and an external model reference. Resource Brokerage: no implementation found in this repository.",
+      "ref": "research/ibi/resource-market.mjs",
+      "classification": "synthetic-demonstration",
+      "verification": "local-run"
+    },
+    "no-integration": {
+      "kind": "docs",
+      "state": "GRAY",
+      "label": "NOT FOUND",
+      "detail": "Signal Router, Session Graph, Truth Maintenance, On-Track Reflex, SCVC and ACAT: no string match in this repository at the observed revision. Integration is not assumed.",
+      "ref": "git grep at observed revision",
+      "classification": "absence-of-match",
+      "verification": "tree-search"
+    },
+    "staging": {
+      "kind": "resources",
+      "state": "GRAY",
+      "label": "UNKNOWN",
+      "detail": "No separately identified staging project as of 2026-12-05; provider access was unavailable, so absence is unverified. PR #29 is a draft preflight.",
+      "ref": "release-desk/README.md; PR #29",
+      "classification": "operator-statement-in-doc",
+      "verification": "none"
+    },
+    "restoration": {
+      "kind": "resources",
+      "state": "AMBER",
+      "label": "CONDITIONAL",
+      "detail": "Rollback checkpoint for the apex route recorded and tested locally. Database restore rehearsal exists only in draft PR #29 on synthetic data.",
+      "ref": "docs/rollback-coming-soon-e0.md; launch/rollback.test.mjs; PR #29",
+      "classification": "repo-observed",
+      "verification": "local-run"
+    },
+    "mvp-features": {
+      "kind": "docs",
+      "state": "AMBER",
+      "label": "CONDITIONAL",
+      "detail": "README lists search, two city pages, listing, portfolio, booking request, moderation as working. Isolated end-to-end replay (R07-R11) is NOT RUN.",
+      "ref": "README.md; docs/production-readiness.md",
+      "classification": "repo-observed",
+      "verification": "none"
+    },
+    "cities": {
+      "kind": "docs",
+      "state": "GREEN",
+      "label": "IMPLEMENTED",
+      "detail": "City scope is limited to Phoenix, AZ and Fort Walton Beach, FL in code.",
+      "ref": "src/lib/cities.ts",
+      "classification": "repo-observed",
+      "verification": "local-run"
+    },
+    "notices": {
+      "kind": "docs",
+      "state": "AMBER",
+      "label": "CONDITIONAL",
+      "detail": "Fix PR #12 merged and tests/booking-notice-evidence.test.ts exists, yet issue #11 is open and inbox delivery is unverified (R10).",
+      "ref": "issue #11; PR #12; tests/booking-notice-evidence.test.ts",
+      "classification": "repo-observed",
+      "verification": "none",
+      "conflicts": [
+        {
+          "source": "issue #11 (open)",
+          "value": "booking notices overstate email delivery"
+        },
+        {
+          "source": "PR #12 (merged 2026-12-01)",
+          "value": "bounds booking notification claims to available evidence"
+        }
+      ]
+    },
+    "drip": {
+      "kind": "docs",
+      "state": "AMBER",
+      "label": "CONDITIONAL",
+      "detail": "DRIP E0 profile preview merged (PR #15); local browser acceptance runs in CI; human acceptance and real artist use are UNKNOWN.",
+      "ref": "docs/flta-drip-e0.md; PR #15",
+      "classification": "repo-observed",
+      "verification": "hosted-ci"
+    },
+    "coop-research": {
+      "kind": "docs",
+      "state": "GRAY",
+      "label": "NOT FOUND",
+      "detail": "No cooperative-research artifact found on main beyond the IBI field desk. PR #26 merged into the PR #25 branch, not main.",
+      "ref": "git ls-files; PR #25; PR #26",
+      "classification": "absence-of-match",
+      "verification": "tree-search"
+    },
+    "local-tests": {
+      "kind": "tests",
+      "state": "AMBER",
+      "label": "LOCAL ONLY",
+      "detail": "At the observed revision: vitest 48 passed, 1 skipped (database integration); node --test 97/97. Counts differ from other documents because those describe other revisions.",
+      "ref": "npm test; node --test release-desk review research/ibi launch",
+      "classification": "local-run",
+      "verification": "local-run"
+    },
+    "indep-review": {
+      "kind": "docs",
+      "state": "GRAY",
+      "label": "NOT EVIDENCED",
+      "detail": "Independent release review (R16) not evidenced.",
+      "ref": "docs/production-readiness.md",
+      "classification": "absence-of-evidence",
+      "verification": "none"
+    },
+    "human-accept": {
+      "kind": "docs",
+      "state": "GRAY",
+      "label": "NOT EVIDENCED",
+      "detail": "Owner release decision not evidenced; documents say the owner decides.",
+      "ref": "docs/production-readiness.md",
+      "classification": "absence-of-evidence",
+      "verification": "none"
+    },
+    "coming-soon-live": {
+      "kind": "docs",
+      "state": "AMBER",
+      "label": "RECORDED",
+      "detail": "Docs record the apex route moved to the Coming Soon Worker on 2026-12-04. A fresh probe from this environment failed DNS resolution, so the current live state is UNKNOWN.",
+      "ref": "docs/rollback-coming-soon-e0.md",
+      "classification": "operator-statement-in-doc",
+      "verification": "none",
+      "conflicts": [
+        {
+          "source": "docs/rollback-coming-soon-e0.md",
+          "value": "apex serves Coming Soon (observed 2026-12-04)"
+        },
+        {
+          "source": "probe from this environment 2026-12-06",
+          "value": "DNS resolution failed; no HTTP response"
+        }
+      ]
+    },
+    "private-lab-live": {
+      "kind": "docs",
+      "state": "AMBER",
+      "label": "CONDITIONAL",
+      "detail": "Private review Worker exists with Access deny-by-default; Access logs reportedly confirm OTP login; denial root cause not established. No acceptance recorded.",
+      "ref": "review/README.md",
+      "classification": "operator-statement-in-doc",
+      "verification": "none"
+    },
+    "beta-live": {
+      "kind": "docs",
+      "state": "GRAY",
+      "label": "NOT EVIDENCED",
+      "detail": "Protected marketplace beta is not evidenced: PR #28 is open, not merged or deployed, nobody invited.",
+      "ref": "PR #28",
+      "classification": "absence-of-evidence",
+      "verification": "none"
+    },
+    "production-live": {
+      "kind": "docs",
+      "state": "GRAY",
+      "label": "NOT RELEASED",
+      "detail": "Issue #9 states: deployed, not production ready. No production release decision found.",
+      "ref": "issue #9",
+      "classification": "absence-of-evidence",
+      "verification": "none"
+    },
+    "pr28-body": {
+      "kind": "prs",
+      "state": "AMBER",
+      "label": "CONFLICT",
+      "detail": "PR #28 description reports failed CI at an earlier head; the observed head shows all checks passing.",
+      "ref": "PR #28 description",
+      "classification": "self-report",
+      "verification": "none",
+      "conflicts": [
+        {
+          "source": "PR #28 description (earlier head e7b78f1)",
+          "value": "build and invited-journey FAILED"
+        },
+        {
+          "source": "PR #28 observed head eea3a45",
+          "value": "all listed checks SUCCESS"
+        }
+      ]
+    },
+    "counts": {
+      "kind": "tests",
+      "state": "BLUE",
+      "label": "RECONCILED",
+      "detail": "Test counts differ by revision: 41 (older doc), 48 (main), 105 (PR #28 body, local). Each is shown with its own revision.",
+      "ref": "docs/cloudflare-consolidation-e0.md; PR #28",
+      "classification": "reconciliation",
+      "verification": "none",
+      "conflicts": []
+    }
+  },
+  "measurements": {
+    "supply-phoenix": {
+      "kind": "outcomes",
+      "label": "published Phoenix listings",
+      "target": 25,
+      "value": null,
+      "ref": "issue #1 M10"
+    },
+    "supply-fwb": {
+      "kind": "outcomes",
+      "label": "published Fort Walton Beach listings",
+      "target": 10,
+      "value": null,
+      "ref": "issue #1 M10"
+    },
+    "artist-onboarding": {
+      "kind": "outcomes",
+      "label": "real artists onboarded",
+      "target": null,
+      "value": null,
+      "ref": "none found"
+    },
+    "real-bookings": {
+      "kind": "outcomes",
+      "label": "real non-team booking requests",
+      "target": 2,
+      "value": null,
+      "ref": "issue #1"
+    },
+    "human-benefit": {
+      "kind": "outcomes",
+      "label": "actual human benefit",
+      "target": null,
+      "value": null,
+      "ref": "none found"
+    },
+    "net-resource-benefit": {
+      "kind": "outcomes",
+      "label": "net resource benefit",
+      "target": null,
+      "value": null,
+      "ref": "none found"
+    },
+    "gates-passed": {
+      "kind": "outcomes",
+      "label": "release gates passed of 59",
+      "target": 59,
+      "value": null,
+      "ref": "release-desk/checklist.snapshot.json"
+    }
+  },
+  "authorizations": {
+    "coming-soon": {
+      "scope": "public Coming Soon route",
+      "state": "GRANTED",
+      "ref": "docs/rollback-coming-soon-e0.md (operator route change 2026-12-04)"
+    },
+    "private-lab": {
+      "scope": "private research laboratory access",
+      "state": "UNKNOWN",
+      "ref": "review/README.md says no route activation is authorized by the document"
+    },
+    "beta-invites": {
+      "scope": "protected marketplace beta invitations",
+      "state": "NOT_GRANTED",
+      "ref": "PR #28: nobody invited"
+    },
+    "production": {
+      "scope": "production marketplace release",
+      "state": "NOT_GRANTED",
+      "ref": "issue #9; docs/production-readiness.md"
+    }
+  },
+  "inspection": {
+    "tracked_files_listed": 147,
+    "documents_read_in_full": [
+      "README.md",
+      "docs/production-readiness.md",
+      "docs/public-identity-private-lab-e0.md",
+      "docs/cloudflare-consolidation-e0.md",
+      "docs/flta-drip-e0.md",
+      "docs/rollback-coming-soon-e0.md",
+      "release-desk/README.md",
+      "research/ibi/README.md",
+      "review/README.md",
+      "launch/README.md"
+    ],
+    "issues_read": [
+      "#1",
+      "#9",
+      "#11"
+    ],
+    "prs_read": [
+      "#18",
+      "#21",
+      "#25",
+      "#28",
+      "#29"
+    ],
+    "operations_repo": "humanaios-ui/operations#1523 title and state only; body not read here"
+  }
+}
