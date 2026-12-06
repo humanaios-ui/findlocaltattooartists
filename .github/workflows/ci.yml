@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build:
-    # Pinned: the real-Chromium step failed on ubuntu-latest (see docs/evidence/ci-history.md); Operations #1521 reports
+    # Pinned: the real-Chromium step failed on ubuntu-latest (see docs/requirements-coverage.md (Historical counterexamples)); Operations #1521 reports
     # Playwright unsupported on 26.04. Pin is a hypothesis until a maintainer-approved run confirms it.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
