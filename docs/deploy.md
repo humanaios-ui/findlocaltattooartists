@@ -33,9 +33,10 @@ Set these in the host, not in git:
 - `SUPABASE_SERVICE_ROLE_KEY` (server only)
 - `SESSION_SECRET` (16+ random characters)
 - `PUBLIC_SITE_URL` (optional)
+- `BETA_INVITE_REQUIRED` (optional; artist sign-up needs an invitation code on a real database unless set to `0`; see `docs/BETA-TEST-OPERATIONS.md`)
 - `EMAIL_FROM` plus either `RESEND_API_KEY` or `POSTMARK_SERVER_TOKEN`
 
-Apply `supabase/migrations/20261126120000_init.sql` in the Supabase project first. Create the operator in Authentication, then:
+Apply every file in `supabase/migrations/` in filename order in the Supabase project first (the latest, `20261206160000_beta_invites.sql`, adds the invite table). Create the operator in Authentication, then:
 
 ```sql
 insert into public.user_roles (user_id, role) values ('<auth user uuid>', 'admin');

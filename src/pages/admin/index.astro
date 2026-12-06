@@ -13,6 +13,8 @@ if (!user) return Astro.redirect('/admin/login');
 const allowed = user.role === 'admin';
 if (!allowed) Astro.response.status = 403;
 const queue = allowed ? await getRepository(Astro.cookies.get('sb-access-token')?.value).then((repo) => repo.moderationQueue()) : null;
+const invites = allowed ? await getRepository(Astro.cookies.get('sb-access-token')?.value).then((repo) => repo.listInvites()) : [];
+const field = 'mt-1 w-full rounded-2xl border border-white/20 bg-black px-3 py-2';
 const button = 'rounded-full border border-white/20 px-3 py-1 text-sm';
 ---
 
@@ -28,6 +30,40 @@ const button = 'rounded-full border border-white/20 px-3 py-1 text-sm';
             New listings stay pending until you approve them. Featured is a stored sort key. It is not for sale in this version.
           </p>
           <Flash />
+          <h2 class="mt-8 mb-4 text-2xl font-semibold">Beta invitations</h2>
+          <p class="mb-4 max-w-2xl text-sm text-white/70">Invite only people who have agreed to take part. A shop representative signs up as an affiliated artist; there are no shop or customer accounts.</p>
+          <form method="post" action="/api/invites" class="grid gap-3 rounded-3xl border border-white/10 p-5 sm:grid-cols-2">
+            <label>Participant email<input required type="email" name="email" class={field} /></label>
+            <label>Type
+              <select name="participant_type" class={field}>
+                <option value="artist">Artist</option>
+                <option value="shop_representative_artist">Shop representative (affiliated artist)</option>
+              </select>
+            </label>
+            <label>City
+              <select name="city" class={field}>
+                <option value="phoenix">Phoenix</option>
+                <option value="fort-walton-beach">Fort Walton Beach</option>
+              </select>
+            </label>
+            <label>Expires in days (1–30)<input type="number" name="days" min="1" max="30" value="7" class={field} /></label>
+            <label class="sm:col-span-2">Shop affiliation (required for shop representatives)<input name="affiliation_note" maxlength="200" class={field} /></label>
+            <label class="flex items-start gap-3 sm:col-span-2"><input required type="checkbox" name="consent" class="mt-1" /><span>The participant has consented to take part in the private beta.</span></label>
+            <button class={button} type="submit">Create invitation</button>
+          </form>
+          <ul class="mt-4 space-y-2">
+            {invites.map((invite) => (
+              <li class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm">
+                <span>{invite.email} · {invite.participantType} · {cityLabel(invite.citySlug)} · <strong>{invite.status}</strong> · expires {invite.expiresAt.slice(0, 10)}</span>
+                {invite.status === 'active' && (
+                  <form method="post" action="/api/invites">
+                    <input type="hidden" name="id" value={invite.id} />
+                    <button class={button} name="action" value="revoke" type="submit">Revoke</button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
           <h2 class="mt-8 mb-4 text-2xl font-semibold">Listings</h2>
           <ul class="space-y-4">
             {queue.listings.map((listing) => (

@@ -14,6 +14,7 @@ import {
   validateListingInput,
   validatePassword,
 } from "./listing";
+import { generateInviteCode, hashInviteCode, inviteStatus, isInviteCodeShape, normalizeInviteCode, validateNewInvite, MAX_ACTIVE_INVITES, type InviteRecord } from "./invites";
 import { isFeaturedActive, isPublicRecord, queryRecords, runSearch } from "./search";
 import { styleBySlug } from "./styles";
 import { createSupabase } from "./supabase";
@@ -85,6 +86,36 @@ const LISTING_COLUMNS = `
 function required<T>(value: T | null | undefined, code = "server"): T {
   if (value == null) throw new AppError(code);
   return value;
+}
+
+interface InviteRow {
+  id: string;
+  email: string;
+  participant_type: InviteRecord["participantType"];
+  city_slug: InviteRecord["citySlug"];
+  affiliation_note: string;
+  consent_recorded_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  redeemed_at: string | null;
+  redeemed_by: string | null;
+  created_at: string;
+}
+
+function inviteFromRow(row: InviteRow): InviteRecord {
+  return {
+    id: row.id,
+    email: row.email,
+    participantType: row.participant_type,
+    citySlug: row.city_slug,
+    affiliationNote: row.affiliation_note,
+    consentRecordedAt: row.consent_recorded_at,
+    expiresAt: row.expires_at,
+    revokedAt: row.revoked_at,
+    redeemedAt: row.redeemed_at,
+    redeemedBy: row.redeemed_by,
+    createdAt: row.created_at,
+  };
 }
 
 function dbError(error: { message: string } | null, code = "server"): void {
@@ -287,6 +318,10 @@ export function createSupabaseRepository(
         image_rights_acknowledged_at: stamp,
       }).select("id").single();
       dbError(artistInsert.error);
+      if (input.inviteId) {
+        const attached = await service.from("beta_invites").update({ redeemed_by: userId }).eq("id", input.inviteId);
+        dbError(attached.error);
+      }
       const artistId = String(required(artistInsert.data).id);
       const session = created.data.session;
       if (!session) {
@@ -296,6 +331,78 @@ export function createSupabaseRepository(
         user: { id: userId, email, role: "artist", artistId },
         tokens: { accessToken: session.access_token, refreshToken: session.refresh_token },
       };
+    },
+
+    async claimInvite(code, email, now = new Date()) {
+      const normalized = normalizeInviteCode(code);
+      if (!isInviteCodeShape(normalized)) throw new AppError("invite");
+      // One conditional UPDATE is the atomic claim: concurrent signups cannot both match.
+      const claimed = await service
+        .from("beta_invites")
+        .update({ redeemed_at: now.toISOString() })
+        .eq("code_hash", await hashInviteCode(normalized))
+        .eq("email", email.trim().toLowerCase())
+        .is("redeemed_at", null)
+        .is("revoked_at", null)
+        .gt("expires_at", now.toISOString())
+        .select("*")
+        .maybeSingle();
+      dbError(claimed.error);
+      if (!claimed.data) throw new AppError("invite");
+      return inviteFromRow(claimed.data as InviteRow);
+    },
+
+    async releaseInvite(inviteId) {
+      const released = await service.from("beta_invites").update({ redeemed_at: null }).eq("id", inviteId).is("redeemed_by", null);
+      dbError(released.error);
+    },
+
+    async completeInvite(inviteId, userId) {
+      const done = await service.from("beta_invites").update({ redeemed_by: userId }).eq("id", inviteId);
+      dbError(done.error);
+    },
+
+    async createInvite(input, adminUserId, now = new Date()) {
+      const valid = validateNewInvite(input, now);
+      const open = await service
+        .from("beta_invites")
+        .select("id", { count: "exact", head: true })
+        .is("redeemed_at", null)
+        .is("revoked_at", null)
+        .gt("expires_at", now.toISOString());
+      dbError(open.error);
+      if ((open.count ?? 0) >= MAX_ACTIVE_INVITES) throw new AppError("invite-cap");
+      const code = generateInviteCode();
+      const inserted = await service
+        .from("beta_invites")
+        .insert({
+          code_hash: await hashInviteCode(code),
+          email: valid.email,
+          participant_type: valid.participantType,
+          city_slug: valid.citySlug,
+          affiliation_note: valid.affiliationNote,
+          consent_recorded_at: now.toISOString(),
+          expires_at: valid.expiresAt,
+          created_by: adminUserId,
+        })
+        .select("*")
+        .single();
+      dbError(inserted.error);
+      return { code, invite: inviteFromRow(required(inserted.data) as InviteRow) };
+    },
+
+    async listInvites(now = new Date()) {
+      const rows = await service.from("beta_invites").select("*").order("created_at", { ascending: false }).limit(100);
+      dbError(rows.error);
+      return ((rows.data ?? []) as InviteRow[]).map((row) => {
+        const record = inviteFromRow(row);
+        return { ...record, status: inviteStatus(record, now) };
+      });
+    },
+
+    async revokeInvite(inviteId, now = new Date()) {
+      const revoked = await service.from("beta_invites").update({ revoked_at: now.toISOString() }).eq("id", inviteId).is("revoked_at", null);
+      dbError(revoked.error);
     },
 
     async login(email, password): Promise<LoginResult | null> {

@@ -13,6 +13,7 @@ import {
   validateListingInput,
   validatePassword,
 } from "../listing";
+import { generateInviteCode, hashInviteCode, inviteStatus, isInviteCodeShape, normalizeInviteCode, validateNewInvite, MAX_ACTIVE_INVITES } from "../invites";
 import { isFeaturedActive, isPublicRecord, queryRecords, runSearch } from "../search";
 import { styleBySlug } from "../styles";
 import type {
@@ -134,6 +135,10 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
       const salt = randomToken().slice(0, 16);
       const passwordHash = await hashPassword(input.password, salt);
       db.users.push({ id: userId, email, passwordSalt: salt, passwordHash, role: "artist", artistId });
+      if (input.inviteId) {
+        const invite = db.invites.find((item) => item.id === input.inviteId);
+        if (invite) invite.redeemedBy = userId;
+      }
       db.artists.push({
         id: artistId,
         userId,
@@ -143,6 +148,61 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
         createdAt: stamp,
       });
       return { user: { id: userId, email, role: "artist", artistId }, tokens: null };
+    },
+
+    async claimInvite(code, email, now = at()) {
+      const normalized = normalizeInviteCode(code);
+      if (!isInviteCodeShape(normalized)) throw new AppError("invite");
+      const hash = await hashInviteCode(normalized);
+      const invite = db.invites.find((item) => item.codeHash === hash);
+      if (!invite || invite.email !== email.trim().toLowerCase() || inviteStatus(invite, now) !== "active") throw new AppError("invite");
+      invite.redeemedAt = nowIso(now);
+      const { codeHash: _hash, ...record } = invite;
+      return record;
+    },
+
+    async releaseInvite(inviteId) {
+      const invite = db.invites.find((item) => item.id === inviteId);
+      if (invite && !invite.redeemedBy) invite.redeemedAt = null;
+    },
+
+    async completeInvite(inviteId, userId) {
+      const invite = db.invites.find((item) => item.id === inviteId);
+      if (invite) invite.redeemedBy = userId;
+    },
+
+    async createInvite(input, _adminUserId, now = at()) {
+      const valid = validateNewInvite(input, now);
+      const active = db.invites.filter((item) => inviteStatus(item, now) === "active").length;
+      if (active >= MAX_ACTIVE_INVITES) throw new AppError("invite-cap");
+      const code = generateInviteCode();
+      const invite = {
+        id: crypto.randomUUID(),
+        email: valid.email,
+        participantType: valid.participantType,
+        citySlug: valid.citySlug,
+        affiliationNote: valid.affiliationNote,
+        consentRecordedAt: nowIso(now),
+        expiresAt: valid.expiresAt,
+        revokedAt: null,
+        redeemedAt: null,
+        redeemedBy: null,
+        createdAt: nowIso(now),
+        codeHash: await hashInviteCode(code),
+      };
+      db.invites.push(invite);
+      const { codeHash: _hash, ...record } = invite;
+      return { code, invite: record };
+    },
+
+    async listInvites(now = at()) {
+      return db.invites.map(({ codeHash: _hash, ...record }) => ({ ...record, status: inviteStatus(record, now) }));
+    },
+
+    async revokeInvite(inviteId, now = at()) {
+      const invite = db.invites.find((item) => item.id === inviteId);
+      if (!invite) throw new AppError("not-found");
+      invite.revokedAt ??= nowIso(now);
     },
 
     async login(email, password): Promise<LoginResult | null> {

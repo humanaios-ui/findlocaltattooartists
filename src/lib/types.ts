@@ -1,3 +1,4 @@
+import type { CreatedInvite, InviteRecord, InviteStatus, NewInviteInput } from "./invites";
 import type { CitySlug } from "./cities";
 
 export type ModerationStatus = "pending" | "approved" | "hidden" | "removed";
@@ -173,6 +174,8 @@ export interface SignupInput {
   password: string;
   age: boolean;
   imageRights: boolean;
+  /** Set when the invite was claimed before signup. */
+  inviteId?: string;
 }
 
 export interface NewImageInput {
@@ -245,6 +248,14 @@ export interface DataRepository {
   cityListings(city: CitySlug, now?: Date): Promise<PublicCard[]>;
   publicProfile(slug: string, now?: Date): Promise<PublicProfile | null>;
   signup(input: SignupInput): Promise<LoginResult>;
+  /** Atomically claims an unexpired, unrevoked, unused invite bound to this email. Throws "invite" otherwise. */
+  claimInvite(code: string, email: string, now?: Date): Promise<InviteRecord>;
+  /** Undoes a claim when signup fails, so a typo does not burn the invite. */
+  releaseInvite(inviteId: string): Promise<void>;
+  completeInvite(inviteId: string, userId: string): Promise<void>;
+  createInvite(input: NewInviteInput, adminUserId: string, now?: Date): Promise<CreatedInvite>;
+  listInvites(now?: Date): Promise<(InviteRecord & { status: InviteStatus })[]>;
+  revokeInvite(inviteId: string, now?: Date): Promise<void>;
   login(email: string, password: string): Promise<LoginResult | null>;
   userFromAccessToken(accessToken: string): Promise<SessionUser | null>;
   refresh(refreshToken: string): Promise<LoginResult | null>;

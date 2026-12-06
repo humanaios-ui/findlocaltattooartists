@@ -191,6 +191,21 @@ describeIf("postgres row level security", () => {
         const grant = await client.query(`select has_function_privilege($1, 'public.protect_image()', 'EXECUTE') as allowed`, [role]);
         expect(grant.rows[0].allowed).toBe(false);
       }
+
+      await client.query(
+        `insert into public.beta_invites (code_hash, email, participant_type, city_slug, consent_recorded_at, expires_at)
+         values (repeat('a', 64), 'invitee@example.com', 'artist', 'phoenix', now(), now() + interval '1 day')`,
+      );
+      for (const role of ["anon", "authenticated"] as const) {
+        await expect(asRole(client, role, () => client.query(`select id from public.beta_invites`))).rejects.toThrow(/permission denied/);
+        await expect(asRole(client, role, () => client.query(`update public.beta_invites set revoked_at = null`))).rejects.toThrow(/permission denied/);
+      }
+      await expect(
+        client.query(
+          `insert into public.beta_invites (code_hash, email, participant_type, city_slug, consent_recorded_at, expires_at)
+           values (repeat('b', 64), 'x@example.com', 'customer', 'phoenix', now(), now() + interval '1 day')`,
+        ),
+      ).rejects.toThrow(/check constraint/);
     } finally {
       await client.end();
     }

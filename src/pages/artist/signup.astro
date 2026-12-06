@@ -5,6 +5,11 @@ import Flash from '../../components/Flash.astro';
 import Turnstile from '../../components/Turnstile.astro';
 import Base from '../../layouts/Base.astro';
 import { siteConfig } from '../../config/site';
+import { readEnv, resolveMode } from '../../lib/mode';
+import { inviteRequired } from '../../lib/invites';
+
+const mode = resolveMode(readEnv());
+const needsInvite = mode.mode !== 'misconfigured' && inviteRequired(readEnv(), mode.mode);
 
 if (Astro.locals.user) return Astro.redirect('/artist/dashboard');
 ---
@@ -16,6 +21,12 @@ if (Astro.locals.user) return Astro.redirect('/artist/dashboard');
     <p class="mb-6 text-white/70">One listing, in Phoenix or Fort Walton Beach. You must be 18 or older.</p>
     <Flash />
     <form method="post" action="/api/auth/signup" class="mt-6 grid gap-4">
+      {needsInvite && (
+        <label>Invitation code
+          <input required name="invite_code" autocomplete="off" spellcheck="false" maxlength="64" class="mt-1 w-full rounded-2xl border border-white/20 bg-black px-4 py-3 font-mono" />
+          <span class="mt-1 block text-sm text-white/60">This is a private beta. Use the code sent to the email address you register with.</span>
+        </label>
+      )}
       <label>Email
         <input required type="email" name="email" autocomplete="username" class="mt-1 w-full rounded-2xl border border-white/20 bg-black px-4 py-3" />
       </label>
