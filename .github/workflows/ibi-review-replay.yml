@@ -1,0 +1,64 @@
+name: IBI review candidate replay
+on:
+  push:
+    branches: [research/ibi-persistence-e0-20261205]
+    paths: ['.github/workflows/ibi-review-replay.yml', 'research/ibi/**', 'review/worker.mjs', 'review/worker.test.mjs']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - name: Replay existing IBI tests and record machine effort
+        shell: bash
+        run: |
+          # Preserve the exact test set, exit status and read-only permissions.
+          # Only fixed numeric TAP counters enter the receipt; no raw diagnostics.
+          set -euo pipefail
+          tap=$(mktemp)
+          trap 'rm -f "$tap"' EXIT
+          status=0
+          node --test review/worker.test.mjs research/ibi/desk.test.mjs research/ibi/gap-map.test.mjs research/ibi/resource-market.test.mjs | tee "$tap" || status=$?
+          metric() {
+            awk -v key="$1" -v kind="$2" '
+              $1 == "#" && $2 == key && NF == 3 {
+                if ((kind == "integer" && $3 ~ /^[0-9]+$/) ||
+                    (kind == "decimal" && $3 ~ /^[0-9]+([.][0-9]+)?$/)) {
+                  value=$3; n++
+                }
+              }
+              END { if (n == 1) print value; else print "UNKNOWN" }
+            ' "$tap"
+          }
+          {
+            printf '## IBI replay — development burden observation\n\n'
+            printf '| Measure | Value |\n|---|---|\n'
+            printf '| Exact workflow head | %s |\n' "$GITHUB_SHA"
+            printf '| Node runtime | %s |\n' "$(node --version)"
+            printf '| Test process exit | %s |\n' "$status"
+            printf '| Tests | %s |\n' "$(metric tests integer)"
+            printf '| Passed | %s |\n' "$(metric pass integer)"
+            printf '| Failed | %s |\n' "$(metric fail integer)"
+            printf '| Skipped | %s |\n' "$(metric skipped integer)"
+            printf '| Test harness duration (ms; machine only) | %s |\n' "$(metric duration_ms decimal)"
+            printf '| Operator/reviewer/support active effort | UNKNOWN |\n'
+            printf '| Maintenance and rework effort | UNKNOWN |\n'
+            printf '| Net burden reduction / human benefit | UNKNOWN |\n'
+            printf '\nObservation only. No authority effect, automatic dispatch, or release acceptance. Compare the same test scope; machine duration is not human time.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+# Replay the expanded field-desk and linked-report route tests.
+
+# Final source and resource precedent reconciliation replay.
+
+# E1 aggregate evidence and route replay.
+
+# Public resource and Path B replay.

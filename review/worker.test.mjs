@@ -70,3 +70,44 @@ test('diagnostic codes distinguish failures without leaking token or identity',a
   const seen=[];assert.equal(await verify(t1,env0,certs,Math.floor(Date.now()/1000),code=>seen.push(code)),1);assert.deepEqual(seen,[]);
   assert.equal(await verify('',env0,certs,Math.floor(Date.now()/1000),()=>{throw Error('diagnostic unavailable')}),0);
 });
+
+test('IBI read-only path authenticates both approved tester slots, isolates AI and quota, denies writes and alternate hosts',async()=>{
+  const env={...env0}; // deliberately no QUOTA or AI bindings
+  for(const t of [t1,t2]){
+    const r=await handle(req('/ibi',t),env,certs);assert.equal(r.status,200);
+    assert.equal(r.headers.get('cache-control'),'no-store');assert.match(r.headers.get('content-security-policy'),/default-src 'none'/);
+    const html=await r.text();assert.match(html,/IBI workflow map/);assert.match(html,/Phoenix · seven/);assert.match(html,/Fort Walton Beach · seven/);
+    assert.equal((html.match(/<details id=/g)||[]).length,14);assert.match(html,/UNKNOWN/);
+    assert.doesNotMatch(html,/<form|<script|<iframe/i);
+  }
+  assert.equal((await handle(req('/ibi',''),env,certs)).status,403);
+  assert.equal((await handle(req('/ibi',await token({...claims,email:'unapproved@example.invalid'})),env,certs)).status,403);
+  assert.equal((await handle(req('/ibi',t1,{method:'POST',body:'x'}),env,certs)).status,405);
+  assert.equal((await handle(new Request('https://alternate.example/ibi'),env,certs)).status,404);
+  assert.equal((await handle(req('/ibi?test=1'),env,certs)).status,404);
+  const s=setup();assert.match(await (await handle(req(),s.env,certs)).text(),/href="\/ibi"/);assert.equal(s.calls(),0);
+});
+
+test('field desk links fourteen protected full IBI reports and denies access/writes',async()=>{
+ const env={...env0};const r=await handle(req('/ibi/field'),env,certs);assert.equal(r.status,200);
+ const html=await r.text();const ids=[...html.matchAll(/href="\/ibi\/report\/([A-Z]{2})"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,14);
+ for(const id of ids){for(const t of [t1,t2]){
+  const res=await handle(req('/ibi/report/'+id,t),env,certs);assert.equal(res.status,200);
+  const body=await res.text();for(const term of ['12-dimension IBI','Intelligence acquisition demonstration','Matched resource candidates','Customer and artist protection','WWNL','UNKNOWN','Back to field desk'])assert.ok(body.includes(term),term);
+  assert.doesNotMatch(body,/<form|<script|<iframe/i);
+ } assert.equal((await handle(req('/ibi/report/'+id,''),env,certs)).status,403);}
+ assert.equal((await handle(req('/ibi/report/XX'),env,certs)).status,404);
+ assert.equal((await handle(req('/ibi/report/HH',t1,{method:'POST',body:'x'}),env,certs)).status,405);
+ assert.equal((await handle(req('/ibi/field',''),env,certs)).status,403);
+ assert.equal((await handle(req('/ibi/field?x=1'),env,certs)).status,404);
+ const s=setup();assert.match(await (await handle(req(),s.env,certs)).text(),/href="\/ibi\/field"/);assert.equal(s.calls(),0);
+});
+
+test('capability map stays inside two-tester read-only gate, independent of quota',async()=>{
+ const env={...env0};for(const t of [t1,t2]){const res=await handle(req('/ibi/gaps',t),env,certs);assert.equal(res.status,200);assert.equal(res.headers.get('cache-control'),'no-store');assert.match(await res.text(),/FLTA-IBI-RESOURCE-E1/);}
+ assert.equal((await handle(req('/ibi/gaps',''),env,certs)).status,403);
+ assert.equal((await handle(req('/ibi/gaps',t1,{method:'POST',body:'x'}),env,certs)).status,405);
+ assert.equal((await handle(req('/ibi/gaps?x=1'),env,certs)).status,404);
+ assert.equal((await handle(new Request('https://alternate.example/ibi/gaps'),env,certs)).status,404);
+ const desk=await handle(req('/ibi/field'),env,certs);assert.match(await desk.text(),/href="\/ibi\/gaps"/);
+});
