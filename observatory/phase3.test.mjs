@@ -234,7 +234,7 @@ test('a failing generator leaves the last valid snapshot byte-identical and repo
 
 test('local runner simulates the workflow steps offline and writes only dry-run outputs', () => {
   const dir = scratch();
-  const r = spawnSync('node', [join(HERE, 'run-local.mjs'), '--observations', join(HERE, 'observations.json'), '--out', dir, '--current-head', HEAD, '--now', NOW], {encoding: 'utf8'});
+  const r = spawnSync('node', [join(HERE, 'run-local.mjs'), '--observations', join(HERE, 'observations.json'), '--prev-dir', join(HERE, 'none'), '--out', dir, '--current-head', HEAD, '--now', NOW], {encoding: 'utf8'});
   assert.equal(r.status, 0, r.stderr);
   for (const f of ['snapshot/flta-observatory.svg', 'decision.json', 'observatory-status.json', 'failure-class.txt']) assert.ok(existsSync(join(dir, f)), f);
   assert.equal(readJson(join(dir, 'observatory-status.json')).status, 'FRESH');
@@ -410,4 +410,10 @@ test('expression evaluator is itself discriminating (guards against a vacuous ga
   assert.equal(evalExpr("vars.X == 'true' && github.event_name != 'push'", {vars: {X: 'true'}, github: {event_name: 'issues'}}), true);
   assert.equal(evalExpr("vars.X == 'true'", {vars: {}}), false);
   assert.equal(evalExpr("!contains(github.actor, 'bot') || inputs.a", {github: {actor: 'x[bot]'}, inputs: {a: false}}), false);
+});
+
+test('freshness is STALE when the head moved even if collection otherwise reports complete', () => {
+  const o = doCollect({});
+  o.collection.head_stable = false;
+  assert.equal(freshness({obs: o}, {currentHead: HEAD, now: NOW}).status, 'STALE');
 });

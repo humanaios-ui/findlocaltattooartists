@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 96" width="100%" role="img" aria-labelledby="t d" font-family="system-ui, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title id="t">Observatory snapshot: FRESH</title>
-<desc id="d">Snapshot source equals current head and is within the age limit. Last valid source SHA 2ce5e340bb8a · generated 2026-12-06T22:30:00.000Z Failure class: NONE · evaluated 2026-12-06T22:30:00.000Z</desc>
+<desc id="d">Successful refresh; source equals current head; coverage complete; within TTL. Last valid source SHA 2ce5e340bb8a · generated 2026-12-06T22:49:23.000Z Failure class: NONE · evaluated 2026-12-06T22:49:23.000Z · valid until 2026-12-07T22:49:16.807Z</desc>
 <rect x="1" y="1" width="858" height="94" rx="8" fill="#fff" stroke="#8c959f" stroke-width="2"/>
 <circle cx="28" cy="34" r="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="3"/><text x="28" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="#1a7f37">OK</text>
 <text x="58" y="26" font-size="16" font-weight="700" fill="#1f2328">Observatory snapshot: FRESH</text>
-<text x="58" y="46" font-size="12.5" fill="#1f2328">Snapshot source equals current head and is within the age limit.</text>
-<text x="58" y="64" font-size="12.5" fill="#1f2328">Last valid source SHA 2ce5e340bb8a · generated 2026-12-06T22:30:00.000Z</text>
-<text x="58" y="82" font-size="12.5" fill="#1f2328">Failure class: NONE · evaluated 2026-12-06T22:30:00.000Z</text>
+<text x="58" y="46" font-size="12.5" fill="#1f2328">Successful refresh; source equals current head; coverage complete; within TTL.</text>
+<text x="58" y="64" font-size="12.5" fill="#1f2328">Last valid source SHA 2ce5e340bb8a · generated 2026-12-06T22:49:23.000Z</text>
+<text x="58" y="82" font-size="12.5" fill="#1f2328">Failure class: NONE · evaluated 2026-12-06T22:49:23.000Z · valid until 2026-12-07T22:49:16.807Z</text>
 </svg>

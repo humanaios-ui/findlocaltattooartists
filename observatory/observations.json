@@ -1,8 +1,8 @@
 {
   "schema": "flta-observations/2",
   "repo": "humanaios-ui/findlocaltattooartists",
-  "observed_at": "2026-12-06T22:37:56.515Z",
-  "completed_at": "2026-12-06T22:38:03.038Z",
+  "observed_at": "2026-12-06T22:49:16.807Z",
+  "completed_at": "2026-12-06T22:49:23.310Z",
   "repo_state": {
     "default_branch": "main",
     "head_sha": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
@@ -10,15 +10,15 @@
     "branch_protected": false
   },
   "collector": {
-    "revision": "8e9acda19440b057360dd1b30b5a35b8b73b85db",
-    "clean": false
+    "revision": "2fb8da13639c5db36e0aae238d74eae8eab7383e",
+    "clean": true
   },
   "collection": {
     "complete": true,
     "head_stable": true,
     "requests": 18,
     "timings_ms": {
-      "collection": 6523
+      "collection": 6503
     },
     "collections": {
       "workflow_runs": {

@@ -1,16 +1,17 @@
 {
   "schema": "flta-observatory-status/1",
   "authority_effect": "NONE",
-  "evaluated_at": "2026-12-06T22:30:00.000Z",
+  "evaluated_at": "2026-12-06T22:49:23.000Z",
   "status": "FRESH",
-  "reason": "Snapshot source equals current head and is within the age limit.",
+  "reason": "Successful refresh; source equals current head; coverage complete; within TTL.",
   "run_result": "success",
   "failure_class": "NONE",
   "current_head": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+  "valid_until": "2026-12-07T22:49:16.807Z",
   "last_valid": {
     "source_sha": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
-    "observed_at": "2026-12-06T21:55:05.580Z",
-    "generated_at": "2026-12-06T22:30:00.000Z",
-    "content_hash": "495d7f2dedad95f277e09abc63c3568fb55764587b62d189c6d530e5491f76a5"
+    "observed_at": "2026-12-06T22:49:16.807Z",
+    "generated_at": "2026-12-06T22:49:23.000Z",
+    "content_hash": "2fe3ecdb4226bbf624b0cdb9bbc0ca82b63c1c9915ee12911e37079ae3353f27"
   }
 }

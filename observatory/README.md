@@ -29,7 +29,7 @@ node observatory/collect.mjs                      # optional: re-observe (needs 
 node observatory/generate.mjs --prev-dir observatory/none --out docs/observatory \
   --generated-at 2026-12-06T22:30:00.000Z --current-head <default-branch-sha>
 node observatory/status.mjs --snapshot-dir docs/observatory --out docs/observatory --run-result success --current-head <sha> --now <iso>
-node --test observatory/                          # 33 tests
+node --test observatory/                          # 63 tests (observatory.test.mjs + phase3.test.mjs)
 ```
 
 Without `--prev-dir observatory/none` an existing manifest with the same idempotency key yields NOOP (no write). `--dry-run` writes only to a directory other than `docs/observatory`. Rendering to PNG for review used headless Chrome (not committed; no repo tooling renders PNG).
@@ -62,3 +62,24 @@ Workflow: `.github/workflows/observatory-refresh.yml`.
 - Review burden: 1 workflow (166 lines), 5 generator modules (~850 lines), 4 data files, 1 test file (373 lines), 5 generated artifacts. Decisions needed: boundary review of the SVG, whether to set the variable, whether to authorise schedule/publish.
 - Dependencies introduced: 0 (tests use `yaml`/`sax` only if already present transitively; workflow linted with actionlint v1.7.12 outside the repo).
 - Human usefulness: UNKNOWN. Source records inspected, claims independently supported and counts of stale/contradicted claims are in the manifest (`inspection`, `totals`).
+
+## Phase 3: reconciliation and refresh verification
+
+**Revisions (four, never conflated):** observed source (default-branch SHA the evidence describes), collector (trusted code that ran), generator, and the output commit (not self-embedded; it is the commit that contains `docs/observatory/`), plus the current head at generation.
+
+**Bounded collection** (`collect.mjs`, caps: runs 200, PRs 100, threads 200, check runs 200, issues 200). Per collection: total available, inspected, omitted, inaccessible. Each check run keeps its OWN `head_sha`; a mismatch with the PR head is STALE. The default-branch head is re-read after collection; movement or incomplete coverage makes the snapshot PARTIAL/STALE. Freshness binds to coverage, head, observation time and a 24 h TTL.
+
+**Boundary.** `boundary.mjs` is an allowlist projection (`observations.json` holds only permitted fields). Generation fails closed with class `BOUNDARY_VIOLATION`; failures print a class code only. Assume anything pushed is public.
+
+**Test dependencies.** The workflow tests use `testkit.mjs` (built-in YAML-subset parser and expression evaluator) instead of the undeclared `yaml`/`sax` packages; this avoids a new devDependency and lockfile change.
+
+**Three independent gates (all unset by default; NOT performed):**
+1. Manual dry-run: set repo variable `OBSERVATORY_DRYRUN_ENABLED=true`, then run the workflow via `workflow_dispatch` on the candidate branch (`gh workflow run observatory-refresh.yml --ref <branch>`). Artifacts only.
+2. Event refresh: set `OBSERVATORY_EVENTS_ENABLED=true`. Dry-run artifacts only.
+3. Publication: set `OBSERVATORY_PUBLISH_ENABLED=true`, create environment `observatory-publish` with required reviewers, dispatch with `publish=true`. Opens a draft PR. The schedule stays commented out until explicitly authorized.
+
+**Local candidate check (no activation):** `node observatory/run-local.mjs --observations observatory/observations.json --out observatory/.local --prev-dir observatory/none`. `act` was not run.
+
+**Verification:** `node --test observatory/`; `node observatory/mutation.mjs` disables 23 controls one at a time: 22 caught. `workflow-publish-without-successful-refresh` survives because `needs` already implies `success()`; the explicit check is redundant defense in depth.
+
+**Proposed README snippet (not applied):** `![Observatory](docs/observatory/flta-observatory.svg)`; public/private boundary review is required first.
