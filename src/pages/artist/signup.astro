@@ -41,11 +41,11 @@ if (Astro.locals.user) return Astro.redirect('/artist/dashboard');
       <label>Password
         <input required type="password" name="password" autocomplete="new-password" minlength="8" class="mt-1 w-full rounded-2xl border border-white/20 bg-black px-4 py-3" />
       </label>
-      <label class="flex items-start gap-3">
+      <label class="flex items-start gap-3 py-1">
         <input required type="checkbox" name="age" class="mt-1" />
         <span>I confirm I am 18 or older.</span>
       </label>
-      <label class="flex items-start gap-3">
+      <label class="flex items-start gap-3 py-1">
         <input required type="checkbox" name="image_rights" class="mt-1" />
         <span>I have the right to publish my portfolio images, including consent from the client for any tattoo of a person.</span>
       </label>

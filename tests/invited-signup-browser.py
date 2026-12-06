@@ -84,4 +84,40 @@ with sync_playwright() as p:
     f.wait_for_load_state()
     assert "error=reset-invalid" in f.url, f.url
     print("PASS password recovery pages (generic response, invalid token refused)", flush=True)
+
+    # Synthetic provider fixtures (demo repository). Real Supabase Auth and mail delivery are NOT exercised here.
+    def recover(token, pw="synthetic-new-1", confirm=None):
+        f.goto(BASE + "/artist/reset?token_hash=" + token)
+        f.fill("input[name=password]", pw)
+        f.fill("input[name=password_confirm]", confirm or pw)
+        f.click("button[type=submit]")
+        f.wait_for_load_state()
+
+    recover("demo-ok~a", confirm="different-pass-2")
+    assert "/artist/reset" in f.url and "error=password-mismatch" in f.url and "token_hash=demo-ok~a" in f.url, f.url
+    expect(f.locator("[role=alert]")).to_contain_text("do not match")
+    f.fill("input[name=password]", "synthetic-new-1")
+    f.fill("input[name=password_confirm]", "synthetic-new-1")
+    f.click("button[type=submit]")
+    f.wait_for_load_state()
+    assert "/artist/login" in f.url and "notice=reset-done" in f.url, "mismatch did not consume the token: " + f.url
+    expect(f.locator("[role=status]")).to_contain_text("confirmed other sessions were ended")
+    recover("demo-ok~a")
+    assert "error=reset-invalid" in f.url, "replay refused: " + f.url
+    recover("demo-expired~1")
+    assert "error=reset-invalid" in f.url
+    expired_text = f.inner_text("[role=alert]")
+    recover("demo-revoked~1")
+    assert "error=reset-invalid" in f.url and f.inner_text("[role=alert]") == expired_text, "revoked indistinguishable from expired"
+    recover("demo-update-fail~1")
+    assert "error=reset-failed" in f.url, f.url
+    expect(f.locator("[role=alert]")).to_contain_text("not changed")
+    recover("demo-signout-fail~1")
+    assert "/artist/login" in f.url and "error=reset-sessions-unconfirmed" in f.url, f.url
+    expect(f.locator("[role=alert]")).to_contain_text("could not confirm")
+    assert "reset-done" not in f.url and f.locator("[role=status]").count() == 0, "partial completion shown as success"
+    recover("demo-unknown~1")
+    assert "error=reset-unknown" in f.url, f.url
+    expect(f.locator("[role=alert]")).to_contain_text("could not confirm whether")
+    print("PASS password recovery outcomes (synthetic provider; real Supabase unverified)", flush=True)
     browser.close()

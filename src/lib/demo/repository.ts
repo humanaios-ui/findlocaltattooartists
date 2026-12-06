@@ -17,6 +17,7 @@ import { generateInviteCode, hashInviteCode, INVITE_CLAIM_LEASE_SECONDS, inviteS
 import { isFeaturedActive, isPublicRecord, queryRecords, runSearch } from "../search";
 import { styleBySlug } from "../styles";
 import type {
+  RecoveryOutcome,
   ArtistAction,
   BookingDecision,
   BookingInput,
@@ -49,6 +50,7 @@ function stylesOf(slugs: string[]): { slug: string; name: string }[] {
 }
 
 export function createDemoRepository(db: DemoDatabase, clock: () => Date = () => new Date()): DataRepository {
+  const usedRecoveryTokens = new Set<string>();
   const at = () => clock();
 
   function records(): SearchRecord[] {
@@ -233,10 +235,6 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
       return [];
     },
 
-    async deleteUnadmittedIdentity() {
-      return "not_found";
-    },
-
     async login(email, password): Promise<LoginResult | null> {
       const user = db.users.find((item) => item.email === email.trim().toLowerCase());
       if (!user) return null;
@@ -249,8 +247,20 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
       // Demo mode sends no email.
     },
 
-    async completePasswordReset() {
-      return false;
+    // Synthetic provider fixtures for tests. Demo mode never talks to Supabase, so these prove FLTA's own
+    // handling of each provider outcome and nothing about real Supabase Auth or mail delivery.
+    async completePasswordReset(tokenHash, newPassword) {
+      validatePassword(newPassword);
+      if (usedRecoveryTokens.has(tokenHash)) return "invalid_link";
+      usedRecoveryTokens.add(tokenHash);
+      const kind = tokenHash.replace(/^demo-/, "").split("~")[0];
+      const outcomes: Record<string, RecoveryOutcome> = {
+        ok: "completed",
+        "update-fail": "not_changed",
+        "signout-fail": "password_changed_sessions_unconfirmed",
+        unknown: "unknown",
+      };
+      return tokenHash.startsWith("demo-") ? (outcomes[kind] ?? "invalid_link") : "invalid_link";
     },
 
     async userFromAccessToken() {

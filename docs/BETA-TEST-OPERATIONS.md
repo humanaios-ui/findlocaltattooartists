@@ -9,11 +9,26 @@ Readiness stages: `BETA_CANDIDATE_READY_FOR_REVIEW` → `PRIVATE_BETA_ACCEPTED` 
 | Capability | State |
 |---|---|
 | Artist sign-up, login, logout, listing, portfolio, moderation, search, profile, guest booking request, artist decision, reports | Implemented in the app; tested with synthetic data only |
-| Invite-only artist sign-up (single-use code bound to one email, expiry, revoke, consent recorded, Phoenix/Fort Walton Beach only) | Implemented in this branch; unit, Postgres lifecycle/concurrency and synthetic browser tests pass locally; not yet run in a protected environment. Password recovery pages exist but real email delivery is unverified |
+| Invite-only artist sign-up (single-use code bound to one email, expiry, claim lease, revoke, consent recorded, Phoenix/Fort Walton Beach only) | **Implemented. Tested only on synthetic stand-ins** (see "What has actually been tested" below). Not run in a protected environment, not run on real Supabase Auth, not independently reviewed, not accepted. |
 | Shop and customer accounts | Do **not** exist (excluded by #1). A shop representative signs up as an affiliated artist. A prospective customer uses the guest booking form. |
-| Password recovery | **Not implemented** (no recovery route). Manual path: Supabase → Authentication → Users → send recovery or reset; tracked as a gap in `docs/requirements-coverage.md` |
+| Password recovery | **Implemented, not verified.** Routes `/artist/forgot` and `/artist/reset` exist. Every outcome (completed, expired, replayed, revoked, mismatched, update failure, sign-out failure, lost answer) is tested against synthetic provider fixtures. Real Supabase Auth and real mail delivery have **never** been exercised; that needs an authorized staging replay (card H7). |
 | Email delivery proof | Not verified. Booking notices say delivery is unverified (#11). The artist's *Requests* page is the authoritative record. |
 | Protected beta environment (separate Supabase project, Access policy, mail domain) | **Not confirmed to exist.** See Human action H1–H4. |
+
+## What has actually been tested (and what has not)
+
+All results below are local runs on the branch head recorded in the PR, using synthetic data. None is independent review or Champion acceptance.
+
+| Claim | Evidence (test file, environment) |
+|---|---|
+| Invitation lifecycle, concurrency cap, completion validity (expired invite, expired claim lease, null/wrong nonce, revoked, replay) | `tests/invite-lifecycle.integration.test.ts`, `tests/invite-review-findings.integration.test.ts` on a throw-away local PostgreSQL 16 with stand-in `auth`/`storage` schemas. Not real Supabase. |
+| A revoked participant loses database access (same identity before/after revoke) | `tests/invite-review-findings.integration.test.ts` (P0 revoked privileges), same environment |
+| Signup never deletes an identity it cannot prove it created; lost-response and uncertain outcomes | `tests/supabase-signup-compensation.test.ts` using a scripted fake Supabase client. Real Supabase duplicate-signup behaviour is unverified. |
+| Recovery outcomes | `tests/supabase-recovery.test.ts` (fake provider), `tests/invited-signup-browser.py` (demo repository with synthetic recovery tokens, real Chromium). Real Auth/mail unverified. |
+| Keyboard, 390px, axe-core and destructive-confirmation checks | `tests/a11y-audit.py` (local Chromium, demo build, axe-core 4.x loaded from outside the repo). No real screen reader was used. |
+| Hosted CI for the exact head | See the PR's checks. If they show `action_required`, no hosted result exists for that head; a maintainer must approve the workflow run. |
+
+Never treat "tests pass locally" as "verified". Items still unverified: real Supabase Auth behaviour, real mail, the protected beta environment, direct deletion from `auth.users`, backup restoration, and any human journey.
 
 ## Roles
 
@@ -29,6 +44,7 @@ Readiness stages: `BETA_CANDIDATE_READY_FOR_REVIEW` → `PRIVATE_BETA_ACCEPTED` 
 2. Confirm an independent review of that SHA is recorded (not by the author). Evidence: review link.
 3. Confirm the beta site is a **separate** Cloudflare Worker behind Cloudflare Access, using a **separate** Supabase project (`docs/production-readiness.md` R02). Never reuse production keys.
 4. In Supabase → SQL Editor, confirm all migrations in `supabase/migrations/` have been applied, including `20261206160000_beta_invites.sql`.
+4a. In the beta Worker's variables confirm `BETA_INVITE_REQUIRED` is `1` and that this is the beta project, not production (`docs/deploy.md`).
 5. Confirm a rollback path (`docs/deploy.md`, `docs/rollback-coming-soon-e0.md`) and a backup restore test (R13).
 6. Review open blockers in `docs/requirements-coverage.md` (anything `BLOCKED` or `HUMAN_ACTION_REQUIRED` that affects the first participant).
 7. Confirm legal text is approved for a private test (R15). Draft Terms/Privacy are not final.
@@ -49,19 +65,48 @@ Readiness stages: `BETA_CANDIDATE_READY_FOR_REVIEW` → `PRIVATE_BETA_ACCEPTED` 
 
 ## Revoking access and removing data
 
-| Situation | Action | Effect | Who can do it |
-|---|---|---|---|
-| Invitation not yet used (or sign-up in progress) | `/admin` → *Beta invitations* → **Revoke** | Code stops working. A sign-up already in progress fails and leaves no account. | Admin operator (Champion or a delegated admin) |
-| Participant already signed up | `/admin` → *Beta invitations* → **Revoke participant access** (shown on redeemed rows) | Removes their artist role, hides their listing, and bans the sign-in so refresh fails. Data is **kept**. | Admin operator |
-| Existing sessions | Same button | App access ends on the next request (role is gone). An already-issued token can still call Supabase directly until it expires (about 1 hour by default); Cloudflare Access removal (Zero Trust → Access → Policies) cuts the outer gate immediately. | Admin operator + Cloudflare account holder |
-| Stray sign-ups with no account (people who used the public Auth endpoint directly) | `/admin` → **Remove sign-ups with no account** | Deletes Auth identities with no role older than 1 hour. | Admin operator |
-| Removal of data on request | Supabase → Authentication → Users → delete the user (cascades to artist, listing, image rows); then Storage → `portfolio` → delete the folder named with that user id. Record the date. | Data gone; irreversible, and backups age out on the provider's schedule. | Supabase account holder. A permitted agent with a service key could script this, but only with explicit authorization; it is not granted today. |
+Four different things. Do not mix them up.
 
-Retention: nothing is deleted automatically. Decide a retention period (open decision; see the matrix row R2.07) and tell participants. Never place participant emails or codes in GitHub issues.
+| Situation | Action | Effect | Who |
+|---|---|---|---|
+| **A. Invitation not yet used** (or a sign-up still in progress) | `/admin` → *Beta invitations* → tick the confirmation box → **Revoke** | Code stops working. A sign-up already in progress cannot finish. Nothing else changes. | Human decision: Champion. The click can be done by any delegated admin. |
+| **B. Participant already signed up** | `/admin` → row marked *redeemed* → tick the confirmation box → **Revoke participant access** | Removes the artist role, hides the listing, bans the sign-in. Database policies also require the artist role, so the same login can no longer read or change its listing, images or bookings (tested on local Postgres). **Their data is kept.** Public pages stop showing the listing. | Human decision: Champion. Click: any delegated admin. |
+| **C. Sessions already issued** | Done by B. If you also need the outer gate shut immediately: Cloudflare Zero Trust → Access → Policies → remove the email. | The app and database refuse the account on the next request. A token already issued can still be presented to Supabase Auth until it expires (about 1 hour by default); it carries no artist rights. | Cloudflare account holder (human-only unless delegated) |
+| **D. Removal of data** (on request or at the end of the test) | Supabase → Authentication → Users → delete the user (this removes the artist, listing and image rows); then Storage → `portfolio` → delete the folder named with that user id. Record the date. | Data gone, irreversible; backups age out on the provider's schedule. | Human decision: Champion approves each removal. Technical steps: Supabase account holder, or a permitted agent **only with explicit written authorization** (none granted today). |
+
+Retention: nothing is deleted automatically. Decide a retention period (open decision, matrix row R2.07) and tell participants. Never place participant emails or codes in GitHub issues.
+
+### Reviewing sign-in identities that have no artist role (read-only)
+
+`/admin` → *Sign-in identities with no artist role*. This list only shows; **this app cannot delete anyone**. Each row is one of:
+
+- **signup in progress**: created in the last hour; leave it alone.
+- **unadmitted**: older than an hour, no role, no artist record, no invitation redeemed. Usually someone who called Supabase's public sign-up directly, or a sign-up that was interrupted. A Supabase sign-in identity by itself gives **no access** to FLTA data.
+- **revoked retained**: a participant whose access you revoked. Their data is retained. Never delete these unless you approve a removal request (D).
+
+If you want an *unadmitted* identity gone: decide whether you recognise the email (human judgment), then delete it in Supabase → Authentication → Users (supported dashboard action). Do not do this for *revoked retained* rows. An invitee whose sign-up was interrupted may be blocked from retrying ("an account already exists") until you either delete that unadmitted identity or help them use password recovery; this is a known trade-off of never deleting automatically.
+
+Why no delete button: the app cannot prove which identities one sign-up attempt created, and deleting straight from the Auth tables has not been verified as a supported Supabase operation (`docs/requirements-coverage.md`). A database function for it exists but is granted to no role.
 
 ## Password recovery
 
-An artist who forgot their password opens `/artist/login` → **Forgot your password?**. The page always gives the same answer whether or not the email exists. Real recovery needs the Supabase recovery email template set to link to `/artist/reset?token_hash={{ .TokenHash }}&type=recovery` and a working mail provider (human-only: Supabase → Authentication → Email Templates). Until that is verified on the beta project, treat recovery as unverified and use the fallback: Supabase → Authentication → Users → send/set a new password. A revoked participant cannot recover an account.
+Status: **implemented, unverified against real Supabase Auth and real mail.**
+
+What the artist sees:
+1. `/artist/login` → **Forgot your password?** → enter email. The page gives the same answer whether or not the account exists.
+2. The emailed link opens `/artist/reset`. Nothing is consumed until they submit the form (mail scanners that open the link cannot use it up).
+3. Mismatched passwords: the page returns with the link still usable.
+4. Outcomes after submitting, and what you should expect them to be told:
+
+| Outcome | Message class | Meaning |
+|---|---|---|
+| Completed | notice "Password changed and the provider confirmed other sessions were ended" | Password changed **and** global sign-out confirmed |
+| Link invalid/expired/used, or account not allowed to recover (e.g. revoked) | error, identical wording for all | Nothing changed. A revoked participant cannot tell the difference. |
+| Not changed | error "Your password was not changed" | Request a new link |
+| Changed, sign-out not confirmed | **error**-style "could not confirm that other devices were signed out" | Password is new; other devices may still be signed in. Retry recovery, or revoke access (B) if you suspect misuse |
+| Unknown | **error**-style "could not confirm whether your password changed" | Ask them to try the new password, else request a new link |
+
+Human-only setup: Supabase → Authentication → Email Templates → recovery link `{{ .SiteURL }}/artist/reset?token_hash={{ .TokenHash }}&type=recovery`, and a working mail provider (card H3). A permitted agent may run the staging replay (card H7) once you authorize it. Until then use the fallback: Supabase → Authentication → Users → send a recovery email or set a new password.
 
 ## Who does what
 
@@ -82,6 +127,8 @@ Each card: what, why, where, steps, success, evidence, failure, blocks.
 **H4 — Admin account.** Steps per `docs/deploy.md` (create Auth user, insert `admin` role). Success: `/admin` loads after login. Evidence: none beyond your confirmation. Blocks: invitations.
 
 **H5 — Independent review and release decision.** Why: builder and Witness cannot accept their own work. Steps: have the independent reviewer run the R01–R16 cases from `docs/production-readiness.md` on the exact SHA and record the result. Success: written review per case. Blocks: `PRIVATE_BETA_ACCEPTED`.
+
+**H7 — Authorize a staging replay of account lifecycle and recovery.** Why: signup duplicate handling, recovery tokens, global sign-out and mail are only synthetic so far. What you decide: whether the beta Supabase project may be used for replay, and which test inbox. Technical steps (running the replay, recording results) can be done by a permitted agent with a scoped test credential that you create in H1; you do not have to run them. Success: written replay record per case. Evidence: exact commit, outcomes. Failure: recovery stays marked unverified. Blocks: `PRIVATE_BETA_ACCEPTED` for the account lifecycle only.
 
 **H6 — Consenting participants.** Only you can recruit them (step 1 above). Blocks: `HUMAN_PILOT_VERIFIED`.
 

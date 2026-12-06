@@ -244,8 +244,16 @@ export interface ModerationQueue {
   reports: ReportRecord[];
 }
 
+/**
+ * invalid_link          token expired, replayed, malformed, or the account may not recover (indistinguishable on purpose)
+ * not_changed           password definitely not changed; a new link is needed
+ * password_changed_sessions_unconfirmed  password changed; global sign-out was requested but not confirmed
+ * unknown               the provider's answer to the password update was lost; the password may or may not have changed
+ * completed             password changed and global sign-out confirmed
+ */
+export type RecoveryOutcome = "completed" | "invalid_link" | "not_changed" | "password_changed_sessions_unconfirmed" | "unknown";
+
 export type IdentityClass = "unadmitted" | "signup_in_progress" | "revoked_retained";
-export type IdentityDeleteResult = "deleted" | "not_found" | "admitted" | "retained" | "too_new" | "too_old";
 export interface IdentityReview {
   userId: string;
   email: string;
@@ -272,12 +280,12 @@ export interface DataRepository {
   /** Read-only list of Auth identities that hold no artist role. Never deletes. */
   reviewIdentities(olderThanMs?: number): Promise<IdentityReview[]>;
   /** Deletes one identity only if it was never admitted and holds no retained artist record. Decided in the database under a lock. */
-  deleteUnadmittedIdentity(userId: string, olderThanMs?: number): Promise<IdentityDeleteResult>;
   login(email: string, password: string): Promise<LoginResult | null>;
   /** Sends a recovery email when the address has an FLTA account. Never reveals whether it does. */
   requestPasswordReset(email: string): Promise<void>;
   /** Verifies a single-use recovery token, sets the new password and ends existing sessions. False if the token is invalid or used. */
-  completePasswordReset(tokenHash: string, newPassword: string): Promise<boolean>;
+  /** Never reports completed unless the password changed AND the provider confirmed global session revocation. */
+  completePasswordReset(tokenHash: string, newPassword: string): Promise<RecoveryOutcome>;
   userFromAccessToken(accessToken: string): Promise<SessionUser | null>;
   refresh(refreshToken: string): Promise<LoginResult | null>;
   dashboard(user: SessionUser, now?: Date): Promise<DashboardData>;

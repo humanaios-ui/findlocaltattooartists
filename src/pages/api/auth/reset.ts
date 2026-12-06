@@ -14,10 +14,24 @@ export const POST: APIRoute = async (context) => {
     const mode = resolveMode(readEnv());
     if (mode.mode === "misconfigured") throw new AppError("config", mode.message);
     const password = formText(form, "password");
-    if (password !== formText(form, "password_confirm")) throw new AppError("password-mismatch");
-    const ok = await (await getRepository()).completePasswordReset(formText(form, "token_hash"), password);
-    if (!ok) return redirect("/artist/forgot?error=reset-invalid");
-    return redirect("/artist/login?notice=reset-done");
+    const token = formText(form, "token_hash");
+    // A mismatch is rejected before the provider is called, so the one-time link is not consumed.
+    if (password !== formText(form, "password_confirm")) {
+      return redirect(`/artist/reset?token_hash=${encodeURIComponent(token)}&error=password-mismatch`);
+    }
+    const outcome = await (await getRepository()).completePasswordReset(token, password);
+    switch (outcome) {
+      case "completed":
+        return redirect("/artist/login?notice=reset-done");
+      case "password_changed_sessions_unconfirmed":
+        return redirect("/artist/login?error=reset-sessions-unconfirmed");
+      case "unknown":
+        return redirect("/artist/login?error=reset-unknown");
+      case "not_changed":
+        return redirect("/artist/forgot?error=reset-failed");
+      default:
+        return redirect("/artist/forgot?error=reset-invalid");
+    }
   } catch (error) {
     return fail(error, "/artist/forgot");
   }

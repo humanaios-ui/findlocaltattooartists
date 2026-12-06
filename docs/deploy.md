@@ -35,7 +35,9 @@ Set these in the host, not in git:
 - `PUBLIC_SITE_URL` (optional)
 - `BETA_INVITE_REQUIRED` (**required on a Supabase-backed deployment**: `1` = invite-only beta, `0` = open registration. If unset, sign-up is refused rather than defaulting to open; see `docs/BETA-TEST-OPERATIONS.md`)
 
-Password recovery needs the Supabase Auth recovery email template to link to `{{ .SiteURL }}/artist/reset?token_hash={{ .TokenHash }}&type=recovery`, and `PUBLIC_SITE_URL` plus the Auth redirect allow-list to name only the beta host. The token is verified only when the new-password form is submitted.
+Password recovery (implemented; real Supabase Auth and mail **unverified** until an authorized staging replay) needs the Supabase Auth recovery email template to link to `{{ .SiteURL }}/artist/reset?token_hash={{ .TokenHash }}&type=recovery`, and `PUBLIC_SITE_URL` plus the Auth redirect allow-list to name only the beta host. The token is verified only when the new-password form is submitted. The app reports completion only when the password changed and the provider confirmed global sign-out; otherwise it reports partial or unknown outcomes.
+
+Identity cleanup: the app has **no** delete path for Auth identities. `auth_identity_review()` is read-only and `delete_unadmitted_identity()` is granted to no API role (direct deletion from `auth.users` is unverified against supported Supabase account management). Remove an unadmitted identity only by hand in the Supabase dashboard after human review. The migration also adds `auth_email_registered()` (service role only), which signup uses to refuse an address that already has an identity before it calls Auth.
 - `EMAIL_FROM` plus either `RESEND_API_KEY` or `POSTMARK_SERVER_TOKEN`
 
 Apply every file in `supabase/migrations/` in filename order in the Supabase project first (the latest, `20261206160000_beta_invites.sql`, adds the invite table). Create the operator in Authentication, then:

@@ -296,6 +296,21 @@ as $$
    order by u.created_at;
 $$;
 
+-- Provenance check: does an Auth identity already exist for this address? Signup asks before calling Auth,
+-- so an identity that exists afterwards can be attributed to this attempt, and one that existed before is never touched.
+create or replace function public.auth_email_registered(p_email text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from auth.users u where lower(u.email) = lower(p_email));
+$$;
+
+-- NOT GRANTED to any API role. Direct deletion from auth.users has not been verified against supported
+-- Supabase account-management (auth.admin.deleteUser / dashboard), and signup cannot prove it created an
+-- identity, so no application path may call this. Kept for tests and for a future, separately verified use.
 -- The only deletion path for Auth identities. Rechecks under the same per-user lock that
 -- complete_artist_signup takes, so a concurrent admission wins and a retained record is never removed.
 create or replace function public.delete_unadmitted_identity(p_user_id uuid, p_min_age interval, p_max_age interval default null)
@@ -434,10 +449,13 @@ begin
     'complete_artist_signup(uuid,text,uuid,uuid,int)',
     'revoke_artist_access(uuid)',
     'auth_identity_review(interval)',
+    'auth_email_registered(text)',
     'delete_unadmitted_identity(uuid,interval,interval)'
   ] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', fn);
-    execute format('grant execute on function public.%s to service_role', fn);
+    if fn <> 'delete_unadmitted_identity(uuid,interval,interval)' then
+      execute format('grant execute on function public.%s to service_role', fn);
+    end if;
   end loop;
 end
 $$;

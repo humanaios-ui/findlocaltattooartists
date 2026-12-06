@@ -10,6 +10,7 @@ interface Script {
   role: () => Promise<Reply>;
   artist?: () => Promise<Reply>;
   del?: () => Promise<Reply>;
+  registered?: () => Promise<Reply>;
 }
 
 const NOW = Date.now();
@@ -23,7 +24,7 @@ const fresh = (over: Record<string, unknown> = {}) => ({
 const okSignUp = (user: unknown = fresh()) => async () => ({ data: { user, session: null }, error: null });
 
 function harness(script: Script) {
-  const calls: { rpc: string[]; deleteUser: number; guardedDelete: unknown[] } = { rpc: [], deleteUser: 0, guardedDelete: [] };
+  const calls: { rpc: string[]; deleteUser: number; guardedDelete: unknown[]; signUp: number } = { rpc: [], deleteUser: 0, guardedDelete: [], signUp: 0 };
   const query = (reply: () => Promise<Reply>) => {
     const chain: Record<string, unknown> = {};
     for (const name of ["select", "eq"]) chain[name] = () => chain;
@@ -32,11 +33,12 @@ function harness(script: Script) {
   };
   const client = {
     auth: {
-      signUp: script.signUp,
+      signUp: async () => ((calls.signUp += 1), script.signUp()),
       admin: { deleteUser: async () => ((calls.deleteUser += 1), { error: null }) },
     },
     rpc: async (name: string, args: unknown) => {
       calls.rpc.push(name);
+      if (name === "auth_email_registered") return (script.registered ?? (async () => ({ data: false, error: null })))();
       if (name === "complete_artist_signup") return script.complete();
       if (name === "delete_unadmitted_identity") {
         calls.guardedDelete.push(args);
@@ -69,11 +71,11 @@ describe("signup compensation (adapter decisions)", () => {
   ])("neither admits nor deletes a pre-existing identity: %s", async (_name, user) => {
     const { repo, calls } = harness({ signUp: okSignUp(user), complete: async () => ({ data: "x", error: null }), role: async () => ({ data: null, error: null }) });
     await expect(repo.signup(input)).rejects.toMatchObject({ code: "identity-exists" });
-    expect(calls.rpc).toEqual([]);
+    expect(calls.rpc).toEqual(["auth_email_registered"]);
     expect(calls.deleteUser).toBe(0);
   });
 
-  it("uses only the guarded delete, with a bounded recent window, when the database rejects the invitation", async () => {
+  it("keeps the identity for review, and deletes nothing, when the database rejects the invitation", async () => {
     silence();
     const { repo, calls } = harness({
       signUp: okSignUp(),
@@ -81,7 +83,7 @@ describe("signup compensation (adapter decisions)", () => {
       role: async () => ({ data: null, error: null }),
     });
     await expect(repo.signup(input)).rejects.toMatchObject({ code: "invite" });
-    expect(calls.guardedDelete).toEqual([{ p_user_id: fresh().id, p_min_age: "0 seconds", p_max_age: "900 seconds" }]);
+    expect(calls.rpc).not.toContain("delete_unadmitted_identity");
     expect(calls.deleteUser).toBe(0);
   });
 
@@ -113,20 +115,6 @@ describe("signup compensation (adapter decisions)", () => {
     expect(calls.deleteUser).toBe(0);
   });
 
-  it("does not remove an identity the database says was admitted in the meantime", async () => {
-    const log = silence();
-    const { repo, calls } = harness({
-      signUp: okSignUp(),
-      complete: async () => ({ error: { message: "internal error" } }),
-      role: async () => ({ data: null, error: null }),
-      del: async () => ({ data: "admitted", error: null }),
-    });
-    await expect(repo.signup(input)).rejects.toMatchObject({ code: "server" });
-    expect(calls.guardedDelete).toHaveLength(1);
-    expect(calls.deleteUser).toBe(0);
-    expect(log).toHaveBeenCalled();
-  });
-
   it("leaves nothing to delete when account creation itself fails ambiguously", async () => {
     const { repo, calls } = harness({
       signUp: async () => {
@@ -136,7 +124,50 @@ describe("signup compensation (adapter decisions)", () => {
       role: async () => ({ data: null, error: null }),
     });
     await expect(repo.signup(input)).rejects.toThrow("network down");
-    expect(calls.rpc).toEqual([]);
+    expect(calls.rpc).toEqual(["auth_email_registered"]);
     expect(calls.deleteUser).toBe(0);
+  });
+});
+
+// Historical counterexample (found after 545803e): created_at and a non-empty identities array do not
+// prove THIS attempt created the identity. A recently created, never-admitted identity that someone else
+// made (for example a direct Supabase signup seconds earlier) satisfied both checks, so a failed
+// completion deleted an identity the attempt did not own.
+describe("identity provenance", () => {
+  it("never deletes automatically, even for a recent unadmitted identity whose origin is unknown", async () => {
+    silence();
+    const { repo, calls } = harness({
+      signUp: okSignUp(fresh({ created_at: new Date(NOW - 5_000).toISOString() })),
+      complete: async () => ({ error: { message: "invite_unavailable" } }),
+      role: async () => ({ data: null, error: null }),
+    });
+    await expect(repo.signup(input)).rejects.toMatchObject({ code: "invite" });
+    expect(calls.guardedDelete).toHaveLength(0);
+    expect(calls.deleteUser).toBe(0);
+    expect(calls.rpc).not.toContain("delete_unadmitted_identity");
+  });
+
+  it("refuses before calling Auth when the address already has an identity", async () => {
+    const { repo, calls } = harness({
+      signUp: okSignUp(),
+      complete: async () => ({ data: "x", error: null }),
+      role: async () => ({ data: null, error: null }),
+      registered: async () => ({ data: true, error: null }),
+    });
+    await expect(repo.signup(input)).rejects.toMatchObject({ code: "identity-exists" });
+    expect(calls.signUp).toBe(0);
+    expect(calls.rpc).toEqual(["auth_email_registered"]);
+  });
+
+  it("fails closed when the existence check cannot be answered", async () => {
+    silence();
+    const { repo, calls } = harness({
+      signUp: okSignUp(),
+      complete: async () => ({ data: "x", error: null }),
+      role: async () => ({ data: null, error: null }),
+      registered: async () => ({ error: { message: "boom" } }),
+    });
+    await expect(repo.signup(input)).rejects.toMatchObject({ code: "server" });
+    expect(calls.signUp).toBe(0);
   });
 });

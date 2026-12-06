@@ -209,8 +209,29 @@ describeIf("review findings on postgres (reproduction then correction)", () => {
     const review = async () =>
       (await service((c) => c.query(`select * from public.auth_identity_review('1 hour')`))).rows as { user_id: string; classification: string }[];
     const del = async (n: number, min = "1 hour", max: string | null = null) =>
-      (await service((c) => c.query(`select public.delete_unadmitted_identity($1,$2::interval,$3::interval) as r`, [uid(n), min, max]))).rows[0].r as string;
+      // Runs as the database owner: no API role may execute this function (see the grant test below).
+      (await q(`select public.delete_unadmitted_identity($1,$2::interval,$3::interval) as r`, [uid(n), min, max])).rows[0].r as string;
     const age = (n: number, interval: string) => q(`update auth.users set created_at = now() - $2::interval where id = $1`, [uid(n), interval]);
+
+    it("exposes no destructive identity function to any API role, and answers existence only to service_role", async () => {
+      await expect(service((c) => c.query(`select public.delete_unadmitted_identity($1,'0 seconds',null)`, [uid(800)]))).rejects.toThrow(/permission denied/);
+      for (const role of ["anon", "authenticated"]) {
+        const c = await pool.connect();
+        try {
+          await c.query("begin");
+          await c.query(`set local role ${role}`);
+          await expect(c.query(`select public.auth_email_registered('x@example.com')`)).rejects.toThrow(/permission denied/);
+        } finally {
+          await c.query("rollback");
+          c.release();
+        }
+      }
+      await addUser(799);
+      await q(`update auth.users set email = 'Known@Example.com' where id = $1`, [uid(799)]);
+      const exists = async (email: string) => (await service((c) => c.query(`select public.auth_email_registered($1) as r`, [email]))).rows[0].r;
+      expect(await exists("known@example.com")).toBe(true);
+      expect(await exists("nobody@example.com")).toBe(false);
+    });
 
     it("classifies unadmitted, in-progress, revoked-retained and omits active participants", async () => {
       await addUser(800); await age(800, "3 hours");

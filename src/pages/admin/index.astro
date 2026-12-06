@@ -17,7 +17,7 @@ const adminRepo = allowed ? await getRepository(Astro.cookies.get('sb-access-tok
 const invites = adminRepo ? await adminRepo.listInvites() : [];
 const identities = adminRepo ? await adminRepo.reviewIdentities() : [];
 const field = 'mt-1 w-full rounded-2xl border border-white/20 bg-black px-3 py-2';
-const button = 'rounded-full border border-white/20 px-3 py-1 text-sm';
+const button = 'rounded-full border border-white/20 px-3 py-2 text-sm';
 ---
 
 <Base title={`Moderation · ${siteConfig.brandName}`}>
@@ -60,31 +60,27 @@ const button = 'rounded-full border border-white/20 px-3 py-1 text-sm';
                 {invite.status === 'redeemed' && invite.redeemedBy && (
                   <form method="post" action="/api/invites">
                     <input type="hidden" name="user_id" value={invite.redeemedBy} />
-                    <button class={button} name="action" value="revoke_access" type="submit">Revoke participant access</button>
+                    <label class="flex items-center gap-2 text-xs"><input required type="checkbox" name="confirm" />Confirm: end access for {invite.email}. Data is kept.</label>
+                    <button class={button} name="action" value="revoke_access" type="submit" aria-label={`Revoke participant access for ${invite.email}`}>Revoke participant access</button>
                   </form>
                 )}
                 {(invite.status === 'active' || invite.status === 'claimed') && (
                   <form method="post" action="/api/invites">
                     <input type="hidden" name="id" value={invite.id} />
-                    <button class={button} name="action" value="revoke" type="submit">Revoke</button>
+                    <label class="flex items-center gap-2 text-xs"><input required type="checkbox" name="confirm" />Confirm: cancel the invitation for {invite.email}.</label>
+                    <button class={button} name="action" value="revoke" type="submit" aria-label={`Revoke invitation for ${invite.email}`}>Revoke</button>
                   </form>
                 )}
               </li>
             ))}
           </ul>
           <h3 class="mt-6 text-lg font-semibold">Sign-in identities with no artist role (review only)</h3>
-          <p class="mb-2 max-w-2xl text-sm text-white/70">Nothing here is removed automatically. Revoked participants are listed so you can see them; their data is retained and they cannot be deleted from this page.</p>
+          <p class="mb-2 max-w-2xl text-sm text-white/70">Nothing here is removed automatically and this page cannot delete anyone. Revoked participants are listed so you can see them; their data is retained.</p>
           {identities.length === 0 ? <p class="text-sm text-white/70">None.</p> : (
             <ul class="space-y-2">
               {identities.map((identity) => (
                 <li class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm">
                   <span>{identity.email} · created {identity.createdAt.slice(0, 16).replace('T', ' ')} · <strong>{identity.classification.replace(/_/g, ' ')}</strong></span>
-                  {identity.classification === 'unadmitted' && (
-                    <form method="post" action="/api/invites">
-                      <input type="hidden" name="user_id" value={identity.userId} />
-                      <button class={button} name="action" value="delete_identity" type="submit" aria-label={`Delete unadmitted identity ${identity.email}`}>Delete this identity</button>
-                    </form>
-                  )}
                 </li>
               ))}
             </ul>
@@ -95,7 +91,7 @@ const button = 'rounded-full border border-white/20 px-3 py-1 text-sm';
               <li class="rounded-3xl border border-white/10 p-5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="text-xl font-semibold">{listing.displayName}</h3>
-                  <span class="text-sm text-ink">{listing.moderationStatus}{listing.featured ? ' · featured' : ''}</span>
+                  <span class="text-sm text-link">{listing.moderationStatus}{listing.featured ? ' · featured' : ''}</span>
                 </div>
                 <p class="mt-1 text-sm text-white/70">{cityLabel(listing.citySlug)} · {listing.email} · {listing.imageCount} images</p>
                 <form method="post" action="/api/moderation" class="mt-4 flex flex-wrap gap-2">

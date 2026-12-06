@@ -22,7 +22,7 @@ const title = profile ? `${profile.listing.displayName} · ${profile.cityLabel}`
       !profile ? (
         <div class="text-center">
           <h1 class="mb-6 text-4xl font-bold">Page not found</h1>
-          <a class="text-ink underline" href="/search">Search artists</a>
+          <a class="text-link underline" href="/search">Search artists</a>
         </div>
       ) : (
         <article>
@@ -30,7 +30,7 @@ const title = profile ? `${profile.listing.displayName} · ${profile.cityLabel}`
           <p class="mb-3 text-sm text-white/60">{profile.cityLabel}{profile.listing.shopName ? ` · ${profile.listing.shopName}` : ''}</p>
           <div class="mb-6 flex flex-wrap items-center gap-3">
             <h1 class="text-4xl font-bold md:text-5xl">{profile.listing.displayName}</h1>
-            {profile.featured && <span class="text-sm font-semibold tracking-wide text-ink uppercase">Featured</span>}
+            {profile.featured && <span class="text-sm font-semibold tracking-wide text-link uppercase">Featured</span>}
           </div>
           <p class="mb-4 text-white/80">{profile.styles.map((style) => style.name).join(' · ')}</p>
           <p class="mb-2 text-white/70">{profile.listing.hours}</p>

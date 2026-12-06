@@ -28,7 +28,6 @@ import type {
   DashboardData,
   DataRepository,
   GuestBooking,
-  IdentityDeleteResult,
   IdentityReview,
   ImageTag,
   ListingInput,
@@ -125,9 +124,6 @@ function inviteFromRow(row: InviteRow): InviteRecord {
 
 /** A duplicate-signup response or a long-lived unconfirmed user must not look like a new identity. */
 const SIGNUP_CLOCK_SKEW_MS = 120_000;
-/** Compensation may only remove an identity created this recently, and only if the database confirms it was never admitted. */
-const SIGNUP_COMPENSATION_WINDOW_S = 900;
-
 function dbError(error: { message: string } | null, code = "server"): void {
   if (!error) return;
   const message = error.message.toLowerCase();
@@ -325,6 +321,11 @@ export function createSupabaseRepository(
       if (!isEmail(email)) throw new AppError("email");
       validatePassword(input.password);
       const startedAt = Date.now();
+      // Provenance: refuse if an identity already exists for this address, so an identity found afterwards
+      // can be attributed to this attempt. Fail closed if the database cannot answer.
+      const existing = await service.rpc("auth_email_registered", { p_email: email });
+      if (existing.error) throw new AppError("server");
+      if (existing.data === true) throw new AppError("identity-exists");
       const created = await anon().auth.signUp({
         email,
         password: input.password,
@@ -364,16 +365,9 @@ export function createSupabaseRepository(
         if (status.admitted) {
           artistId = status.artistId;
         } else {
-          if (status.known) {
-            // Guarded delete: the database refuses admitted, retained, or not-recent identities.
-            const removed = await service
-              .rpc("delete_unadmitted_identity", { p_user_id: userId, p_min_age: "0 seconds", p_max_age: `${SIGNUP_COMPENSATION_WINDOW_S} seconds` })
-              .then(
-                (r: { error: { message: string } | null; data: unknown }) => (r.error ? r.error.message : String(r.data)),
-                (e: unknown) => String(e),
-              );
-            if (removed !== "deleted") console.error("signup compensation left identity for review:", removed);
-          }
+          // Never delete here: nothing proves the identity is ours alone. It stays in the read-only
+          // identity review (signup_in_progress, then unadmitted) for a human decision.
+          console.error("signup not completed; identity retained for review:", userId);
           throw new AppError(rpcFailure === "rejected" ? "invite" : status.known ? "server" : "signup-uncertain");
         }
       }
@@ -460,12 +454,6 @@ export function createSupabaseRepository(
       }));
     },
 
-    async deleteUnadmittedIdentity(userId, olderThanMs = 3_600_000) {
-      const outcome = await service.rpc("delete_unadmitted_identity", { p_user_id: userId, p_min_age: `${Math.floor(olderThanMs / 1000)} seconds`, p_max_age: null });
-      dbError(outcome.error);
-      return String(outcome.data) as IdentityDeleteResult;
-    },
-
     async login(email, password): Promise<LoginResult | null> {
       const signed = await anon().auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
       if (signed.error || !signed.data.session || !signed.data.user?.email) return null;
@@ -488,16 +476,40 @@ export function createSupabaseRepository(
 
     async completePasswordReset(tokenHash, newPassword) {
       validatePassword(newPassword);
-      const verified = await anon().auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+      let verified;
+      try {
+        verified = await anon().auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+      } catch {
+        return "not_changed";
+      }
       const userId = verified.data.user?.id;
       const accessToken = verified.data.session?.access_token;
-      if (verified.error || !userId || !accessToken) return false;
+      if (verified.error) return verified.error.status && verified.error.status >= 400 && verified.error.status < 500 ? "invalid_link" : "not_changed";
+      if (!userId || !accessToken) return "invalid_link";
       // Only accounts that still hold an FLTA role may recover; revoked participants stay out.
-      if (!(await profileFor(accessToken, userId, verified.data.user?.email ?? ""))) return false;
-      const updated = await service.auth.admin.updateUserById(userId, { password: newPassword });
-      if (updated.error) throw new AppError("config", "Password could not be changed.");
-      await service.auth.admin.signOut(accessToken, "global").catch(() => undefined);
-      return true;
+      let allowed = false;
+      try {
+        allowed = (await profileFor(accessToken, userId, verified.data.user?.email ?? "")) !== null;
+      } catch {
+        return "not_changed";
+      }
+      if (!allowed) {
+        // The token produced a session for an account that may not recover: end it, best effort, and change nothing.
+        await service.auth.admin.signOut(accessToken, "global").catch(() => undefined);
+        return "invalid_link";
+      }
+      try {
+        const updated = await service.auth.admin.updateUserById(userId, { password: newPassword });
+        if (updated.error) return "not_changed";
+      } catch {
+        return "unknown";
+      }
+      try {
+        const ended = await service.auth.admin.signOut(accessToken, "global");
+        return ended.error ? "password_changed_sessions_unconfirmed" : "completed";
+      } catch {
+        return "password_changed_sessions_unconfirmed";
+      }
     },
 
     async userFromAccessToken(token) {

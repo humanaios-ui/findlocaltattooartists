@@ -15,7 +15,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pinned: the real-Chromium step failed on ubuntu-latest (see docs/evidence/ci-history.md); Operations #1521 reports
+    # Playwright unsupported on 26.04. Pin is a hypothesis until a maintainer-approved run confirms it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -83,7 +85,7 @@ jobs:
           DATABASE_URL: postgres://postgres@localhost:5432/flta
 
   invited-journey:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -97,8 +99,14 @@ jobs:
       - run: pip install playwright
       - name: Start synthetic demo server
         run: |
-          FLTA_DEMO=1 BETA_INVITE_REQUIRED=1 npx astro dev --port 4321 > /tmp/dev.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4321/artist/signup > /dev/null && exit 0; sleep 2; done
+          # Bind IPv4 explicitly: "localhost" can resolve to ::1 only, which curl/Playwright on 127.0.0.1 never reach.
+          FLTA_DEMO=1 BETA_INVITE_REQUIRED=1 npx astro dev --host 127.0.0.1 --port 4321 > /tmp/dev.log 2>&1 &
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4321/artist/signup || true)
+            echo "attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 2
+          done
           cat /tmp/dev.log; exit 1
       - name: Invited signup and recovery journey (synthetic)
         run: python3 tests/invited-signup-browser.py
