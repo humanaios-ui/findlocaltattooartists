@@ -3,6 +3,7 @@ import {readFileSync, writeFileSync, renameSync, existsSync, mkdirSync} from 'no
 import {join, dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {GENERATOR_VERSION, STATUSES, RANK, ObservatoryError, validateEvent, ignoreReason, evaluateAll, freshness, inputHash, sha256, canonical} from './core.mjs';
+import {auditManifest, auditText} from './boundary.mjs';
 import {renderSvg, renderReport, buildManifest, contentHashOf} from './render.mjs';
 
 export const SNAPSHOT = {svg: 'flta-observatory.svg', report: 'flta-observatory.md', manifest: 'flta-observatory.manifest.json'};
@@ -41,6 +42,8 @@ export function validateOutputs(out, prev) {
     if (c.status === 'GREEN' && (c.stale || c.hold)) throw new ObservatoryError('VALIDATION_FAILED', `green stale/hold ${c.id}`);
     if (c.status === 'GREEN' && !c.sources?.length) throw new ObservatoryError('VALIDATION_FAILED', `green without source ${c.id}`);
   }
+  const leaks = [...auditManifest(m), ...auditText('svg', out.svg), ...auditText('report', out.report), ...auditText('manifest', JSON.stringify(m))];
+  if (leaks.length) throw new ObservatoryError('BOUNDARY_VIOLATION', 'output failed the public boundary scan');
   if (prev?.claims) {
     const pm = new Map(prev.claims.map(c => [c.id, c]));
     for (const c of m.claims) {
@@ -53,7 +56,7 @@ export function validateOutputs(out, prev) {
 
 // Returns {decision, ...}. decision: HOLD (bad event) | NOOP (ignored, duplicate or unchanged) | GENERATED.
 export function refresh(inputs, defsIn, opts = {}) {
-  const {event = null, prev = null, generatedAt, currentHead, now, metrics = {}} = opts;
+  const {event = null, prev = null, generatedAt, currentHead, now, metrics = {}, revisions = {}} = opts;
   const defs = {...defsIn};
   if (event) {
     const bad = validateEvent(event);
@@ -63,13 +66,13 @@ export function refresh(inputs, defsIn, opts = {}) {
   }
   if (!inputs?.obs || !inputs?.att || !defs.claims || !defs.graph) throw new ObservatoryError('INPUT_MISSING', 'inputs or definitions missing');
   const t0 = Date.now();
-  const inHash = inputHash(inputs, {claims: defs.claims, graph: defs.graph, ladder: defs.ladder, actions: defs.actions, hooks: defs.hooks, surfaces: defs.surfaces});
+  const inHash = inputHash(inputs, {claims: defs.claims, graph: defs.graph, ladder: defs.ladder, actions: defs.actions, hooks: defs.hooks, surfaces: defs.surfaces, mechanisms: defs.mechanisms});
   const key = `${inputs.obs.repo_state?.head_sha}:${inHash}`;
   if (prev && prev.idempotency_key === key && prev.generator_version === GENERATOR_VERSION) return {decision: 'NOOP', reason: 'DUPLICATE_OR_UNCHANGED_INPUTS', idempotencyKey: key, commit: false};
   const fresh = freshness(inputs, {currentHead, now: now ?? generatedAt});
   const results = evaluateAll(inputs, defs, {prev, event});
   const contentHash = contentHashOf(results, inputs, fresh, inHash);
-  const meta = {generatedAt, idempotencyKey: key, inputHash: inHash, contentHash, metrics};
+  const meta = {generatedAt, idempotencyKey: key, inputHash: inHash, contentHash, metrics, revisions: {generator: revisions.generator ?? null, currentHead: currentHead ?? null}};
   const out = {svg: renderSvg(results, defs, inputs, fresh, meta), report: renderReport(results, defs, inputs, fresh, meta), manifest: buildManifest(results, defs, inputs, fresh, meta)};
   validateOutputs(out, prev);
   const commit = !prev || prev.content_hash !== contentHash;
@@ -85,7 +88,7 @@ export function writeSnapshot(dir, out) {
 }
 
 export const readJson = f => JSON.parse(readFileSync(f, 'utf8'));
-export function loadDefs(dir = HERE) { return {...readJson(join(dir, 'claims.json')), graph: readJson(join(dir, 'graph.json'))}; }
+export function loadDefs(dir = HERE) { return {...readJson(join(dir, 'claims.json')), graph: readJson(join(dir, 'graph.json')), mechanisms: readJson(join(dir, 'mechanisms.json'))}; }
 
 function arg(name, d) { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : d; }
 
@@ -101,8 +104,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const prev = existsSync(prevPath) ? readJson(prevPath) : null;
     const event = arg('event') ? readJson(arg('event')) : null;
     const generatedAt = arg('generated-at', new Date().toISOString());
-    const full = refresh(inputs, loadDefs(), {event, prev: null, generatedAt, currentHead: arg('current-head', inputs.obs.repo_state?.head_sha), now: generatedAt});
-    const r = refresh(inputs, loadDefs(), {event, prev, generatedAt, currentHead: arg('current-head', inputs.obs.repo_state?.head_sha), now: generatedAt,
+    const full = refresh(inputs, loadDefs(), {event, prev: null, generatedAt, currentHead: arg('current-head', inputs.obs.repo_state?.head_sha), now: generatedAt, revisions: {generator: arg('generator-revision', null)}});
+    const r = refresh(inputs, loadDefs(), {event, prev, generatedAt, currentHead: arg('current-head', inputs.obs.repo_state?.head_sha), now: generatedAt, revisions: {generator: arg('generator-revision', null)},
       metrics: {generation_ms: Date.now() - t, full_regeneration_ms: full.ms ?? null, selective_regeneration_ms: null, node: process.version}});
     if (r.decision === 'GENERATED') {
       const selectiveMs = r.ms;
@@ -112,7 +115,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (r.decision === 'GENERATED' && (dry || r.commit)) writeSnapshot(outDir, r.out);
     process.exitCode = r.decision === 'HOLD' ? 3 : 0;
   } catch (e) {
-    console.error(`FAILURE_CLASS=${e.failureClass || (e instanceof SyntaxError ? 'INPUT_MALFORMED' : 'GENERATION_ERROR')}: ${e.message}`);
+    console.error(`FAILURE_CLASS=${e.failureClass || (e instanceof SyntaxError ? 'INPUT_MALFORMED' : 'GENERATION_ERROR')}`);
     process.exitCode = 1;
   }
 }

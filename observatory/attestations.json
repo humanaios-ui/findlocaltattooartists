@@ -4,7 +4,7 @@
   "defaults": {
     "repo": "humanaios-ui/findlocaltattooartists",
     "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
-    "observed_at": "2026-12-06T21:55:05.580Z"
+    "observed_at": "2026-12-06T22:37:18Z"
   },
   "items": {
     "intent": {
@@ -27,10 +27,10 @@
     },
     "gates": {
       "kind": "docs",
-      "state": "GRAY",
-      "label": "UNKNOWN",
-      "detail": "Operations #1523 snapshot lists 59 gates (R0-R6). The snapshot holds requirement text only; how many gates passed is UNKNOWN.",
-      "ref": "release-desk/checklist.snapshot.json",
+      "state": "AMBER",
+      "label": "0 OF 59 CHECKED",
+      "detail": "Operations #1523 lists 59 release gates (R0-R6); 0 are checked and 59 unchecked at the 2026-12-06 read. Unchecked is not failed: the checklist does not record per-gate verification.",
+      "ref": "humanaios-ui/operations#1523 body; release-desk/checklist.snapshot.json",
       "classification": "requirement-snapshot",
       "verification": "none"
     },
@@ -91,38 +91,48 @@
     "resource-miner": {
       "kind": "docs",
       "state": "BLUE",
-      "label": "SYNTHETIC",
-      "detail": "Resource Miner appears as a public-source projection with no live acquisition and an external model reference. Resource Brokerage: no implementation found in this repository.",
-      "ref": "research/ibi/resource-market.mjs",
+      "label": "SYNTHETIC / CROSS-REPO",
+      "detail": "Local: a synthetic public-source projection (research/ibi/resource-market.mjs) only. Cross-repo: Resource Miner and a Broker exist in humanaios-ui/operations, and a synthetic FLTA IBI brokerage adapter replays there; it is documented as not a live adapter. Not integrated here; adapter tests were not run here (UNKNOWN).",
+      "ref": "research/ibi/resource-market.mjs; humanaios-ui/operations@cb46954 resource-miner/",
       "classification": "synthetic-demonstration",
       "verification": "local-run"
     },
     "no-integration": {
       "kind": "docs",
-      "state": "GRAY",
-      "label": "NOT FOUND",
-      "detail": "Signal Router, Session Graph, Truth Maintenance, On-Track Reflex, SCVC and ACAT: no string match in this repository at the observed revision. Integration is not assumed.",
-      "ref": "git grep at observed revision",
+      "state": "BLUE",
+      "label": "LOCAL ABSENT",
+      "detail": "No Signal Router, Session Graph, Truth Maintenance, On-Track Reflex, SCVC or ACAT code exists in THIS repository (git grep at the observed revision). Several exist in humanaios-ui/operations at cb46954 (see mechanism table) and none is integrated here. Signal Router has no implementation file even there.",
+      "ref": "git grep at observed revision; humanaios-ui/operations@cb46954c7b43",
       "classification": "absence-of-match",
-      "verification": "tree-search"
+      "verification": "tree-inspection"
     },
     "staging": {
       "kind": "resources",
-      "state": "GRAY",
-      "label": "UNKNOWN",
-      "detail": "No separately identified staging project as of 2026-12-05; provider access was unavailable, so absence is unverified. PR #29 is a draft preflight.",
-      "ref": "release-desk/README.md; PR #29",
-      "classification": "operator-statement-in-doc",
+      "state": "AMBER",
+      "label": "NOT ESTABLISHED",
+      "detail": "Champion authorized PREPARATION of isolated staging (2026-12-06, role: Principal Project Champion). Assessment: reuse of the existing project is a CONDITIONAL REUSE CANDIDATE with release HOLD; it is not empty, public read access on a table means outer access control is not a data firewall, and a separate isolated staging environment is not established. Draft PR #29 is a preflight.",
+      "ref": "humanaios-ui/operations#1523 comments 2026-12-06T17:53Z and T18:11Z; release-desk/README.md; PR #29",
+      "classification": "authorization-record",
       "verification": "none"
     },
     "restoration": {
       "kind": "resources",
       "state": "AMBER",
       "label": "CONDITIONAL",
-      "detail": "Rollback checkpoint for the apex route recorded and tested locally. Database restore rehearsal exists only in draft PR #29 on synthetic data.",
-      "ref": "docs/rollback-coming-soon-e0.md; launch/rollback.test.mjs; PR #29",
+      "detail": "Apex rollback checkpoint recorded and tested locally. A managed backup or restore was NOT RUN. A synthetic rehearsal job in PR #29 is reported as SUCCESS in an operations comment while the rls check on PR #29 failed at head 77cd564 at observation; the two are preserved, not reconciled.",
+      "ref": "docs/rollback-coming-soon-e0.md; launch/rollback.test.mjs; PR #29; humanaios-ui/operations#1523 comment 2026-12-06T18:52Z",
       "classification": "repo-observed",
-      "verification": "local-run"
+      "verification": "local-run",
+      "conflicts": [
+        {
+          "source": "operations #1523 comment (2026-12-06T18:52Z)",
+          "value": "synthetic rehearsal job reported SUCCESS"
+        },
+        {
+          "source": "PR #29 check run rls at head 77cd564",
+          "value": "failure"
+        }
+      ]
     },
     "mvp-features": {
       "kind": "docs",
@@ -210,7 +220,7 @@
       "kind": "docs",
       "state": "AMBER",
       "label": "RECORDED",
-      "detail": "Docs record the apex route moved to the Coming Soon Worker on 2026-12-04. A fresh probe from this environment failed DNS resolution, so the current live state is UNKNOWN.",
+      "detail": "Docs record the apex route moved to the Coming Soon Worker on 2026-12-04. Live state is UNKNOWN: every external host failed from this environment (only the GitHub API answered). The repository homepage field points to a different hosting origin than the docs state, and GitHub Pages reports an errored build; both are preserved as contradictions.",
       "ref": "docs/rollback-coming-soon-e0.md",
       "classification": "operator-statement-in-doc",
       "verification": "none",
@@ -221,7 +231,15 @@
         },
         {
           "source": "probe from this environment 2026-12-06",
-          "value": "DNS resolution failed; no HTTP response"
+          "value": "no network path to public hosts; no HTTP response"
+        },
+        {
+          "source": "GitHub repository homepage field",
+          "value": "names a different hosting origin than the docs"
+        },
+        {
+          "source": "GitHub Pages API",
+          "value": "errored build, no custom domain"
         }
       ]
     },
@@ -353,6 +371,22 @@
       "scope": "production marketplace release",
       "state": "NOT_GRANTED",
       "ref": "issue #9; docs/production-readiness.md"
+    },
+    "staging-prep": {
+      "scope": "preparation of isolated staging",
+      "state": "GRANTED",
+      "ref": "humanaios-ui/operations#1523 champion comment 2026-12-06T17:53Z (preparation only; no real artists, no external invites, no production cutover, no paid resources)"
+    },
+    "h7-replay": {
+      "scope": "bounded H7 account-lifecycle replay (synthetic data, approved internal test identities)",
+      "state": "CONDITIONAL",
+      "condition": "Only after isolation is independently verified and exact-head checks and security reviews pass; isolation is not yet verified.",
+      "ref": "humanaios-ui/operations#1523 champion comment 2026-12-06T17:53Z"
+    },
+    "retention": {
+      "scope": "test-data retention direction (synthetic accounts until test end; invites expire in 7 days; raw test records 30 days; redacted findings in GitHub)",
+      "state": "GRANTED",
+      "ref": "humanaios-ui/operations#1523 decision comment 2026-12-06T17:59Z; direction only, enforcement and provider backup retention unverified; real-participant policy and legal review still needed"
     }
   },
   "inspection": {
@@ -381,6 +415,6 @@
       "#28",
       "#29"
     ],
-    "operations_repo": "humanaios-ui/operations#1523 title and state only; body not read here"
+    "operations_repo": "humanaios-ui/operations #1523 body and all 38 comments read (to 2026-12-06T18:52Z); #641, #677, #928, #1002, #588, #826 read; mechanism files inspected at cb46954c7b43"
   }
 }

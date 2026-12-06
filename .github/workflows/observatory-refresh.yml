@@ -1,7 +1,14 @@
-# Observatory refresh (DISABLED BY DEFAULT).
-# Authority effect: NONE. Every job is skipped unless the repository variable OBSERVATORY_ENABLED is exactly 'true'
-# (unset by default; a human must set it). Even when enabled this workflow only produces a dry-run artifact:
-# it has read-only permissions, no secrets, and no commit, push or publish step. See observatory/README.md.
+# Observatory refresh (DISABLED BY DEFAULT). Authority effect: NONE.
+# Three INDEPENDENT authorization levels, each a separate repository variable that a human must set (all unset by default):
+#   Level 1  OBSERVATORY_DRYRUN_ENABLED   manual workflow_dispatch dry run only (artifact, nothing committed)
+#   Level 2  OBSERVATORY_EVENTS_ENABLED   automatic refresh on repository events (still a dry-run artifact)
+#   Level 3  OBSERVATORY_PUBLISH_ENABLED  publication of the approved snapshot as a DRAFT PR, behind the
+#                                         `observatory-publish` environment (required reviewers must be configured by a human)
+# Setting one variable never enables another level. Publication additionally needs a successful refresh in the same run.
+# Trusted code: the collector is checked out from the default branch for automatic events; for a manual dispatch it is the
+# dispatched ref, which only a user with write access can choose (candidate-branch testing). `pull_request_target` is not used,
+# and the pull request head is never checked out: head content is data seen through the GitHub API only.
+# See observatory/README.md for the human enablement steps.
 name: Observatory refresh
 
 on:
@@ -22,12 +29,12 @@ on:
     types: [created, edited, deleted]
   workflow_dispatch:
     inputs:
-      dry_run:
-        description: Dry run only. Publishing is not implemented in this file.
+      publish:
+        description: Level 3 only. Open a draft PR with the snapshot. Needs OBSERVATORY_PUBLISH_ENABLED and environment approval.
         type: boolean
-        default: true
+        default: false
   # schedule:   # REQUIRES EXPLICIT AUTHORIZATION: uncomment only after a human approves periodic reconciliation.
-  #   - cron: '23 6 * * *'   # daily; reconciles events Actions cannot deliver, such as review-thread resolution.
+  #   - cron: '23 6 * * *'   # daily; reconciles changes Actions cannot deliver, such as review-thread resolution.
 
 permissions:
   contents: read
@@ -37,22 +44,19 @@ permissions:
   pull-requests: read
   issues: read
 
-# One refresh at a time. A newer event supersedes an older one because every run re-observes the whole repository.
+# A newer event supersedes an older one because every run re-observes the whole repository. Manual runs are never cancelled by events.
 concurrency:
-  group: observatory-refresh
-  cancel-in-progress: true
-
-env:
-  OBSERVATORY_DRY_RUN: 'true'
+  group: observatory-refresh-${{ github.event_name == 'workflow_dispatch' && 'manual' || 'events' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   refresh:
-    # Gate: variable must be 'true'; bot actors and [skip observatory] commits never retrigger; dispatch must be a dry run.
+    # Level 1: dispatch + OBSERVATORY_DRYRUN_ENABLED. Level 2: any other event + OBSERVATORY_EVENTS_ENABLED.
     if: >-
-      vars.OBSERVATORY_ENABLED == 'true' &&
+      ((github.event_name == 'workflow_dispatch' && vars.OBSERVATORY_DRYRUN_ENABLED == 'true') ||
+      (github.event_name != 'workflow_dispatch' && vars.OBSERVATORY_EVENTS_ENABLED == 'true')) &&
       github.actor != 'github-actions[bot]' &&
-      !contains(github.event.head_commit.message || '', '[skip observatory]') &&
-      (github.event_name != 'workflow_dispatch' || inputs.dry_run)
+      !contains(github.event.head_commit.message || '', '[skip observatory]')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -61,27 +65,27 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.repository.default_branch }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      - name: Build event record from trusted context
+      - name: Build event record from trusted context (no free text)
         env:
           EVENT_NAME: ${{ github.event_name }}
           EVENT_ACTOR: ${{ github.actor }}
           EVENT_SHA: ${{ github.sha }}
           EVENT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          mkdir -p observatory-out
-          node --input-type=module -e "import {writeFileSync} from 'node:fs'; const e=process.env; writeFileSync('observatory-out/event.json', JSON.stringify({type:e.EVENT_NAME, actor:e.EVENT_ACTOR, sha:e.EVENT_SHA, message:e.EVENT_MESSAGE||''}))"
-      - name: Observe (read-only GitHub API)
+          mkdir -p observatory-work observatory-out
+          node --input-type=module -e "import {writeFileSync} from 'node:fs'; const e=process.env; writeFileSync('observatory-work/event.json', JSON.stringify({type:e.EVENT_NAME, actor:/\[bot\]\$/.test(e.EVENT_ACTOR||'')?'automation[bot]':'human', sha:e.EVENT_SHA, message:/\[skip observatory\]/i.test(e.EVENT_MESSAGE||'')?'[skip observatory]':''}))"
+      - name: Observe (read-only GitHub API, bounded pagination)
         id: collect
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           OBSERVATORY_REPO: ${{ github.repository }}
-        run: node observatory/collect.mjs --out observatory-out/observations.json
+        run: node observatory/collect.mjs --out observatory-out/observations.json 2> observatory-work/collect-error.txt
       - name: Read current default-branch head
         id: head
         env:
@@ -95,50 +99,62 @@ jobs:
         continue-on-error: true
         env:
           CURRENT_HEAD: ${{ steps.head.outputs.sha }}
+          GENERATOR_REVISION: ${{ github.sha }}
         run: >-
           node observatory/generate.mjs
           --observations observatory-out/observations.json
-          --event observatory-out/event.json
+          --event observatory-work/event.json
           --prev-dir docs/observatory
           --out observatory-out/snapshot
           --current-head "$CURRENT_HEAD"
-          --dry-run 2> observatory-out/error.txt
-      - name: Classify failure
+          --generator-revision "$GENERATOR_REVISION"
+          --dry-run > observatory-out/decision.json 2> observatory-work/error.txt
+      - name: Classify failure (class code only; diagnostics are never uploaded)
         id: cls
         if: always()
+        env:
+          COLLECT: ${{ steps.collect.outcome }}
+          GEN: ${{ steps.gen.outcome }}
         run: |
+          mkdir -p observatory-work observatory-out
           cls=NONE
-          if [ "${{ steps.collect.outcome }}" = "failure" ]; then cls=COLLECTION_FAILED
-          elif [ "${{ steps.gen.outcome }}" = "failure" ]; then
-            cls=$(sed -n 's/^FAILURE_CLASS=\([A-Z_]*\):.*/\1/p' observatory-out/error.txt | head -1)
+          if [ "$COLLECT" = "failure" ]; then cls=COLLECTION_FAILED
+          elif [ "$GEN" = "failure" ]; then
+            cls=$(sed -n 's/^FAILURE_CLASS=\([A-Z_]*\)$/\1/p' observatory-work/error.txt | head -1)
             [ -n "$cls" ] || cls=UNKNOWN
           fi
           echo "class=$cls" >> "$GITHUB_OUTPUT"
+          echo "$cls" > observatory-out/failure-class.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: observatory-dry-run
-          path: observatory-out/
+          path: |
+            observatory-out/snapshot/
+            observatory-out/observations.json
+            observatory-out/decision.json
+            observatory-out/failure-class.txt
+          if-no-files-found: ignore
           retention-days: 14
-      - name: Fail the job when generation failed
+      - name: Fail the job when refresh failed
         if: steps.cls.outputs.class != 'NONE'
         run: exit 1
 
-  # Independent of the generator: runs even when refresh fails, never touches docs/observatory snapshot files.
+  # Independent of the generator: runs even when refresh failed or was cancelled; absence of a successful run is never FRESH.
   status:
     needs: refresh
     if: >-
       always() &&
-      vars.OBSERVATORY_ENABLED == 'true' &&
+      ((github.event_name == 'workflow_dispatch' && vars.OBSERVATORY_DRYRUN_ENABLED == 'true') ||
+      (github.event_name != 'workflow_dispatch' && vars.OBSERVATORY_EVENTS_ENABLED == 'true')) &&
       github.actor != 'github-actions[bot]' &&
-      !contains(github.event.head_commit.message || '', '[skip observatory]') &&
-      (github.event_name != 'workflow_dispatch' || inputs.dry_run)
+      !contains(github.event.head_commit.message || '', '[skip observatory]')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.repository.default_branch }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -149,18 +165,56 @@ jobs:
           FAILURE_CLASS: ${{ needs.refresh.outputs.failure_class }}
           CURRENT_HEAD: ${{ needs.refresh.outputs.current_head }}
         run: |
-          mkdir -p observatory-out
+          mkdir -p observatory-status-out
           cls="$FAILURE_CLASS"
-          [ "$RUN_RESULT" = "cancelled" ] && cls=CANCELLED_OR_SKIPPED
-          [ "$RUN_RESULT" = "failure" ] && [ -z "$cls" ] && cls=UNKNOWN
-          node observatory/status.mjs --snapshot-dir docs/observatory --out observatory-out --run-result "$RUN_RESULT" --failure-class "$cls" --current-head "$CURRENT_HEAD"
+          if [ "$RUN_RESULT" = "cancelled" ] || [ "$RUN_RESULT" = "skipped" ]; then cls=CANCELLED_OR_SKIPPED; fi
+          if [ "$RUN_RESULT" = "failure" ] && [ -z "$cls" ]; then cls=UNKNOWN; fi
+          node observatory/status.mjs --snapshot-dir docs/observatory --out observatory-status-out --run-result "$RUN_RESULT" --failure-class "$cls" --current-head "$CURRENT_HEAD"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: observatory-status
-          path: observatory-out/observatory-status.*
+          path: observatory-status-out/observatory-status.*
           retention-days: 14
 
-# PUBLISH (REQUIRES EXPLICIT AUTHORIZATION, NOT IMPLEMENTED): committing docs/observatory/* back would need a separate
-# reviewed job with `contents: write`, a protected-branch strategy (pull request rather than direct push), a
-# GITHUB_TOKEN commit message containing [skip observatory], and a step that commits only when the generator
-# reports commit=true. None of that exists in this file by design.
+  # Level 3. Needs its own variable, a manual dispatch with publish=true, a successful refresh in this run, and a human
+  # approval on the `observatory-publish` environment. It opens a DRAFT PR; it never pushes to the default branch and never merges.
+  # NOT TESTED on a hosted runner (it is disabled); review carefully before enabling.
+  publish:
+    needs: refresh
+    if: >-
+      vars.OBSERVATORY_PUBLISH_ENABLED == 'true' &&
+      github.event_name == 'workflow_dispatch' && inputs.publish &&
+      needs.refresh.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: observatory-publish
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: observatory-dry-run
+          path: observatory-in
+      - name: Open a draft PR only when the content changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -eu
+          commit=$(node -e "console.log(JSON.parse(require('fs').readFileSync('observatory-in/decision.json','utf8')).commit)")
+          [ "$commit" = "true" ] || { echo "content unchanged; nothing to publish"; exit 0; }
+          branch="observatory/snapshot-$RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          cp observatory-in/snapshot/flta-observatory.svg observatory-in/snapshot/flta-observatory.md observatory-in/snapshot/flta-observatory.manifest.json docs/observatory/
+          git add docs/observatory/flta-observatory.svg docs/observatory/flta-observatory.md docs/observatory/flta-observatory.manifest.json
+          git commit -m "Observatory snapshot (run $RUN_ID) [skip observatory]"
+          git push origin "$branch"
+          gh pr create --draft --base "$BASE_BRANCH" --head "$branch" --title "Observatory snapshot (run $RUN_ID)" --body "Generated snapshot for human review of the public/private boundary. Authority effect: NONE."

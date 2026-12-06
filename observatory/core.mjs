@@ -1,7 +1,7 @@
 // Deterministic evidence evaluation and refresh planning. Pure functions: no clock, network or filesystem access.
 import {createHash} from 'node:crypto';
 
-export const GENERATOR_VERSION = 'observatory-e0/1';
+export const GENERATOR_VERSION = 'observatory-e0/2';
 export const STATUSES = ['GREEN', 'AMBER', 'RED', 'GRAY', 'BLUE'];
 export const RANK = {GREEN: 0, BLUE: 1, AMBER: 2, GRAY: 3, RED: 4};
 export const CHAIN = ['intention', 'requirements', 'resources', 'tasks', 'implementation', 'tests', 'findings', 'outcomes'];
@@ -20,7 +20,7 @@ export function canonical(v) {
   return JSON.stringify(v === undefined ? null : v);
 }
 // Volatile fields never count as a change: observation time and run ids.
-const stable = v => JSON.parse(canonical(v), (k, x) => (k === 'observed_at' || k === 'run_id' ? undefined : x));
+const stable = v => JSON.parse(canonical(v), (k, x) => (['observed_at', 'completed_at', 'run_id', 'timings_ms', 'requests'].includes(k) ? undefined : x));
 
 const EVENT_KINDS = {
   push: ['repo', 'ci', 'docs', 'tests', 'resources', 'authorizations', 'experiments', 'outcomes'],
@@ -87,6 +87,7 @@ function evalCiWorkflows(c, inputs) {
   const src = [apiSource(inputs, 'actions/runs?head_sha=<observed head>')];
   if (!SHA.test(head || '') || !ci || !Array.isArray(ci.runs)) return unknown('No exact-head CI observation.', {sources: src});
   if (ci.head_sha !== head) return stale(`CI observation is for ${String(ci.head_sha).slice(0, 7)}, not observed head ${head.slice(0, 7)}.`, {sources: src});
+  const wc = inputs.obs.collection?.collections?.workflow_runs;
   const bad = [], failed = [], pending = [], missing = [], conflicting = [], mismatched = [];
   for (const name of c.rule.names) {
     const rs = ci.runs.filter(r => r.name === name);
@@ -103,7 +104,8 @@ function evalCiWorkflows(c, inputs) {
   if (mismatched.length) return stale(`Run head SHA differs from observed head for: ${mismatched.join(', ')}.`, {sources: src});
   if (conflicting.length) return hold(`Conflicting runs at the same SHA for: ${conflicting.join(', ')}.`, {sources: src, conflicts: conflicting.map(n => ({source: `workflow ${n}`, value: 'success and failure both recorded'}))});
   if (failed.length) return R('RED', 'FAILED', {reason: `${detail}; failed: ${failed.join(', ')}.`, sources: src});
-  if (missing.length) return unknown(`${detail}; no run found for: ${missing.join(', ')}.`, {sources: src});
+  if (missing.length && !(wc && wc.complete === false)) return unknown(`${detail}; no run found for: ${missing.join(', ')}.`, {sources: src});
+  if (wc && wc.complete === false) return R('AMBER', 'PARTIAL', {reason: `${detail}; only ${wc.inspected} of ${wc.total_available} workflow runs inspected.`, sources: src});
   if (pending.length) return R('AMBER', 'PENDING', {reason: `${detail}; not complete: ${pending.join(', ')}.`, sources: src});
   return R('GREEN', 'HOSTED CI PASS', {reason: `${detail}. Passing CI is not release acceptance.`, sources: src});
 }
@@ -129,10 +131,14 @@ function evalClaim(c, inputs) {
     }
     case 'prs_open': {
       const n = Array.isArray(obs.prs) ? obs.prs.length : null;
+      const pc = obs.collection?.collections?.prs;
+      if (n !== null && pc && pc.complete === false) return R('AMBER', `≥${n} OPEN (PARTIAL)`, {reason: `Inspected ${pc.inspected} of ${pc.total_available} open pull requests; ${pc.omitted} omitted, ${pc.inaccessible} inaccessible.`, sources: [apiSource(inputs, 'pulls?state=open')]});
       return n === null ? unknown('Pull requests not observed.') : R('BLUE', `${n} OPEN`, {reason: `${n} open pull requests: ${obs.prs.map(p => '#' + p.number).join(', ') || 'none'}.`, sources: [apiSource(inputs, 'pulls?state=open')]});
     }
     case 'issues_open': {
       const n = Array.isArray(obs.issues) ? obs.issues.length : null;
+      const ic = obs.collection?.collections?.issues;
+      if (n !== null && ic && ic.complete === false) return R('AMBER', `≥${n} OPEN (PARTIAL)`, {reason: `Inspected ${ic.inspected} of ${ic.total_available} open issues; ${ic.omitted} omitted, ${ic.inaccessible} inaccessible.`, sources: [apiSource(inputs, 'issues?state=open')]});
       return n === null ? unknown('Issues not observed.') : R('BLUE', `${n} OPEN`, {reason: `${n} open issues: ${obs.issues.map(p => '#' + p.number).join(', ') || 'none'}.`, sources: [apiSource(inputs, 'issues?state=open')]});
     }
     case 'pr_ci': case 'pr_threads': {
@@ -140,20 +146,30 @@ function evalClaim(c, inputs) {
       const src = [{repo: obs.repo, ref: `pull/${c.pr}`, revision: pr?.head_sha ?? null, observed_at: obs.observed_at ?? null, classification: 'github-api', verification: rule.type === 'pr_ci' ? 'hosted-ci' : 'none'}];
       if (!pr || !SHA.test(pr.head_sha || '')) return unknown('PR not observed.', {sources: src});
       if (rule.type === 'pr_ci') {
-        if (pr.checks_head_sha !== pr.head_sha) return stale(`Checks were recorded for ${String(pr.checks_head_sha).slice(0, 7)}, not head ${pr.head_sha.slice(0, 7)}.`, {sources: src});
-        if (!Array.isArray(pr.checks) || !pr.checks.length) return unknown('No checks recorded for this head.', {sources: src});
-        const bad = pr.checks.filter(k => ['FAILURE', 'ERROR', 'TIMED_OUT', 'CANCELLED', 'STARTUP_FAILURE', 'ACTION_REQUIRED'].includes(String(k.conclusion).toUpperCase()));
-        if (bad.length) return R('RED', 'CHECK FAILED', {reason: `Head ${pr.head_sha.slice(0, 7)}: ${bad.map(k => `${k.name}=${k.conclusion}`).join(', ')}.`, sources: src});
-        const open = pr.checks.filter(k => !['SUCCESS', 'NEUTRAL', 'SKIPPED'].includes(String(k.conclusion).toUpperCase()));
+        const cr = pr.check_runs;
+        if (!cr || !Array.isArray(cr.runs)) return unknown('Check runs not observed for this PR head.', {sources: src});
+        if (!cr.runs.length) return unknown('No check runs recorded for this head.', {sources: src});
+        const wrong = cr.runs.filter(k => k.head_sha !== pr.head_sha);
+        if (wrong.length) return stale(`${wrong.length} check run(s) carry their own head_sha that differs from PR head ${pr.head_sha.slice(0, 7)}.`, {sources: src});
+        const FAIL = ['FAILURE', 'ERROR', 'TIMED_OUT', 'CANCELLED', 'STARTUP_FAILURE', 'ACTION_REQUIRED'];
+        const bad = cr.runs.filter(k => FAIL.includes(String(k.conclusion).toUpperCase()));
+        const cs = pr.combined_status;
+        const conflicts = [];
+        if (bad.length && cs?.state === 'success') conflicts.push({source: 'combined commit status', value: 'success while a check run failed'});
+        if (bad.length) return R('RED', 'CHECK FAILED', {reason: `Head ${pr.head_sha.slice(0, 7)}: ${bad.map(k => `${k.name}=${k.conclusion}`).join(', ')}.${cs ? ` Combined status: ${cs.state}.` : ''}`, conflicts, sources: src});
+        if (cr.complete === false) return R('AMBER', 'PARTIAL', {reason: `Only ${cr.inspected} of ${cr.total_available} check runs inspected; cannot claim all passed.`, sources: src});
+        const open = cr.runs.filter(k => !['SUCCESS', 'NEUTRAL', 'SKIPPED'].includes(String(k.conclusion).toUpperCase()));
         if (open.length) return R('AMBER', 'PENDING', {reason: `Not complete: ${open.map(k => k.name).join(', ')}.`, sources: src});
-        return R('GREEN', 'CI PASS AT HEAD', {reason: `Head ${pr.head_sha.slice(0, 7)}: ${pr.checks.length} checks succeeded or neutral. Not review acceptance.`, sources: src});
+        return R('GREEN', 'CI PASS AT HEAD', {reason: `Head ${pr.head_sha.slice(0, 7)}: ${cr.runs.length} check runs (own head_sha verified) succeeded or neutral. Not review acceptance.`, sources: src});
       }
       const t = pr.threads;
       if (!t || typeof t.unresolved !== 'number') return unknown('Review threads not observed.', {sources: src});
-      if (t.unresolved > 0) return R('AMBER', `${t.unresolved} UNRESOLVED`, {reason: `${t.unresolved} of ${t.total} review threads unresolved; decision ${pr.review_decision}.`, sources: src});
+      const tot = t.total_available;
+      if (t.unresolved > 0) return R('AMBER', `${t.complete ? '' : '≥'}${t.unresolved} UNRESOLVED`, {reason: `${t.unresolved} unresolved (${t.unresolved_outdated} of them outdated) of ${tot} review threads; ${t.outdated} outdated in total; inspected ${t.inspected}; decision ${pr.review_decision}.`, sources: src});
+      if (t.complete === false) return unknown(`Only ${t.inspected} of ${tot} threads inspected; unresolved count is a lower bound.`, {sources: src});
       if (pr.review_decision === 'CHANGES_REQUESTED') return R('AMBER', 'CHANGES REQUESTED', {reason: `0 unresolved threads but decision is CHANGES_REQUESTED.`, sources: src});
       if (pr.review_decision === 'APPROVED') return R('GREEN', 'APPROVED', {reason: '0 unresolved threads and an approving review.', sources: src});
-      return R('AMBER', 'AWAITING REVIEW', {reason: `0 of ${t.total} threads unresolved; no approving review (${pr.review_decision}).`, sources: src});
+      return R('AMBER', 'AWAITING REVIEW', {reason: `0 of ${tot} threads unresolved; no approving review (${pr.review_decision}).`, sources: src});
     }
     case 'measurement': {
       const m = att.measurements?.[rule.key];
@@ -167,6 +183,7 @@ function evalClaim(c, inputs) {
       if (!a) return hold('MISSING_SOURCE: no authorization record.');
       const src = [{repo: att.defaults?.repo, ref: a.ref, revision: att.defaults?.revision ?? null, observed_at: att.defaults?.observed_at ?? null, classification: 'authorization-record', verification: 'none'}];
       if (a.state === 'GRANTED') return R('GREEN', 'GRANTED', {reason: `${a.scope}: granted (${a.ref}). Authority is scoped to this record only.`, sources: src});
+      if (a.state === 'CONDITIONAL') return R('AMBER', 'CONDITIONAL', {reason: `${a.scope}: conditional (${a.ref}). ${a.condition || ''}`.trim(), sources: src});
       if (a.state === 'REVOKED') return R('RED', 'REVOKED', {reason: `${a.scope}: authorization revoked.`, sources: src});
       if (a.state === 'NOT_GRANTED') return R('GRAY', 'NOT GRANTED', {reason: `${a.scope}: no authorization evidenced.`, sources: src});
       return unknown(`${a.scope}: authorization state UNKNOWN.`, {sources: src});
@@ -222,15 +239,22 @@ export function inputHash(inputs, defs) {
 }
 
 export function freshness(inputs, ctx = {}) {
-  const head = inputs.obs.repo_state?.head_sha, at = Date.parse(inputs.obs.observed_at);
-  if (!SHA.test(head || '')) return {status: 'UNKNOWN', reason: 'No valid observed source SHA.'};
-  if (Number.isNaN(at)) return {status: 'UNKNOWN', reason: 'Observation timestamp missing or invalid.'};
-  if (!ctx.currentHead) return {status: 'UNKNOWN', reason: 'Current default-branch head not supplied; cannot compare.'};
-  if (ctx.currentHead !== head) return {status: 'STALE', reason: `Default branch moved to ${ctx.currentHead.slice(0, 7)}; snapshot observed ${head.slice(0, 7)}.`};
-  const max = (ctx.maxAgeHours ?? 24) * 3600e3, now = Date.parse(ctx.now);
-  if (Number.isNaN(now)) return {status: 'UNKNOWN', reason: 'Evaluation time not supplied.'};
-  if (now - at > max) return {status: 'STALE', reason: `Observation older than ${ctx.maxAgeHours ?? 24} h.`};
-  return {status: 'FRESH', reason: `Observed head equals current default-branch head ${head.slice(0, 7)}.`};
+  const head = inputs.obs.repo_state?.head_sha, at = Date.parse(inputs.obs.observed_at), col = inputs.obs.collection;
+  const ttlH = ctx.maxAgeHours ?? 24, ttl = ttlH * 3600e3;
+  const expires = Number.isNaN(at) ? null : new Date(at + ttl).toISOString();
+  const coverage = !col ? 'UNKNOWN' : col.complete === true && col.head_stable === true ? 'COMPLETE' : 'PARTIAL';
+  const mk = (status, reason) => ({status, reason, coverage, expires_at: expires, ttl_hours: ttlH});
+  if (!SHA.test(head || '')) return mk('UNKNOWN', 'No valid observed source SHA.');
+  if (Number.isNaN(at)) return mk('UNKNOWN', 'Observation timestamp missing or invalid.');
+  if (!col) return mk('UNKNOWN', 'No collection coverage record; completeness of the observation is unknown.');
+  if (!ctx.currentHead) return mk('UNKNOWN', 'Current default-branch head not supplied; cannot compare.');
+  if (ctx.currentHead !== head) return mk('STALE', `Default branch moved to ${ctx.currentHead.slice(0, 7)}; snapshot observed ${head.slice(0, 7)}.`);
+  if (col.head_stable !== true) return mk('STALE', 'Default branch head moved during collection; observation is partial.');
+  if (col.complete !== true) return mk('STALE', 'Collection incomplete (cap reached or sub-requests inaccessible); observation is partial.');
+  const now = Date.parse(ctx.now);
+  if (Number.isNaN(now)) return mk('UNKNOWN', 'Evaluation time not supplied.');
+  if (now - at > ttl) return mk('STALE', `Observation older than the ${ttlH} h TTL.`);
+  return mk('FRESH', `Observed head equals current default-branch head ${head.slice(0, 7)}; collection complete; within ${ttlH} h TTL.`);
 }
 
 function order(claims) {
