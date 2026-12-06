@@ -1,0 +1,321 @@
+{
+  "schema_version": "1.0.0",
+  "research_id": "FLTA-TATTOO-TRANSMISSION-E3",
+  "room": "Tattoo Heritage Band",
+  "evidence_as_of": "2026-12-05",
+  "reference_taxonomy": "src/lib/styles.ts; retain current 14 exact labels; do not modify taxonomy",
+  "population_scope": "Historical evidence and artist knowledge transmission; no census or population incidence asserted",
+  "evidence_states": [
+    "OBSERVED",
+    "SUPPORTED",
+    "INFERRED",
+    "HYPOTHESIZED",
+    "UNVERIFIED",
+    "CONTRADICTED"
+  ],
+  "graph_rule": "A documented artifact, regional style, named study relationship, reported mentor, and user-confirmed teaching relationship are distinct edge kinds. Never promote visual similarity to a teacher edge.",
+  "model_rule": "Synthetic four-agent A→B→C→D adoption illustrates a conditional propagation rule only; it is not a reconstruction of any listed history.",
+  "consent": "No artist listings, private album, family genealogy, tattoo design, or cultural rights are inferred by opening this study.",
+  "cases": [
+    {
+      "id": "waters-flash-1918-1939",
+      "title": "Percy Waters: tattoo flash, tools and mail-order circulation",
+      "period": "1918–1939",
+      "mechanism": "PUBLISHED_AND_DISTRIBUTED",
+      "style_context": {
+        "slug": "traditional",
+        "label": "Traditional",
+        "relation": "CONTEXT_ONLY"
+      },
+      "transmission_edge": {
+        "from": "Percy Waters: designs, catalog and tattoo supplies",
+        "to": "Unspecified tattooist customers",
+        "relationship": "PUBLISHED_AND_DISTRIBUTED",
+        "evidence_status": "SUPPORTED_AS_BOUNDED_CONTEXT",
+        "specific_person_to_person_link_verified": false,
+        "rights_to_reproduce": "NOT_ESTABLISHED"
+      },
+      "evidence": {
+        "publisher": "The Henry Ford",
+        "url": "https://www.thehenryford.org/collections/explore/articles/tatoo-history-at-thf",
+        "source_kind": "MUSEUM_ARTIFACTS_AND_CURATOR_CONTEXT",
+        "claim": "Waters' Detroit mail-order supply business distributed designs and equipment. His earlier carnival/Bowery apprenticeship contexts are documented, but his individual teachers and specific catalogue recipients are not established.",
+        "source_access": "DIRECT_WEB_PAGE_RETRIEVED"
+      },
+      "unknown_or_limit": "NO_NAMED_TEACHER_OR_RECIPIENT_PROVEN",
+      "community_review_required": false,
+      "visual_asset_permission": "UNKNOWN_LINK_ONLY",
+      "public_artifacts_copied": false,
+      "real_artist_marketplace_connection": "NONE",
+      "authority_effect": "NONE"
+    },
+    {
+      "id": "japanese-ukiyoe-1800s",
+      "title": "Japanese ukiyo-e prints influencing tattoo imagery",
+      "period": "Early 19th century onward",
+      "mechanism": "CROSS_MEDIUM_VISUAL_INFLUENCE",
+      "style_context": {
+        "slug": "japanese",
+        "label": "Japanese",
+        "relation": "CONTEXT_ONLY"
+      },
+      "transmission_edge": {
+        "from": "Edo-period color woodblock prints",
+        "to": "Japanese tattoo imagery (multiple makers)",
+        "relationship": "CROSS_MEDIUM_VISUAL_INFLUENCE",
+        "evidence_status": "SUPPORTED_AS_BOUNDED_CONTEXT",
+        "specific_person_to_person_link_verified": false,
+        "rights_to_reproduce": "NOT_ESTABLISHED"
+      },
+      "evidence": {
+        "publisher": "Museum of Fine Arts Boston",
+        "url": "https://www.mfa.org/exhibition/tattoos-in-japanese-prints",
+        "source_kind": "MUSEUM_EXHIBITION_INTERPRETATION",
+        "claim": "The Museum of Fine Arts Boston documents artistic influence from ukiyo-e to tattoo imagery; a print's circulation is not evidence of a specific teacher-student pair.",
+        "source_access": "DIRECT_WEB_PAGE_RETRIEVED"
+      },
+      "unknown_or_limit": "NO_SINGLE_ARTIST_OR_UNIQUE_ORIGIN_PROVEN",
+      "community_review_required": false,
+      "visual_asset_permission": "UNKNOWN_LINK_ONLY",
+      "public_artifacts_copied": false,
+      "real_artist_marketplace_connection": "NONE",
+      "authority_effect": "NONE"
+    },
+    {
+      "id": "hardy-horihide-1973",
+      "title": "Don Ed Hardy studies with Horihide across the Pacific",
+      "period": "1973",
+      "mechanism": "DIRECT_STUDY_WITH_NAMED_MASTER",
+      "style_context": {
+        "slug": "japanese",
+        "label": "Japanese",
+        "relation": "CONTEXT_ONLY"
+      },
+      "transmission_edge": {
+        "from": "Horihide (Kazuo Oguri)",
+        "to": "Don Ed Hardy",
+        "relationship": "DIRECT_STUDY_WITH_NAMED_MASTER",
+        "evidence_status": "SUPPORTED_AS_BOUNDED_CONTEXT",
+        "specific_person_to_person_link_verified": true,
+        "rights_to_reproduce": "NOT_ESTABLISHED"
+      },
+      "evidence": {
+        "publisher": "KQED Spark",
+        "url": "https://ww2.kqed.org/spark/don-ed-hardy/",
+        "source_kind": "PUBLIC_BROADCAST_ARTIST_BIOGRAPHY",
+        "claim": "KQED documents that Hardy was invited to study with Japanese tattoo master Horihide in 1973, following earlier professional contacts including Sailor Jerry.",
+        "source_access": "DIRECT_WEB_PAGE_RETRIEVED"
+      },
+      "unknown_or_limit": "CONTACT_WITH_SAILOR_JERRY_IS_NOT_PROOF_OF_A_SPECIFIC_TECHNIQUE",
+      "community_review_required": false,
+      "visual_asset_permission": "UNKNOWN_LINK_ONLY",
+      "public_artifacts_copied": false,
+      "real_artist_marketplace_connection": "NONE",
+      "authority_effect": "NONE"
+    },
+    {
+      "id": "chicano-black-grey-1970s",
+      "title": "Chicano fine-line and black-and-grey practice reaches professional studios",
+      "period": "Mid-1970s",
+      "mechanism": "COMMUNITY_TO_STUDIO_ADAPTATION",
+      "style_context": {
+        "slug": "black-and-grey",
+        "label": "Black & Grey Realism",
+        "relation": "PARTIAL_CONTEXT_NOT_FULL_STYLE"
+      },
+      "transmission_edge": {
+        "from": "Los Angeles Chicano and prison-associated single-needle practices",
+        "to": "Good Time Charlie's Tattooland and connected customers/artists",
+        "relationship": "COMMUNITY_TO_STUDIO_ADAPTATION",
+        "evidence_status": "SUPPORTED_AS_BOUNDED_CONTEXT",
+        "specific_person_to_person_link_verified": false,
+        "rights_to_reproduce": "NOT_ESTABLISHED"
+      },
+      "evidence": {
+        "publisher": "NPR via KAWC",
+        "url": "https://www.kawc.org/arts-and-culture/2018-04-15/black-and-gray-and-brown-a-tattoo-styles-chicano-roots",
+        "source_kind": "REPORTED_PARTICIPANT_TESTIMONY",
+        "claim": "Participant interviews describe demand for fine-line black-and-grey tattoos at Good Time Charlie's and the studio adapting its machines. Freddy Negrete was employed there in 1977.",
+        "source_access": "DIRECT_WEB_PAGE_RETRIEVED"
+      },
+      "unknown_or_limit": "DOES_NOT_PROVE_NAMED_APPRENTICESHIP_OR_ALL_REALISM",
+      "community_review_required": false,
+      "visual_asset_permission": "UNKNOWN_LINK_ONLY",
+      "public_artifacts_copied": false,
+      "real_artist_marketplace_connection": "NONE",
+      "authority_effect": "NONE"
+    },
+    {
+      "id": "samoan-tufuga-1960s",
+      "title": "Sāmoan tatau: practitioner learning, tools and family context",
+      "period": "1960s–1970s account; older tradition",
+      "mechanism": "PRACTICE_LEARNING_WITHIN_COMMUNITY",
+      "style_context": {
+        "slug": "tribal",
+        "label": "Tribal",
+        "relation": "CATEGORY_CAUTION_ONLY_NOT_EQUIVALENT"
+      },
+      "transmission_edge": {
+        "from": "Su‘a Sulu‘ape Paulo II's family and practitioner setting",
+        "to": "Su‘a Sulu‘ape Paulo II (self-reported early practice)",
+        "relationship": "PRACTICE_LEARNING_WITHIN_COMMUNITY",
+        "evidence_status": "SUPPORTED_AS_BOUNDED_CONTEXT",
+        "specific_person_to_person_link_verified": false,
+        "rights_to_reproduce": "NOT_ESTABLISHED"
+      },
+      "evidence": {
+        "publisher": "Museum of New Zealand Te Papa Tongarewa",
+        "url": "https://blog.tepapa.govt.nz/2014/05/30/samoan-tatau-a-tufuga-begins-his-work/",
+        "source_kind": "FIRST_PERSON_RECORDED_INTERVIEW",
+        "claim": "In a 1999 interview, the master tattooist described family exposure, tool-making, his father's work and first pe‘a tattoo. This does not establish a formal named teacher certification.",
+        "source_access": "DIRECT_WEB_PAGE_RETRIEVED"
+      },
+      "unknown_or_limit": "FAMILY_ACCESS_IS_NOT_PROOF_OF_APPRENTICESHIP_CREDENTIAL",
+      "community_review_required": true,
+      "visual_asset_permission": "UNKNOWN_LINK_ONLY",
+      "public_artifacts_copied": false,
+      "real_artist_marketplace_connection": "NONE",
+      "authority_effect": "NONE"
+    },
+    {
+      "id": "maori-samoan-mentoring",
+      "title": "Sāmoan mentors support Māori tāmoko revitalization",
+      "period": "Late 20th century onward",
+      "mechanism": "CROSS_COMMUNITY_MENTORSHIP",
+      "style_context": {
+        "slug": "tribal",
+        "label": "Tribal",
+        "relation": "CATEGORY_CAUTION_ONLY_NOT_EQUIVALENT"
+      },
+      "transmission_edge": {
+        "from": "Sāmoan customary tatau practitioners",
+        "to": "Māori tāmoko revival practitioners",
+        "relationship": "CROSS_COMMUNITY_MENTORSHIP",
+        "evidence_status": "SUPPORTED_AS_BOUNDED_CONTEXT",
+        "specific_person_to_person_link_verified": false,
+        "rights_to_reproduce": "NOT_ESTABLISHED"
+      },
+      "evidence": {
+        "publisher": "Museum of New Zealand Te Papa Tongarewa",
+        "url": "https://www.tepapa.govt.nz/digital-museum/explore-digital-museum/maori/tamoko-maori-tattoos-history-practice-and-meanings",
+        "source_kind": "INDIGENOUS_MUSEUM_CURATOR_CONTEXT",
+        "claim": "Te Papa explicitly credits Sāmoan knowledge-sharing and mentoring of Māori in customary tatau, especially pūhoro. Distinct cultural authority remains with the respective communities.",
+        "source_access": "DIRECT_WEB_PAGE_RETRIEVED"
+      },
+      "unknown_or_limit": "NO_INDIVIDUAL_STUDENT_LIST_OR_MOTIF_LICENSE",
+      "community_review_required": true,
+      "visual_asset_permission": "UNKNOWN_LINK_ONLY",
+      "public_artifacts_copied": false,
+      "real_artist_marketplace_connection": "NONE",
+      "authority_effect": "NONE"
+    },
+    {
+      "id": "tongan-revival-1990s",
+      "title": "Tongan tātatau revival guided by named Sāmoan masters",
+      "period": "Late 1990s onward",
+      "mechanism": "NAMED_MASTERS_GUIDED_COMMUNITY_REVIVAL",
+      "style_context": {
+        "slug": "tribal",
+        "label": "Tribal",
+        "relation": "CATEGORY_CAUTION_ONLY_NOT_EQUIVALENT"
+      },
+      "transmission_edge": {
+        "from": "Su‘a Sulu‘ape Paulo II and Su‘a Sulu‘ape Alaiva‘a Petelo",
+        "to": "Tongan practitioner community reviving tātatau faka-Tonga",
+        "relationship": "NAMED_MASTERS_GUIDED_COMMUNITY_REVIVAL",
+        "evidence_status": "SUPPORTED_AS_BOUNDED_CONTEXT",
+        "specific_person_to_person_link_verified": false,
+        "rights_to_reproduce": "NOT_ESTABLISHED"
+      },
+      "evidence": {
+        "publisher": "Te Papa (Terje Koloamatangi practitioner-authored article)",
+        "url": "https://blog.tepapa.govt.nz/2022/09/06/tongan-tattooing-reconnecting-to-fonua-across-time-and-space-through-the-art-of-tatatau/",
+        "source_kind": "INDIGENOUS_PRACTITIONER_TESTIMONY_AT_MUSEUM",
+        "claim": "Te Papa publishes practitioner Terje Koloamatangi's account naming both Sāmoan masters as guides to the renewed Tongan practice. It does not identify a verified apprentice for each individual relationship.",
+        "source_access": "DIRECT_WEB_PAGE_RETRIEVED"
+      },
+      "unknown_or_limit": "DO_NOT_REPRESENT_TONGAN_DESIGNS_AS_SAMOAN_OR_PUBLICLY_REPRODUCIBLE",
+      "community_review_required": true,
+      "visual_asset_permission": "UNKNOWN_LINK_ONLY",
+      "public_artifacts_copied": false,
+      "real_artist_marketplace_connection": "NONE",
+      "authority_effect": "NONE"
+    },
+    {
+      "id": "native-revival-2026",
+      "title": "Distinct Native American tattoo practices and contemporary revitalization",
+      "period": "Historical practice; contemporary revival documented 2026",
+      "mechanism": "COMMUNITY_RECLAMATION_AND_ADAPTATION",
+      "style_context": {
+        "slug": "tribal",
+        "label": "Tribal",
+        "relation": "CATEGORY_CAUTION_ONLY_NOT_EQUIVALENT"
+      },
+      "transmission_edge": {
+        "from": "Separate Native nations' archived practices and living knowledge",
+        "to": "Community-led Native tattoo revitalization (not one lineage)",
+        "relationship": "COMMUNITY_RECLAMATION_AND_ADAPTATION",
+        "evidence_status": "SUPPORTED_AS_BOUNDED_CONTEXT",
+        "specific_person_to_person_link_verified": false,
+        "rights_to_reproduce": "NOT_ESTABLISHED"
+      },
+      "evidence": {
+        "publisher": "Smithsonian National Museum of the American Indian",
+        "url": "https://www.smithsonianmag.com/blogs/national-museum-american-indian/2026/07/31/the-history-and-renaissance-of-native-tattoos/",
+        "source_kind": "NATIVE_MUSEUM_CULTURAL_CONTEXT",
+        "claim": "Smithsonian NMAI documents regionally distinct tattoo methods and contemporary practitioners relearning and adapting practices. The article does not prove a continuous named teacher chain across all communities.",
+        "source_access": "DIRECT_WEB_PAGE_RETRIEVED"
+      },
+      "unknown_or_limit": "NO_PAN_INDIGENOUS_SINGLE_ORIGIN_OR_AUTOMATIC_PERMISSION",
+      "community_review_required": true,
+      "visual_asset_permission": "UNKNOWN_LINK_ONLY",
+      "public_artifacts_copied": false,
+      "real_artist_marketplace_connection": "NONE",
+      "authority_effect": "NONE"
+    },
+    {
+      "id": "wachob-watercolor-2008",
+      "title": "Amanda Wachob develops a painting-inspired tattoo technique",
+      "period": "2008",
+      "mechanism": "CROSS_MEDIUM_TECHNIQUE_EXPERIMENT",
+      "style_context": {
+        "slug": "watercolor",
+        "label": "Watercolor",
+        "relation": "NAMED_ARTIST_TECHNIQUE_NOT_EXCLUSIVE_STYLE_ORIGIN"
+      },
+      "transmission_edge": {
+        "from": "Modern painting brushstroke and wash methods",
+        "to": "Amanda Wachob's tattoo practice",
+        "relationship": "CROSS_MEDIUM_TECHNIQUE_EXPERIMENT",
+        "evidence_status": "SUPPORTED_AS_BOUNDED_CONTEXT",
+        "specific_person_to_person_link_verified": false,
+        "rights_to_reproduce": "NOT_ESTABLISHED"
+      },
+      "evidence": {
+        "publisher": "Museum of Contemporary Art Denver",
+        "url": "https://mcadenver.org/exhibitions/amanda-wachob",
+        "source_kind": "MUSEUM_EXHIBITION_PROFILE_INDEXED_ONLY",
+        "claim": "Museum of Contemporary Art Denver credits Wachob with pioneering her distinctive painting-inspired watercolor technique in 2008; this is not proof that she invented every watercolor tattoo technique.",
+        "source_access": "INDEXED_SEARCH_RESULT; DIRECT_PAGE_OPEN_BLOCKED"
+      },
+      "unknown_or_limit": "NO_VERIFIED_STUDENT_GRAPH_OR_GENERAL_STYLE_ORIGIN",
+      "community_review_required": false,
+      "visual_asset_permission": "UNKNOWN_LINK_ONLY",
+      "public_artifacts_copied": false,
+      "real_artist_marketplace_connection": "NONE",
+      "authority_effect": "NONE"
+    }
+  ],
+  "unresolved": {
+    "unique_styles_origins_verified": 0,
+    "specific_named_teacher_student_edges_verified": 1,
+    "individual_apprenticeship_certificates": 0,
+    "public_reproduction_licenses": 0,
+    "user_benefit": "UNKNOWN",
+    "historical_graph_reconstruction": "NOT_COMPLETE",
+    "artist_specific_knowledge_adoption": "NOT_MEASURED",
+    "cultural_design_permission": "NOT_GRANTABLE_BY_SOURCE_LINK"
+  },
+  "authority_effect": "NONE",
+  "deployment": "RESEARCH_ONLY"
+}

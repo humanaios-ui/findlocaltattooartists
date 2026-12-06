@@ -1,0 +1,27 @@
+name: FLTA Tattoo Heritage E2 source research checks
+on:
+  pull_request:
+    paths:
+      - "research/tattoo-heritage-e1/**"
+      - "src/lib/styles.ts"
+      - ".github/workflows/tattoo-heritage-e2.yml"
+  push:
+    paths:
+      - "research/tattoo-heritage-e1/**"
+      - "src/lib/styles.ts"
+      - ".github/workflows/tattoo-heritage-e2.yml"
+permissions:
+  contents: read
+jobs:
+  audited-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exact taxonomy and E1 movement replay
+        run: node --test research/tattoo-heritage-e1/movement.test.mjs
+      - name: E2 historical links and unknowns
+        run: node --test research/tattoo-heritage-e1/history-research.test.mjs
