@@ -244,6 +244,15 @@ export interface ModerationQueue {
   reports: ReportRecord[];
 }
 
+export type IdentityClass = "unadmitted" | "signup_in_progress" | "revoked_retained";
+export type IdentityDeleteResult = "deleted" | "not_found" | "admitted" | "retained" | "too_new" | "too_old";
+export interface IdentityReview {
+  userId: string;
+  email: string;
+  createdAt: string;
+  classification: IdentityClass;
+}
+
 export interface DataRepository {
   readonly mode: "demo" | "supabase";
   search(input: { q?: string | null; city?: string | null; style?: string | null }, now?: Date): Promise<SearchOutcome>;
@@ -260,8 +269,10 @@ export interface DataRepository {
   revokeInvite(inviteId: string, now?: Date): Promise<void>;
   /** Removes an artist's access and hides their listing. Data is kept for authorized removal. */
   revokeAccess(userId: string): Promise<void>;
-  /** Deletes Auth identities with no FLTA role older than the cutoff. Returns how many were removed. */
-  reapUnlinkedIdentities(olderThanMs?: number, now?: Date): Promise<number>;
+  /** Read-only list of Auth identities that hold no artist role. Never deletes. */
+  reviewIdentities(olderThanMs?: number): Promise<IdentityReview[]>;
+  /** Deletes one identity only if it was never admitted and holds no retained artist record. Decided in the database under a lock. */
+  deleteUnadmittedIdentity(userId: string, olderThanMs?: number): Promise<IdentityDeleteResult>;
   login(email: string, password: string): Promise<LoginResult | null>;
   /** Sends a recovery email when the address has an FLTA account. Never reveals whether it does. */
   requestPasswordReset(email: string): Promise<void>;

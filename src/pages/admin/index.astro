@@ -13,7 +13,9 @@ if (!user) return Astro.redirect('/admin/login');
 const allowed = user.role === 'admin';
 if (!allowed) Astro.response.status = 403;
 const queue = allowed ? await getRepository(Astro.cookies.get('sb-access-token')?.value).then((repo) => repo.moderationQueue()) : null;
-const invites = allowed ? await getRepository(Astro.cookies.get('sb-access-token')?.value).then((repo) => repo.listInvites()) : [];
+const adminRepo = allowed ? await getRepository(Astro.cookies.get('sb-access-token')?.value) : null;
+const invites = adminRepo ? await adminRepo.listInvites() : [];
+const identities = adminRepo ? await adminRepo.reviewIdentities() : [];
 const field = 'mt-1 w-full rounded-2xl border border-white/20 bg-black px-3 py-2';
 const button = 'rounded-full border border-white/20 px-3 py-1 text-sm';
 ---
@@ -51,10 +53,6 @@ const button = 'rounded-full border border-white/20 px-3 py-1 text-sm';
             <label class="flex items-start gap-3 sm:col-span-2"><input required type="checkbox" name="consent" class="mt-1" /><span>The participant has consented to take part in the private beta.</span></label>
             <button class={button} type="submit">Create invitation</button>
           </form>
-          <form method="post" action="/api/invites" class="mt-3">
-            <input type="hidden" name="action" value="reap" />
-            <button class={button} type="submit">Remove sign-ups with no account (older than 1 hour)</button>
-          </form>
           <ul class="mt-4 space-y-2">
             {invites.map((invite) => (
               <li class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm">
@@ -74,6 +72,23 @@ const button = 'rounded-full border border-white/20 px-3 py-1 text-sm';
               </li>
             ))}
           </ul>
+          <h3 class="mt-6 text-lg font-semibold">Sign-in identities with no artist role (review only)</h3>
+          <p class="mb-2 max-w-2xl text-sm text-white/70">Nothing here is removed automatically. Revoked participants are listed so you can see them; their data is retained and they cannot be deleted from this page.</p>
+          {identities.length === 0 ? <p class="text-sm text-white/70">None.</p> : (
+            <ul class="space-y-2">
+              {identities.map((identity) => (
+                <li class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm">
+                  <span>{identity.email} · created {identity.createdAt.slice(0, 16).replace('T', ' ')} · <strong>{identity.classification.replace(/_/g, ' ')}</strong></span>
+                  {identity.classification === 'unadmitted' && (
+                    <form method="post" action="/api/invites">
+                      <input type="hidden" name="user_id" value={identity.userId} />
+                      <button class={button} name="action" value="delete_identity" type="submit" aria-label={`Delete unadmitted identity ${identity.email}`}>Delete this identity</button>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
           <h2 class="mt-8 mb-4 text-2xl font-semibold">Listings</h2>
           <ul class="space-y-4">
             {queue.listings.map((listing) => (

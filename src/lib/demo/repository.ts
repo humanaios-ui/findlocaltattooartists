@@ -229,8 +229,12 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
       }
     },
 
-    async reapUnlinkedIdentities() {
-      return 0;
+    async reviewIdentities() {
+      return [];
+    },
+
+    async deleteUnadmittedIdentity() {
+      return "not_found";
     },
 
     async login(email, password): Promise<LoginResult | null> {

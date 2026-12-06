@@ -231,13 +231,6 @@ describeIf("beta invitation lifecycle on postgres", () => {
     expect(again.rows[0].r).toBe(false);
   });
 
-  it("lists only role-less identities older than the cutoff", async () => {
-    await addUser(500);
-    await q(`update auth.users set created_at = now() - interval '2 hours' where id = $1`, [uid(500)]);
-    await addUser(501);
-    const ids = (await service((c) => c.query(`select * from public.unlinked_auth_identities('1 hour') as id`))).rows.map((r) => r.id);
-    expect(ids).toContain(uid(500));
-    expect(ids).not.toContain(uid(501));
-    expect(ids).not.toContain(uid(310));
-  });
+  // The former unlinked_auth_identities() listed every role-less identity, including revoked participants
+  // whose records are retained. It is replaced by auth_identity_review(); see invite-review-findings tests.
 });

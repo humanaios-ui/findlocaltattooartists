@@ -17,7 +17,7 @@ import {
 import { generateInviteCode, hashInviteCode, INVITE_CLAIM_LEASE_SECONDS, inviteStatus, isInviteCodeShape, MAX_ACTIVE_INVITES, normalizeInviteCode, validateNewInvite, type InviteRecord } from "./invites";
 import { isFeaturedActive, isPublicRecord, queryRecords, runSearch } from "./search";
 import { styleBySlug } from "./styles";
-import { createSupabase } from "./supabase";
+import { createSupabase as createSupabaseClient } from "./supabase";
 import type {
   ArtistAction,
   BookingDecision,
@@ -28,6 +28,8 @@ import type {
   DashboardData,
   DataRepository,
   GuestBooking,
+  IdentityDeleteResult,
+  IdentityReview,
   ImageTag,
   ListingInput,
   ListingRecord,
@@ -121,6 +123,11 @@ function inviteFromRow(row: InviteRow): InviteRecord {
   };
 }
 
+/** A duplicate-signup response or a long-lived unconfirmed user must not look like a new identity. */
+const SIGNUP_CLOCK_SKEW_MS = 120_000;
+/** Compensation may only remove an identity created this recently, and only if the database confirms it was never admitted. */
+const SIGNUP_COMPENSATION_WINDOW_S = 900;
+
 function dbError(error: { message: string } | null, code = "server"): void {
   if (!error) return;
   const message = error.message.toLowerCase();
@@ -135,9 +142,23 @@ function dbError(error: { message: string } | null, code = "server"): void {
 export function createSupabaseRepository(
   config: { url: string; anonKey: string; serviceRoleKey: string },
   accessToken: string | null,
+  deps: { createClient?: typeof createSupabaseClient } = {},
 ): DataRepository {
+  const createSupabase = deps.createClient ?? createSupabaseClient;
   const service = createSupabase(config.url, config.serviceRoleKey);
   const anon = () => createSupabase(config.url, config.anonKey);
+  async function admissionStatus(userId: string): Promise<{ known: boolean; admitted: boolean; artistId: string }> {
+    try {
+      const role = await service.from("user_roles").select("user_id").eq("user_id", userId).eq("role", "artist").maybeSingle();
+      if (role.error) return { known: false, admitted: false, artistId: "" };
+      if (!role.data) return { known: true, admitted: false, artistId: "" };
+      const artist = await service.from("artists").select("id").eq("user_id", userId).maybeSingle();
+      if (artist.error || !artist.data?.id) return { known: false, admitted: false, artistId: "" };
+      return { known: true, admitted: true, artistId: String(artist.data.id) };
+    } catch {
+      return { known: false, admitted: false, artistId: "" };
+    }
+  }
   const userClient = () => {
     if (!accessToken) throw new AppError("auth");
     return createSupabase(config.url, config.anonKey, accessToken);
@@ -303,31 +324,58 @@ export function createSupabaseRepository(
       const email = input.email.trim().toLowerCase();
       if (!isEmail(email)) throw new AppError("email");
       validatePassword(input.password);
+      const startedAt = Date.now();
       const created = await anon().auth.signUp({
         email,
         password: input.password,
         options: { emailRedirectTo: `${resolveSiteUrl({ PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL })}/artist/login` },
       });
       dbError(created.error);
-      const userId = created.data.user?.id;
-      if (!userId) throw new AppError("server");
-      let artistId: string;
-      try {
-        // Role, artist row and invitation redemption commit together or not at all.
-        const completed = await service.rpc("complete_artist_signup", {
-          p_user_id: userId,
-          p_email: email,
-          p_invite_id: input.invite?.id ?? null,
-          p_nonce: input.invite?.claimToken ?? null,
-        });
-        if (completed.error) throw new AppError(completed.error.message.includes("invite_unavailable") ? "invite" : "server");
-        artistId = String(required(completed.data));
-      } catch (error) {
-        // Compensate: an Auth identity without an FLTA account must not linger. If this also fails,
-        // the unlinked identity is swept by reapUnlinkedIdentities and has no access meanwhile.
-        const removed = await service.auth.admin.deleteUser(userId);
-        if (removed.error) console.error("signup compensation failed", removed.error.message);
-        throw error;
+      const authUser = created.data.user;
+      if (!authUser?.id) throw new AppError("server");
+      const userId = authUser.id;
+      // Supabase answers a duplicate signup with an obfuscated user (no identities) or an older
+      // unconfirmed user. Neither was created by this attempt: do not admit it and never delete it.
+      const createdMs = Date.parse(authUser.created_at ?? "");
+      const ours = (authUser.identities?.length ?? 0) > 0 && Number.isFinite(createdMs) && createdMs >= startedAt - SIGNUP_CLOCK_SKEW_MS;
+      if (!ours) throw new AppError("identity-exists");
+      let artistId = "";
+      const rpcFailure = await (async (): Promise<"rejected" | "unknown" | null> => {
+        try {
+          // Role, artist row and invitation redemption commit together or not at all.
+          const completed = await service.rpc("complete_artist_signup", {
+            p_user_id: userId,
+            p_email: email,
+            p_invite_id: input.invite?.id ?? null,
+            p_nonce: input.invite?.claimToken ?? null,
+            p_lease_seconds: INVITE_CLAIM_LEASE_SECONDS,
+          });
+          if (completed.error) return completed.error.message.includes("invite_unavailable") ? "rejected" : "unknown";
+          artistId = String(required(completed.data));
+          return null;
+        } catch {
+          return "unknown";
+        }
+      })();
+      if (rpcFailure) {
+        // Ambiguous failures (network, timeout, server error) may hide a committed admission. Ask the
+        // database before deciding anything; if it cannot answer, keep the identity for operator review.
+        const status = await admissionStatus(userId);
+        if (status.admitted) {
+          artistId = status.artistId;
+        } else {
+          if (status.known) {
+            // Guarded delete: the database refuses admitted, retained, or not-recent identities.
+            const removed = await service
+              .rpc("delete_unadmitted_identity", { p_user_id: userId, p_min_age: "0 seconds", p_max_age: `${SIGNUP_COMPENSATION_WINDOW_S} seconds` })
+              .then(
+                (r: { error: { message: string } | null; data: unknown }) => (r.error ? r.error.message : String(r.data)),
+                (e: unknown) => String(e),
+              );
+            if (removed !== "deleted") console.error("signup compensation left identity for review:", removed);
+          }
+          throw new AppError(rpcFailure === "rejected" ? "invite" : status.known ? "server" : "signup-uncertain");
+        }
       }
       const session = created.data.session;
       if (!session) {
@@ -401,15 +449,21 @@ export function createSupabaseRepository(
       dbError(banned.error);
     },
 
-    async reapUnlinkedIdentities(olderThanMs = 3_600_000) {
-      const ids = await service.rpc("unlinked_auth_identities", { p_older_than: `${Math.floor(olderThanMs / 1000)} seconds` });
-      dbError(ids.error);
-      let removed = 0;
-      for (const id of (ids.data ?? []) as string[]) {
-        const gone = await service.auth.admin.deleteUser(id);
-        if (!gone.error) removed += 1;
-      }
-      return removed;
+    async reviewIdentities(olderThanMs = 3_600_000) {
+      const rows = await service.rpc("auth_identity_review", { p_older_than: `${Math.floor(olderThanMs / 1000)} seconds` });
+      dbError(rows.error);
+      return ((rows.data ?? []) as { user_id: string; email: string | null; created_at: string; classification: IdentityReview["classification"] }[]).map((row) => ({
+        userId: row.user_id,
+        email: row.email ?? "",
+        createdAt: row.created_at,
+        classification: row.classification,
+      }));
+    },
+
+    async deleteUnadmittedIdentity(userId, olderThanMs = 3_600_000) {
+      const outcome = await service.rpc("delete_unadmitted_identity", { p_user_id: userId, p_min_age: `${Math.floor(olderThanMs / 1000)} seconds`, p_max_age: null });
+      dbError(outcome.error);
+      return String(outcome.data) as IdentityDeleteResult;
     },
 
     async login(email, password): Promise<LoginResult | null> {

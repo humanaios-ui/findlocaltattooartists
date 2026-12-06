@@ -197,8 +197,11 @@ $$;
 
 -- One transaction: role, artist row and invite redemption together, or nothing.
 -- p_invite_id/p_nonce are null for open registration (BETA_INVITE_REQUIRED=0).
+-- With an invitation the caller must hold a live claim: same nonce (never null), lease not lapsed,
+-- invitation unexpired, unrevoked, unredeemed, and the invited email. A completed claim retried by
+-- the same user (lost response) returns the existing artist instead of failing.
 create or replace function public.complete_artist_signup(
-  p_user_id uuid, p_email text, p_invite_id uuid, p_nonce uuid
+  p_user_id uuid, p_email text, p_invite_id uuid, p_nonce uuid, p_lease_seconds int default 600
 ) returns uuid
 language plpgsql
 security definer
@@ -208,17 +211,36 @@ declare
   inv public.beta_invites;
   artist uuid;
   city text;
+  has_invite boolean := false;
 begin
+  -- Serializes with delete_unadmitted_identity so admission and cleanup cannot interleave.
+  perform pg_advisory_xact_lock(hashtext('flta_user:' || p_user_id::text));
   if p_invite_id is not null then
     select * into inv from public.beta_invites where id = p_invite_id for update;
-    if not found
+    has_invite := found;
+    if has_invite and inv.redeemed_at is not null and inv.redeemed_by = p_user_id
+       and p_nonce is not null and inv.claim_nonce = p_nonce and inv.email = lower(p_email) then
+      select id into artist from public.artists where user_id = p_user_id;
+      if artist is not null then return artist; end if;
+    end if;
+    if not has_invite
        or inv.revoked_at is not null
        or inv.redeemed_at is not null
-       or inv.claim_nonce is distinct from p_nonce
+       or inv.expires_at <= now()
+       or p_nonce is null
+       or inv.claim_nonce is null
+       or inv.claim_nonce <> p_nonce
+       or inv.claimed_at is null
+       or inv.claimed_at < now() - make_interval(secs => p_lease_seconds)
        or inv.email <> lower(p_email) then
       raise exception 'invite_unavailable';
     end if;
     city := inv.city_slug;
+  else
+    select id into artist from public.artists where user_id = p_user_id;
+    if artist is not null and exists (select 1 from public.user_roles where user_id = p_user_id and role = 'artist') then
+      return artist;
+    end if;
   end if;
   insert into public.user_roles (user_id, role) values (p_user_id, 'artist');
   insert into public.artists (user_id, email, age_acknowledged_at, image_rights_acknowledged_at, invited_city_slug)
@@ -251,18 +273,154 @@ begin
 end;
 $$;
 
--- Auth identities with no FLTA role (interrupted or direct signups) older than the cutoff.
-create or replace function public.unlinked_auth_identities(p_older_than interval)
-returns setof uuid
+-- Read-only review of identities that hold no artist role. Active participants are not listed.
+--   revoked_retained  has an artist record or a redeemed invite: data is retained, never deletable here
+--   signup_in_progress younger than p_older_than: may still be completing
+--   unadmitted        no role, no artist record, no redemption, older than p_older_than
+create or replace function public.auth_identity_review(p_older_than interval)
+returns table (user_id uuid, email text, created_at timestamptz, classification text)
 language sql
 stable
 security definer
 set search_path = public
 as $$
-  select u.id from auth.users u
+  select u.id, u.email::text, u.created_at,
+         case
+           when exists (select 1 from public.artists a where a.user_id = u.id)
+             or exists (select 1 from public.beta_invites i where i.redeemed_by = u.id) then 'revoked_retained'
+           when u.created_at >= now() - p_older_than then 'signup_in_progress'
+           else 'unadmitted'
+         end
+    from auth.users u
    where not exists (select 1 from public.user_roles r where r.user_id = u.id)
-     and u.created_at < now() - p_older_than;
+   order by u.created_at;
 $$;
+
+-- The only deletion path for Auth identities. Rechecks under the same per-user lock that
+-- complete_artist_signup takes, so a concurrent admission wins and a retained record is never removed.
+create or replace function public.delete_unadmitted_identity(p_user_id uuid, p_min_age interval, p_max_age interval default null)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  created timestamptz;
+begin
+  perform pg_advisory_xact_lock(hashtext('flta_user:' || p_user_id::text));
+  select u.created_at into created from auth.users u where u.id = p_user_id;
+  if not found then return 'not_found'; end if;
+  if exists (select 1 from public.user_roles where user_id = p_user_id) then return 'admitted'; end if;
+  if exists (select 1 from public.artists where user_id = p_user_id)
+     or exists (select 1 from public.beta_invites where redeemed_by = p_user_id) then return 'retained'; end if;
+  if created > now() - p_min_age then return 'too_new'; end if;
+  if p_max_age is not null and created < now() - p_max_age then return 'too_old'; end if;
+  delete from auth.users where id = p_user_id;
+  return 'deleted';
+end;
+$$;
+
+-- Artist status is the user_roles row, not artist ownership. Policies below require it, so removing
+-- the role (revoke_artist_access) cuts database access even though the artist record is retained.
+create or replace function public.is_artist()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.user_roles where user_id = auth.uid() and role = 'artist');
+$$;
+revoke all on function public.is_artist() from public, anon;
+grant execute on function public.is_artist() to authenticated;
+
+drop policy artists_select on public.artists;
+create policy artists_select on public.artists
+  for select to authenticated
+  using ((select public.is_admin()) or ((select public.is_artist()) and user_id = (select auth.uid())));
+
+drop policy listings_owner_read on public.listings;
+create policy listings_owner_read on public.listings
+  for select to authenticated
+  using (
+    (select public.is_admin())
+    or ((select public.is_artist()) and exists (
+      select 1 from public.artists a where a.id = artist_id and a.user_id = (select auth.uid())))
+  );
+
+drop policy listings_owner_insert on public.listings;
+create policy listings_owner_insert on public.listings
+  for insert to authenticated
+  with check (
+    moderation_status = 'pending'
+    and featured = false
+    and featured_until is null
+    and (select public.is_artist())
+    and exists (select 1 from public.artists a where a.id = artist_id and a.user_id = (select auth.uid()))
+  );
+
+drop policy listings_owner_update on public.listings;
+create policy listings_owner_update on public.listings
+  for update to authenticated
+  using (
+    (select public.is_admin())
+    or ((select public.is_artist()) and exists (
+      select 1 from public.artists a where a.id = artist_id and a.user_id = (select auth.uid())))
+  )
+  with check (
+    (select public.is_admin())
+    or ((select public.is_artist()) and exists (
+      select 1 from public.artists a where a.id = artist_id and a.user_id = (select auth.uid())))
+  );
+
+drop policy styles_join_write on public.listing_styles;
+create policy styles_join_write on public.listing_styles
+  for all to authenticated
+  using (
+    (select public.is_admin())
+    or ((select public.is_artist()) and exists (
+      select 1 from public.listings l join public.artists a on a.id = l.artist_id
+      where l.id = listing_id and a.user_id = (select auth.uid())))
+  )
+  with check (
+    (select public.is_admin())
+    or ((select public.is_artist()) and exists (
+      select 1 from public.listings l join public.artists a on a.id = l.artist_id
+      where l.id = listing_id and a.user_id = (select auth.uid())))
+  );
+
+drop policy images_owner_read on public.portfolio_images;
+create policy images_owner_read on public.portfolio_images
+  for select to authenticated
+  using (
+    (select public.is_admin())
+    or ((select public.is_artist()) and exists (
+      select 1 from public.listings l join public.artists a on a.id = l.artist_id
+      where l.id = listing_id and a.user_id = (select auth.uid())))
+  );
+
+drop policy bookings_artist on public.booking_requests;
+create policy bookings_artist on public.booking_requests
+  for select to authenticated
+  using (
+    (select public.is_admin())
+    or ((select public.is_artist()) and exists (
+      select 1 from public.artists a where a.id = artist_id and a.user_id = (select auth.uid())))
+  );
+
+drop policy bookings_artist_update on public.booking_requests;
+create policy bookings_artist_update on public.booking_requests
+  for update to authenticated
+  using (
+    (select public.is_admin())
+    or ((select public.is_artist()) and exists (
+      select 1 from public.artists a where a.id = artist_id and a.user_id = (select auth.uid())))
+  )
+  with check (
+    (select public.is_admin())
+    or ((select public.is_artist()) and exists (
+      select 1 from public.artists a where a.id = artist_id and a.user_id = (select auth.uid())))
+  );
 
 do $$
 declare
@@ -273,9 +431,10 @@ begin
     'claim_beta_invite(text,text,int)',
     'release_beta_invite(uuid,uuid)',
     'revoke_beta_invite(uuid)',
-    'complete_artist_signup(uuid,text,uuid,uuid)',
+    'complete_artist_signup(uuid,text,uuid,uuid,int)',
     'revoke_artist_access(uuid)',
-    'unlinked_auth_identities(interval)'
+    'auth_identity_review(interval)',
+    'delete_unadmitted_identity(uuid,interval,interval)'
   ] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', fn);
     execute format('grant execute on function public.%s to service_role', fn);

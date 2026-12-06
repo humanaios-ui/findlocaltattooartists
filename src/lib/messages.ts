@@ -40,6 +40,8 @@ const MESSAGES: Record<string, string> = {
   "invite-duplicate": "That email already has an open invitation. Revoke it first.",
   "city-invite": "Your invitation covers a different city. Ask the person who invited you.",
   "invite-config": "Sign-up is closed until the deployment sets BETA_INVITE_REQUIRED to 1 or 0.",
+  "signup-uncertain": "We could not confirm that your account was created. Wait a minute and try to log in. If that fails, contact the person who invited you; do not reuse the code.",
+  "identity-exists": "That email already has a sign-in identity. Use Forgot password, or ask the person who invited you.",
   "invite-cap": "Too many open invitations. Revoke or wait for some to be used.",
   "password-mismatch": "The two passwords do not match.",
   "reset-sent": "If that email has an FLTA artist account, a recovery link has been requested. Email delivery is not verified here; check spam and try again in a few minutes.",
