@@ -71,10 +71,59 @@ Four different things. Do not mix them up.
 |---|---|---|---|
 | **A. Invitation not yet used** (or a sign-up still in progress) | `/admin` → *Beta invitations* → tick the confirmation box → **Revoke** | Code stops working. A sign-up already in progress cannot finish. Nothing else changes. | Human decision: Champion. The click can be done by any delegated admin. |
 | **B. Participant already signed up** | `/admin` → row marked *redeemed* → tick the confirmation box → **Revoke participant access** | Removes the artist role, hides the listing, bans the sign-in. Database policies also require the artist role, so the same login can no longer read or change its listing, images or bookings (tested on local Postgres). **Their data is kept.** Public pages stop showing the listing. | Human decision: Champion. Click: any delegated admin. |
-| **C. Sessions already issued** | Done by B. If you also need the outer gate shut immediately: Cloudflare Zero Trust → Access → Policies → remove the email. | The app and database refuse the account on the next request. A token already issued can still be presented to Supabase Auth until it expires (about 1 hour by default); it carries no artist rights. | Cloudflare account holder (human-only unless delegated) |
-| **D. Removal of data** (on request or at the end of the test) | Supabase → Authentication → Users → delete the user (this removes the artist, listing and image rows); then Storage → `portfolio` → delete the folder named with that user id. Record the date. | Data gone, irreversible; backups age out on the provider's schedule. | Human decision: Champion approves each removal. Technical steps: Supabase account holder, or a permitted agent **only with explicit written authorization** (none granted today). |
+| **C. Sessions already issued** | Three separate layers, each ended differently (see the table below this one). | The app and database refuse the account on the next request after B. | Admin operator (app/database layer); Cloudflare account holder (outer gate) |
+| **D. Removal of data** (on request or at the end of the test) | Follow "Authorized data removal" below. It has nine steps; the Auth-user delete alone is **not** enough. | See the inventory below. | Human decision: Champion approves each removal. Technical steps: Supabase account holder, or a permitted agent **only with explicit written authorization** (none granted today). |
 
-Retention: nothing is deleted automatically. Decide a retention period (open decision, matrix row R2.07) and tell participants. Never place participant emails or codes in GitHub issues.
+### Ending access: three layers, not one
+
+Removing someone from the Cloudflare Access policy and ending their sessions are **different actions**. Doing the first does not do the second.
+
+| Layer | What it controls | How to end it | When it takes effect | Verified? |
+|---|---|---|---|---|
+| **Cloudflare Access: future permission** | Whether the person can *get a new* Access session | Zero Trust → Access → Applications → beta app → Policies → remove their email | The next time they must authenticate to Access | UNVERIFIED. Check at staging replay H7 |
+| **Cloudflare Access: sessions already issued** | An Access session that already exists keeps working until the application session duration ends (24 hours unless changed) | Zero Trust → Team & Resources → Users → the user → revoke sessions (menu names may differ; check the current Cloudflare screen) | Immediately after revocation, if the control behaves as documented | UNVERIFIED. Replay H7 must show the old session is refused |
+| **FLTA role and database policies** | Reading or changing the artist's listing, images, bookings | `/admin` → **Revoke participant access** (B) | Next request. Tested on local Postgres only | Local only |
+| **Supabase sign-in tokens** | A signed access token cannot be recalled; it expires (about 1 hour by default). The ban stops refresh | Done by B | Within about an hour for stale tokens, which carry no artist rights once B is done | UNVERIFIED against real Supabase |
+
+To lock someone out of the beta site **now**: do B, remove them from the Access policy **and** revoke their Access sessions. Doing only one leaves a gap.
+
+### Authorized data removal (on request or end of test)
+
+Do not run this on real data without the Champion's written approval for that person. Nothing here has been run on real data.
+
+What the system holds about a participant, and what removing the Supabase sign-in does to it (database effects are tested on local Postgres: `tests/invite-review-findings.integration.test.ts`, "authorized participant data removal"):
+
+| Data | Where | Removed when the Supabase user is deleted? | What to do |
+|---|---|---|---|
+| Sign-in email and password hash | Supabase Auth user | Yes (that is the delete) | Dashboard → Authentication → Users → delete |
+| Role, artist record (email, age/rights acknowledgements) | `user_roles`, `artists` | Yes (cascade) | Nothing extra |
+| Listing (display name, shop name, bio, phone, ZIP) and styles | `listings`, `listing_styles` | Yes (cascade) | Nothing extra |
+| Portfolio image **rows** | `portfolio_images` | Yes (cascade) | Nothing extra |
+| Portfolio image **files** | Storage bucket `portfolio`, folder named with the user id | **No.** Files are not linked to the user | Delete the folder **before** deleting the user (you need the id) |
+| Booking requests (a **test customer's** name, email, phone, notes) | `booking_requests` | Yes, removed with the artist's listing. That also removes the customer's record | Decide first whether the evidence is still needed; copy only redacted observations to a ticket |
+| Problem reports (reporter email) | `reports` | Yes (cascade via listing) | Same decision as bookings |
+| **Invitation record: email and affiliation note** | `beta_invites` | **No.** Only `redeemed_by` is cleared; the email and note stay | Run the anonymize step below |
+| Invitation code | `beta_invites.code_hash` | Not removed. It is a one-way hash of a code that can no longer be used | Retain; carries no identity |
+| Consent and expiry dates, city | `beta_invites` | Not removed | Retain as the audit trail (no personal identifier remains after anonymizing) |
+| Cloudflare Access email, Access logs, Supabase logs, mail-provider logs, backups | Third-party services | **No** | Remove the Access email (see above). Logs and backups age out on each provider's schedule. Record that |
+| Consent record, test notes, screenshots | Your private files, not the repository | No | Delete per the retention decision |
+
+Retention: **no approved retention period exists** (matrix row R2.07, open human decision; legal text R15 is not approved). Do not state a period to a participant until you set one. A participant's request to remove their data is a human decision, and you should record the date.
+
+Steps (order matters):
+1. **Approve.** Champion writes the approval for this participant. Human-only.
+2. **Decide what evidence to keep.** Copy redacted observations (no names, emails, codes) into a ticket. Human judgment.
+3. **Revoke access (B)** and revoke Access sessions (layers above), so nothing new is written during removal.
+4. **Note the user id** (Supabase → Authentication → Users) and the invitation id: Supabase → SQL Editor → `select id, redeemed_at, redeemed_by from public.beta_invites where email = '<their email>';`. Note both ids privately.
+5. **Delete the portfolio files:** Supabase → Storage → `portfolio` → the folder named with the user id → delete. Expected: folder gone.
+6. **Delete the Supabase user** (Authentication → Users → delete). Expected: the user disappears. The artist, listing, image rows and test booking requests go with it.
+7. **Anonymize the invitation:** SQL Editor → `select public.anonymize_beta_invite('<invitation id>');` Expected result: `anonymized`. Other results: `participant_still_exists` (step 6 did not complete), `invitation_still_open` (revoke first), `already_anonymized`, `not_found` (check the id).
+8. **Verify:** `select email, affiliation_note, anonymized_at from public.beta_invites where id = '<invitation id>';` shows `removed-…@invalid`, empty note, a date. Check the Storage folder is gone and the `/admin` identity list no longer shows the user.
+9. **Record** the date, what was removed, and what remains with a third party (logs, backups). Evidence: your notes only; never paste the email into GitHub.
+
+An unused or revoked invitation that never produced a participant can be anonymized with step 7 alone, after revoking it. A permitted agent could run steps 4–8 only with written authorization and a scoped credential from you; nothing in the app calls this function.
+
+Nothing is deleted automatically. Never place participant emails or codes in GitHub issues.
 
 ### Reviewing sign-in identities that have no artist role (read-only)
 
@@ -86,7 +135,7 @@ Retention: nothing is deleted automatically. Decide a retention period (open dec
 
 If you want an *unadmitted* identity gone: decide whether you recognise the email (human judgment), then delete it in Supabase → Authentication → Users (supported dashboard action). Do not do this for *revoked retained* rows. An invitee whose sign-up was interrupted may be blocked from retrying ("an account already exists") until you either delete that unadmitted identity or help them use password recovery; this is a known trade-off of never deleting automatically.
 
-Why no delete button: the app cannot prove which identities one sign-up attempt created, and deleting straight from the Auth tables has not been verified as a supported Supabase operation (`docs/requirements-coverage.md`). A database function for it exists but is granted to no role.
+Why no delete button: the app cannot prove which identities one sign-up attempt created, and deleting straight from the Auth tables has not been verified as a supported Supabase operation (`docs/requirements-coverage.md`). No database function for it exists either; the earlier one was removed because nothing needs it (tests prove no API role can delete Auth users).
 
 ## Password recovery
 
@@ -98,9 +147,18 @@ What the artist sees:
 3. Mismatched passwords: the page returns with the link still usable.
 4. Outcomes after submitting, and what you should expect them to be told:
 
+Four different facts are kept apart. The page never says more than the evidence supports:
+
+| Fact | How the app knows | What the user is told |
+|---|---|---|
+| **Password modified** | The provider's update call returned no error | "Your password was changed" |
+| **Global sign-out requested / confirmed** | The app asks the provider to end all sessions. "Confirmed" means the provider answered without error. That is the provider's acknowledgement, not an independent check (UNVERIFIED until H7) | "the provider confirmed it ended your other sign-ins" |
+| **Refresh tokens invalidated** | Part of what global sign-out is expected to do. Not observable by the app. Verified only by staging replay H7 (old refresh token must be refused) | Not claimed separately |
+| **Previously issued access token expires** | A signed access token cannot be recalled. It keeps working until it expires (about 1 hour by default, a Supabase setting) | Completed message says an already-signed-in device "can keep working for up to about an hour" |
+
 | Outcome | Message class | Meaning |
 |---|---|---|
-| Completed | notice "Password changed and the provider confirmed other sessions were ended" | Password changed **and** global sign-out confirmed |
+| Completed | notice (`role=status`): password changed, provider confirmed other sign-ins ended, already-signed-in devices may work up to about an hour | Password changed **and** sign-out acknowledged. Not "everyone is locked out right now". |
 | Link invalid/expired/used, or account not allowed to recover (e.g. revoked) | error, identical wording for all | Nothing changed. A revoked participant cannot tell the difference. |
 | Not changed | error "Your password was not changed" | Request a new link |
 | Changed, sign-out not confirmed | **error**-style "could not confirm that other devices were signed out" | Password is new; other devices may still be signed in. Retry recovery, or revoke access (B) if you suspect misuse |
@@ -128,7 +186,7 @@ Each card: what, why, where, steps, success, evidence, failure, blocks.
 
 **H5 — Independent review and release decision.** Why: builder and Witness cannot accept their own work. Steps: have the independent reviewer run the R01–R16 cases from `docs/production-readiness.md` on the exact SHA and record the result. Success: written review per case. Blocks: `PRIVATE_BETA_ACCEPTED`.
 
-**H7 — Authorize a staging replay of account lifecycle and recovery.** Why: signup duplicate handling, recovery tokens, global sign-out and mail are only synthetic so far. What you decide: whether the beta Supabase project may be used for replay, and which test inbox. Technical steps (running the replay, recording results) can be done by a permitted agent with a scoped test credential that you create in H1; you do not have to run them. Success: written replay record per case. Evidence: exact commit, outcomes. Failure: recovery stays marked unverified. Blocks: `PRIVATE_BETA_ACCEPTED` for the account lifecycle only.
+**H7 — Authorize a staging replay of account lifecycle and recovery.** Why: signup duplicate handling, recovery tokens, global sign-out and mail are only synthetic so far. What you decide: whether the beta Supabase project may be used for replay, and which test inbox. Technical steps (running the replay, recording results) can be done by a permitted agent with a scoped test credential that you create in H1; you do not have to run them. Cases to include: a duplicate signup response, recovery link success/expiry/replay, global sign-out then an old refresh token is refused and an old access token still works until it expires, Cloudflare Access: after removing an email from the policy an existing Access session still works, and after revoking sessions it is refused. Success: written replay record per case. Evidence: exact commit, outcomes. Failure: recovery stays marked unverified. Blocks: `PRIVATE_BETA_ACCEPTED` for the account lifecycle only.
 
 **H6 — Consenting participants.** Only you can recruit them (step 1 above). Blocks: `HUMAN_PILOT_VERIFIED`.
 
@@ -136,4 +194,4 @@ Tasks an agent can do without you: code corrections, tests, redacted ticket draf
 
 ## If something goes wrong
 
-Revoke invitations and participant access (see "Revoking access and removing data"), remove the participant in Cloudflare Access, and use the rollback in `docs/deploy.md`. Preserve evidence; do not delete logs needed by the independent reviewer.
+Revoke invitations and participant access (see "Revoking access and removing data"), remove the participant from the Cloudflare Access policy **and** revoke their Access sessions, and use the rollback in `docs/deploy.md`. Preserve evidence; do not delete logs needed by the independent reviewer.

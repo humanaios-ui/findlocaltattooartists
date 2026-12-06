@@ -118,4 +118,17 @@ describe("password recovery outcomes (synthetic provider)", () => {
     await expect(repo.completePasswordReset("h", "short")).rejects.toBeTruthy();
     expect(log.update).toBe(0);
   });
+
+  it("messages keep password change, sign-out acknowledgement and access-token expiry apart", async () => {
+    const { messageFor } = await import("../src/lib/messages");
+    const m = new Proxy({}, { get: (_t, k: string) => messageFor(k) ?? "" }) as Record<string, string>;
+    expect(m["reset-done"]).toMatch(/password was changed/i);
+    expect(m["reset-done"]).toMatch(/provider confirmed/i);
+    expect(m["reset-done"]).toMatch(/up to about an hour/i); // old access pass is not recalled
+    expect(m["reset-done"]).not.toMatch(/all (devices|sessions)|immediately|locked out/i);
+    expect(m["reset-sessions-unconfirmed"]).toMatch(/could not confirm/i);
+    expect(m["reset-sessions-unconfirmed"]).not.toMatch(/provider confirmed/i);
+    expect(m["reset-failed"]).toMatch(/not changed/i);
+    expect(m["reset-unknown"]).toMatch(/could not confirm whether/i);
+  });
 });

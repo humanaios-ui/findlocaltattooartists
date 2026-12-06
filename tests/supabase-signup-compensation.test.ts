@@ -171,3 +171,34 @@ describe("identity provenance", () => {
     expect(calls.signUp).toBe(0);
   });
 });
+
+// Review thread "A repeat signup can delete an existing artist account" (against e7b78f1): a second invite for an
+// address whose artist already exists; Auth hands back the same unconfirmed user id and completion fails on the
+// duplicate role/artist rows. Even if the pre-check is stale or lies, nothing may be deleted.
+describe("repeat invitation for an already-admitted address", () => {
+  it("never deletes the existing identity when the pre-check is stale and completion fails on duplicate rows", async () => {
+    silence();
+    const { repo, calls } = harness({
+      signUp: okSignUp(),
+      complete: async () => ({ error: { message: 'duplicate key value violates unique constraint "user_roles_pkey"' } }),
+      role: async () => ({ data: { user_id: "u" }, error: null }),
+      registered: async () => ({ data: false, error: null }),
+    });
+    await repo.signup(input).catch(() => undefined);
+    expect(calls.deleteUser).toBe(0);
+    expect(calls.guardedDelete).toHaveLength(0);
+  });
+
+  it("refuses before calling Auth when the pre-check sees the existing identity", async () => {
+    const { repo, calls } = harness({
+      signUp: okSignUp(),
+      complete: async () => ({ data: "x", error: null }),
+      role: async () => ({ data: null, error: null }),
+      registered: async () => ({ data: true, error: null }),
+    });
+    await expect(repo.signup(input)).rejects.toMatchObject({ code: "identity-exists" });
+    expect(calls.signUp).toBe(0);
+    expect(calls.deleteUser).toBe(0);
+  });
+});
+

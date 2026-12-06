@@ -101,7 +101,10 @@ with sync_playwright() as p:
     f.click("button[type=submit]")
     f.wait_for_load_state()
     assert "/artist/login" in f.url and "notice=reset-done" in f.url, "mismatch did not consume the token: " + f.url
-    expect(f.locator("[role=status]")).to_contain_text("confirmed other sessions were ended")
+    status = f.locator("[role=status]")
+    expect(status).to_contain_text("password was changed")
+    expect(status).to_contain_text("provider confirmed")
+    expect(status).to_contain_text("up to about an hour")  # an already-issued access pass is not recalled
     recover("demo-ok~a")
     assert "error=reset-invalid" in f.url, "replay refused: " + f.url
     recover("demo-expired~1")

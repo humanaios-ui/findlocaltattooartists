@@ -15,9 +15,9 @@ concurrency:
 
 jobs:
   build:
-    # Pinned: the real-Chromium step failed on ubuntu-latest (see docs/requirements-coverage.md (Historical counterexamples)); Operations #1521 reports
-    # Playwright unsupported on 26.04. Pin is a hypothesis until a maintainer-approved run confirms it.
-    runs-on: ubuntu-24.04
+    # The runner-image pin tried earlier was reverted: logs show the same image (ubuntu-26.04, 20261129.15) passed this step on
+    # other branches and failed on this branch only at the first Chromium launch (see docs/requirements-coverage.md, CI history).
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -85,7 +85,7 @@ jobs:
           DATABASE_URL: postgres://postgres@localhost:5432/flta
 
   invited-journey:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -99,7 +99,8 @@ jobs:
       - run: pip install playwright
       - name: Start synthetic demo server
         run: |
-          # Bind IPv4 explicitly: "localhost" can resolve to ::1 only, which curl/Playwright on 127.0.0.1 never reach.
+          # The journey targets 127.0.0.1, so bind it explicitly. Whether the earlier failure was an IPv6-only bind is UNPROVEN:
+          # the failure path below records the evidence (listening sockets, name resolution, server log).
           FLTA_DEMO=1 BETA_INVITE_REQUIRED=1 npx astro dev --host 127.0.0.1 --port 4321 > /tmp/dev.log 2>&1 &
           for i in $(seq 1 30); do
             code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4321/artist/signup || true)
@@ -107,7 +108,11 @@ jobs:
             [ "$code" = "200" ] && exit 0
             sleep 2
           done
-          cat /tmp/dev.log; exit 1
+          echo "--- server log"; cat /tmp/dev.log
+          echo "--- listening sockets"; ss -ltnp || true
+          echo "--- localhost resolution"; getent ahosts localhost || true
+          echo "--- probes"; for u in http://127.0.0.1:4321/artist/signup "http://[::1]:4321/artist/signup" http://localhost:4321/artist/signup; do echo -n "$u -> "; curl -s -o /dev/null -w '%{http_code}\n' "$u" || true; done
+          exit 1
       - name: Invited signup and recovery journey (synthetic)
         run: python3 tests/invited-signup-browser.py
         env:

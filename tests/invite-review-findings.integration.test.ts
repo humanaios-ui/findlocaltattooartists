@@ -29,6 +29,9 @@ describeIf("review findings on postgres (reproduction then correction)", () => {
     pool.on("error", () => {});
     const setup = await pool.connect();
     await setup.query(readFileSync("supabase/tests/stubs.sql", "utf8"));
+    // Supabase grants EXECUTE on new public functions to the API roles by default. Model that, so a function the
+    // migration forgets to revoke is executable here exactly as it would be on a real project.
+    await setup.query(`alter default privileges in schema public grant execute on functions to anon, authenticated, service_role`);
     for (const name of readdirSync("supabase/migrations").filter((n) => n.endsWith(".sql")).sort()) {
       await setup.query(readFileSync(`supabase/migrations/${name}`, "utf8"));
     }
@@ -205,16 +208,36 @@ describeIf("review findings on postgres (reproduction then correction)", () => {
     });
   });
 
-  describe("P0 identity review and guarded cleanup", () => {
+  describe("P0 identity review (read-only; no cleanup function exists)", () => {
     const review = async () =>
       (await service((c) => c.query(`select * from public.auth_identity_review('1 hour')`))).rows as { user_id: string; classification: string }[];
-    const del = async (n: number, min = "1 hour", max: string | null = null) =>
-      // Runs as the database owner: no API role may execute this function (see the grant test below).
-      (await q(`select public.delete_unadmitted_identity($1,$2::interval,$3::interval) as r`, [uid(n), min, max])).rows[0].r as string;
     const age = (n: number, interval: string) => q(`update auth.users set created_at = now() - $2::interval where id = $1`, [uid(n), interval]);
 
-    it("exposes no destructive identity function to any API role, and answers existence only to service_role", async () => {
-      await expect(service((c) => c.query(`select public.delete_unadmitted_identity($1,'0 seconds',null)`, [uid(800)]))).rejects.toThrow(/permission denied/);
+    it("has no function that deletes Auth identities, and no API role can delete from auth.users (effective privileges)", async () => {
+      expect((await q(`select to_regprocedure('public.delete_unadmitted_identity(uuid,interval,interval)') as f`)).rows[0].f).toBeNull();
+      const roles = ["anon", "authenticated", "service_role"];
+      for (const role of roles) {
+        expect((await q(`select has_table_privilege($1,'auth.users','DELETE') as d, has_table_privilege($1,'auth.users','TRUNCATE') as t`, [role])).rows[0]).toEqual({ d: false, t: false });
+      }
+      // Every public function whose body touches auth.users: list who can execute it, counting inherited membership and default grants.
+      const touching = (await q(
+        `select p.proname, p.prosecdef,
+                has_function_privilege('anon', p.oid, 'EXECUTE') as anon_x,
+                has_function_privilege('authenticated', p.oid, 'EXECUTE') as auth_x,
+                has_function_privilege('service_role', p.oid, 'EXECUTE') as svc_x,
+                p.prosrc ~* 'delete\\s+from\\s+auth\\.' as deletes_auth
+           from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+          where n.nspname = 'public' and p.prosrc ~* 'auth\\.users'
+          order by 1`,
+      )).rows as { proname: string; prosecdef: boolean; anon_x: boolean; auth_x: boolean; svc_x: boolean; deletes_auth: boolean }[];
+      expect(touching.map((r) => r.proname)).toEqual(["auth_email_registered", "auth_identity_review"]);
+      for (const r of touching) {
+        expect([r.proname, r.anon_x, r.auth_x, r.deletes_auth]).toEqual([r.proname, false, false, false]);
+      }
+      // No security-definer function anywhere in public deletes from the auth schema.
+      expect((await q(`select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prosrc ~* 'delete\\s+from\\s+auth\\.'`)).rowCount).toBe(0);
+      // auth.users also exposes no write privilege through default ACLs on the auth schema.
+      expect((await q(`select 1 from pg_default_acl d join pg_namespace n on n.oid=d.defaclnamespace where n.nspname='auth'`)).rowCount).toBe(0);
       for (const role of ["anon", "authenticated"]) {
         const c = await pool.connect();
         try {
@@ -252,33 +275,66 @@ describeIf("review findings on postgres (reproduction then correction)", () => {
       expect(rows[uid(803)]).toBeUndefined();
     });
 
-    it("never deletes a retained, admitted, too-new or too-old identity, and deletes only an unadmitted one", async () => {
-      expect(await del(802)).toBe("retained");
-      expect(await del(803)).toBe("admitted");
-      expect(await del(801)).toBe("too_new");
-      expect(await del(800, "0 seconds", "1 hour")).toBe("too_old");
-      expect((await q(`select 1 from auth.users where id in ($1,$2,$3,$4)`, [uid(800), uid(801), uid(802), uid(803)])).rowCount).toBe(4);
-      expect((await q(`select 1 from public.artists where user_id = $1`, [uid(802)])).rowCount).toBe(1);
-      expect(await del(800)).toBe("deleted");
-      expect(await del(800)).toBe("not_found");
+  });
+
+  describe("authorized participant data removal (inventory on Postgres)", () => {
+    const anonymize = async (id: string) => (await service((c) => c.query(`select public.anonymize_beta_invite($1) as r`, [id]))).rows[0].r as string;
+
+    it("deleting the Auth user cascades artist, listing, images and booking requests, but NOT the invitation email/note or storage objects", async () => {
+      await service((c) => c.query(`select * from public.create_beta_invite($1,'rm@example.com','shop_representative_artist','phoenix','Works at Example Ink',$2,null,50)`, [HASH(950), future()]));
+      const held = await claim(950, "rm@example.com");
+      await addUser(950);
+      const artistId = (await complete(950, "rm@example.com", held.id, held.claim_nonce)).rows[0].artist;
+      const listingId = (await q(`insert into public.listings (artist_id, slug, display_name, city_slug, bio) values ($1,'rm-slug','Rm','phoenix','b') returning id`, [artistId])).rows[0].id;
+      await q(`insert into storage.objects (bucket_id, name) values ('portfolio', $1)`, [`${uid(950)}/${uid(9501)}.webp`]);
+      await q(`insert into public.portfolio_images (id, listing_id, storage_path, alt_text, byte_size, rights_acknowledged_at) values ($1,$2,$3,'a',10,now())`, [uid(9501), listingId, `${uid(950)}/${uid(9501)}.webp`]);
+      await q(`insert into public.booking_requests (listing_id, artist_id, guest_name, guest_email, guest_phone, preferred_city, notes, preferred_dates, age_acknowledged_at, manage_token)
+               values ($1,$2,'Guest','guest@example.com','5550100','phoenix','n','d',now(),'rm-token')`, [listingId, artistId]);
+      await q(`insert into public.reports (listing_id, listing_slug, artist_name, reporter_email, reason) values ($1,'rm-slug','Rm','rep@example.com','r')`, [listingId]);
+      const invite = held.id as string;
+
+      // Refused while the participant exists.
+      expect(await anonymize(invite)).toBe("participant_still_exists");
+
+      await q(`delete from auth.users where id = $1`, [uid(950)]);
+      const left = async (sql: string) => (await q(sql, [uid(950)])).rowCount;
+      expect(await left(`select 1 from public.user_roles where user_id = $1`)).toBe(0);
+      expect(await left(`select 1 from public.artists where user_id = $1`)).toBe(0);
+      expect((await q(`select 1 from public.listings where slug='rm-slug'`)).rowCount).toBe(0);
+      expect((await q(`select 1 from public.portfolio_images where storage_path like $1`, [`${uid(950)}/%`])).rowCount).toBe(0);
+      expect((await q(`select 1 from public.booking_requests where manage_token='rm-token'`)).rowCount).toBe(0); // guest's request is removed too
+      expect((await q(`select 1 from public.reports where listing_slug='rm-slug'`)).rowCount).toBe(0);
+      // What the cascade does NOT remove:
+      expect((await q(`select 1 from storage.objects where name like $1`, [`${uid(950)}/%`])).rowCount).toBe(1);
+      const row = (await q(`select email, affiliation_note, redeemed_by, redeemed_at from public.beta_invites where id = $1`, [invite])).rows[0];
+      expect(row).toMatchObject({ email: "rm@example.com", affiliation_note: "Works at Example Ink", redeemed_by: null });
+
+      expect(await anonymize(invite)).toBe("anonymized");
+      const after = (await q(`select email, affiliation_note, redeemed_at, consent_recorded_at, city_slug, anonymized_at from public.beta_invites where id = $1`, [invite])).rows[0];
+      expect(after.email).toBe(`removed-${invite}@invalid`);
+      expect(after.affiliation_note).toBe("");
+      expect(after.redeemed_at).not.toBeNull();
+      expect(after.consent_recorded_at).not.toBeNull();
+      expect(after.anonymized_at).not.toBeNull();
+      expect(await anonymize(invite)).toBe("already_anonymized");
+      expect(await anonymize(uid(1))).toBe("not_found");
     });
 
-    it("never leaves an admitted artist without an identity under concurrent admission and cleanup", async () => {
-      for (let i = 0; i < 12; i += 1) {
-        const n = 900 + i;
-        await addUser(n);
-        await age(n, "3 hours");
-        const [admission, cleanup] = await Promise.allSettled([
-          service((c) => c.query(`select public.complete_artist_signup($1,$2,null,null) as artist`, [uid(n), `race${n}@example.com`])),
-          del(n),
-        ]);
-        const identity = (await q(`select 1 from auth.users where id = $1`, [uid(n)])).rowCount;
-        const role = (await q(`select 1 from public.user_roles where user_id = $1`, [uid(n)])).rowCount;
-        const artist = (await q(`select 1 from public.artists where user_id = $1`, [uid(n)])).rowCount;
-        // Either the admission won (identity, role and artist exist) or cleanup won (none exist). Never a mix.
-        expect([identity, role, artist]).toSatisfy((v: (number | null)[]) => v.every((x) => x === 1) || v.every((x) => x === 0));
-        if (identity === 1) expect(cleanup.status === "fulfilled" && (cleanup as PromiseFulfilledResult<string>).value).toBe("admitted");
-        else expect(admission.status).toBe("rejected");
+    it("refuses to anonymize an open invitation, anonymizes a revoked one, and is not callable by API roles", async () => {
+      const id = (await create(951, "open@example.com", 50)).rows[0].id as string;
+      expect(await anonymize(id)).toBe("invitation_still_open");
+      await service((c) => c.query(`select public.revoke_beta_invite($1)`, [id]));
+      expect(await anonymize(id)).toBe("anonymized");
+      for (const role of ["anon", "authenticated"]) {
+        const c = await pool.connect();
+        try {
+          await c.query("begin");
+          await c.query(`set local role ${role}`);
+          await expect(c.query(`select public.anonymize_beta_invite($1)`, [id])).rejects.toThrow(/permission denied/);
+        } finally {
+          await c.query("rollback");
+          c.release();
+        }
       }
     });
   });

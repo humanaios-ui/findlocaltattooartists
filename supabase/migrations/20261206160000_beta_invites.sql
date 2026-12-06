@@ -23,6 +23,7 @@ create table public.beta_invites (
   redeemed_by uuid references auth.users (id) on delete set null,
   created_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now(),
+  anonymized_at timestamptz,
   check (expires_at > created_at),
   check ((claimed_at is null) = (claim_nonce is null) or redeemed_at is not null)
 );
@@ -213,7 +214,7 @@ declare
   city text;
   has_invite boolean := false;
 begin
-  -- Serializes with delete_unadmitted_identity so admission and cleanup cannot interleave.
+  -- Per-user lock: concurrent completions for one identity are serialized.
   perform pg_advisory_xact_lock(hashtext('flta_user:' || p_user_id::text));
   if p_invite_id is not null then
     select * into inv from public.beta_invites where id = p_invite_id for update;
@@ -308,32 +309,37 @@ as $$
   select exists (select 1 from auth.users u where lower(u.email) = lower(p_email));
 $$;
 
--- NOT GRANTED to any API role. Direct deletion from auth.users has not been verified against supported
--- Supabase account-management (auth.admin.deleteUser / dashboard), and signup cannot prove it created an
--- identity, so no application path may call this. Kept for tests and for a future, separately verified use.
--- The only deletion path for Auth identities. Rechecks under the same per-user lock that
--- complete_artist_signup takes, so a concurrent admission wins and a retained record is never removed.
-create or replace function public.delete_unadmitted_identity(p_user_id uuid, p_min_age interval, p_max_age interval default null)
+-- Authorized removal step for the invitation record. Deleting the Auth user nulls redeemed_by but leaves email and
+-- affiliation_note on the invitation. This replaces them, keeps the dates/city/consent timestamp for the audit trail,
+-- and refuses while the invitation could still be used or the participant still exists. Run only by a human or an
+-- explicitly authorized executor (service role / SQL editor); no application route calls it.
+create or replace function public.anonymize_beta_invite(p_invite_id uuid)
 returns text
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
-  created timestamptz;
+  inv public.beta_invites;
 begin
-  perform pg_advisory_xact_lock(hashtext('flta_user:' || p_user_id::text));
-  select u.created_at into created from auth.users u where u.id = p_user_id;
+  select * into inv from public.beta_invites where id = p_invite_id for update;
   if not found then return 'not_found'; end if;
-  if exists (select 1 from public.user_roles where user_id = p_user_id) then return 'admitted'; end if;
-  if exists (select 1 from public.artists where user_id = p_user_id)
-     or exists (select 1 from public.beta_invites where redeemed_by = p_user_id) then return 'retained'; end if;
-  if created > now() - p_min_age then return 'too_new'; end if;
-  if p_max_age is not null and created < now() - p_max_age then return 'too_old'; end if;
-  delete from auth.users where id = p_user_id;
-  return 'deleted';
+  if inv.anonymized_at is not null then return 'already_anonymized'; end if;
+  if inv.redeemed_by is not null then return 'participant_still_exists'; end if;
+  if inv.redeemed_at is null and inv.revoked_at is null and inv.expires_at > now() then return 'invitation_still_open'; end if;
+  update public.beta_invites
+     set email = 'removed-' || id::text || '@invalid',
+         affiliation_note = '',
+         anonymized_at = now()
+   where id = p_invite_id;
+  return 'anonymized';
 end;
 $$;
+
+-- There is deliberately no function that deletes from auth.users. Signup cannot prove it created an identity,
+-- and direct deletion from the Auth tables is unverified against supported Supabase account management.
+-- Identities are removed by a human in the Supabase dashboard (or auth.admin.deleteUser) after review.
+-- tests/invite-review-findings.integration.test.ts asserts no such function exists and no API role can delete.
 
 -- Artist status is the user_roles row, not artist ownership. Policies below require it, so removing
 -- the role (revoke_artist_access) cuts database access even though the artist record is retained.
@@ -450,12 +456,10 @@ begin
     'revoke_artist_access(uuid)',
     'auth_identity_review(interval)',
     'auth_email_registered(text)',
-    'delete_unadmitted_identity(uuid,interval,interval)'
+    'anonymize_beta_invite(uuid)'
   ] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', fn);
-    if fn <> 'delete_unadmitted_identity(uuid,interval,interval)' then
-      execute format('grant execute on function public.%s to service_role', fn);
-    end if;
+    execute format('grant execute on function public.%s to service_role', fn);
   end loop;
 end
 $$;
