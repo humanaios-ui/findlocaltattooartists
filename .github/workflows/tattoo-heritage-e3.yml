@@ -1,0 +1,29 @@
+name: FLTA Tattoo Heritage E3 transmission research checks
+on:
+  pull_request:
+    paths:
+      - 'research/tattoo-heritage-e1/**'
+      - 'src/lib/styles.ts'
+      - '.github/workflows/tattoo-heritage-e3.yml'
+  push:
+    paths:
+      - 'research/tattoo-heritage-e1/**'
+      - 'src/lib/styles.ts'
+      - '.github/workflows/tattoo-heritage-e3.yml'
+permissions:
+  contents: read
+jobs:
+  transmission-context:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Replay nine historical context boundary checks
+        run: node --test research/tattoo-heritage-e1/transmission-cases-e3.test.mjs
+      - name: Preserve existing 14-style and DRIP safeguards
+        run: |
+          node --test research/tattoo-heritage-e1/history-research.test.mjs
+          node --test research/tattoo-heritage-e1/movement.test.mjs

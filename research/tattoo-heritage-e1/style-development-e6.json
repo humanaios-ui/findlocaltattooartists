@@ -1,0 +1,371 @@
+{
+  "experiment": "FLTA-IBI-THB-STYLE-REVERSE-E6",
+  "as_of": "2026-12-05",
+  "status": "RESEARCH_CANDIDATE",
+  "authority_effect": "NONE",
+  "baseline": {
+    "ibi_pr": 24,
+    "ibi_head": "75a7bc07d53bf80dc2610f302f249019daedaa16",
+    "public_source_file": "research/ibi/workflow-map.mjs",
+    "business_count": 14,
+    "cities": [
+      "fort-walton-beach",
+      "phoenix"
+    ],
+    "thb_pr": 25,
+    "style_source": "src/lib/styles.ts"
+  },
+  "terms": {
+    "business": "Studio or business reported in IBI. Not automatically one individual artist.",
+    "style_claim": "A source says an artist/studio uses a named style; a claim not independent skill validation.",
+    "subject_interest": "Subject matter the artist likes is not identical to a named tattoo style.",
+    "training_edge": "Requires dated firsthand source and relevant consent. Never inferred from stylistic resemblance.",
+    "reverse_engineering": "Recover observable techniques, explicitly reported education, changes over time and resource needs; never clone copyrighted/sacred designs or infer permissions."
+  },
+  "businesses": [
+    {
+      "id": "HH",
+      "business": "Hollow Hill Tattoo Studio",
+      "city": "fort-walton-beach",
+      "reported_style_claims": [],
+      "artist_claims": [],
+      "status": "STYLE_EVIDENCE_NOT_ASSESSED",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": []
+    },
+    {
+      "id": "AH",
+      "business": "Art from the Heart",
+      "city": "fort-walton-beach",
+      "reported_style_claims": [],
+      "artist_claims": [],
+      "status": "STYLE_EVIDENCE_NOT_ASSESSED",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": []
+    },
+    {
+      "id": "FH",
+      "business": "Full Hearts Tattoo Collective",
+      "city": "fort-walton-beach",
+      "reported_style_claims": [],
+      "artist_claims": [],
+      "status": "STYLE_EVIDENCE_NOT_ASSESSED",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": []
+    },
+    {
+      "id": "BE",
+      "business": "Black Eye Tattoo",
+      "city": "fort-walton-beach",
+      "reported_style_claims": [],
+      "artist_claims": [],
+      "status": "STYLE_EVIDENCE_NOT_ASSESSED",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": []
+    },
+    {
+      "id": "TZ",
+      "business": "Tattoo Zoo",
+      "city": "fort-walton-beach",
+      "reported_style_claims": [],
+      "artist_claims": [],
+      "status": "STYLE_EVIDENCE_NOT_ASSESSED",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": []
+    },
+    {
+      "id": "AP",
+      "business": "Alien Phone Tattoo",
+      "city": "fort-walton-beach",
+      "reported_style_claims": [],
+      "artist_claims": [],
+      "status": "STYLE_EVIDENCE_NOT_ASSESSED",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": []
+    },
+    {
+      "id": "LB",
+      "business": "Creating Beauty By Lana",
+      "city": "fort-walton-beach",
+      "reported_style_claims": [
+        {
+          "style": "fine-line",
+          "level": "THIRD_PARTY_INDEXED_REVIEW",
+          "verified_artist": false
+        }
+      ],
+      "artist_claims": [],
+      "status": "THIRD_PARTY_REPORTED_ONLY_AND_LOCATION_HOLD",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": [
+        {
+          "url": "https://www.tattooshops.net/styles/fine-line/florida/",
+          "kind": "THIRD_PARTY_INDEXED_REVIEW",
+          "claim": "Fine-line mentioned in index; not a confirmed artist specialization"
+        }
+      ],
+      "address_dispute": "PRESERVE_TWO_IBI_CANDIDATES"
+    },
+    {
+      "id": "GA",
+      "business": "Grand Avenue Tattoo & Piercings",
+      "city": "phoenix",
+      "reported_style_claims": [
+        {
+          "style": "black-and-grey",
+          "level": "FIRST_PARTY_STUDIO_SELF_DESCRIPTION",
+          "verified_artist": false
+        },
+        {
+          "style": "fine-line",
+          "level": "FIRST_PARTY_STUDIO_SELF_DESCRIPTION",
+          "verified_artist": false
+        },
+        {
+          "style": "neo-traditional",
+          "level": "FIRST_PARTY_STUDIO_SELF_DESCRIPTION",
+          "verified_artist": false
+        },
+        {
+          "style": "traditional",
+          "level": "FIRST_PARTY_STUDIO_SELF_DESCRIPTION",
+          "verified_artist": false
+        },
+        {
+          "style": "illustrative",
+          "level": "FIRST_PARTY_STUDIO_SELF_DESCRIPTION",
+          "verified_artist": false
+        }
+      ],
+      "artist_claims": [],
+      "status": "FIRST_PARTY_STUDIO_SELF_DESCRIBED",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": [
+        {
+          "url": "https://grandavenuetattoo.com/get-a-tattoo/",
+          "kind": "FIRST_PARTY_STUDIO_PAGE",
+          "claim": "Studio describes categories; not matched to a named individual by this page"
+        }
+      ]
+    },
+    {
+      "id": "GR",
+      "business": "Golden Rule Tattoo Camelback",
+      "city": "phoenix",
+      "reported_style_claims": [],
+      "artist_claims": [],
+      "status": "STYLE_EVIDENCE_NOT_ASSESSED",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": []
+    },
+    {
+      "id": "TS",
+      "business": "27 Tattoo Studio",
+      "city": "phoenix",
+      "reported_style_claims": [],
+      "artist_claims": [
+        {
+          "artist": "Anthony Triana",
+          "styles": [
+            "blackwork",
+            "geometric"
+          ],
+          "level": "FIRST_PARTY_ARTIST_PROFILE",
+          "subject_notes": []
+        },
+        {
+          "artist": "Lina Lovely",
+          "styles": [
+            "illustrative"
+          ],
+          "level": "FIRST_PARTY_ARTIST_PROFILE",
+          "subject_notes": [
+            "nature",
+            "portrait",
+            "traditional imagery with a twist (not verified traditional specialization)"
+          ]
+        },
+        {
+          "artist": "Eric Jones",
+          "styles": [
+            "neo-traditional",
+            "illustrative"
+          ],
+          "level": "FIRST_PARTY_ARTIST_PROFILE",
+          "subject_notes": []
+        },
+        {
+          "artist": "Kaitlyn Egan",
+          "styles": [
+            "traditional"
+          ],
+          "level": "FIRST_PARTY_ARTIST_PROFILE",
+          "subject_notes": []
+        },
+        {
+          "artist": "David O'Donnell",
+          "styles": [
+            "neo-traditional",
+            "illustrative"
+          ],
+          "level": "FIRST_PARTY_ARTIST_PROFILE",
+          "subject_notes": [
+            "anime is listed among preferred subjects, not proven FLTA Anime-style specialization"
+          ]
+        }
+      ],
+      "status": "FIRST_PARTY_ARTIST_SELF_DESCRIBED",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": [
+        {
+          "url": "https://www.27tattoo.com/artists",
+          "kind": "FIRST_PARTY_ARTIST_BIO",
+          "claim": "Named artists self-describe stylistic specialties; not an independent license or lineage receipt"
+        }
+      ],
+      "address_dispute": {
+        "IBI_public_suite": "#141",
+        "first_party_site_suite": "145F",
+        "status": "UNRESOLVED_HOLD"
+      }
+    },
+    {
+      "id": "HN",
+      "business": "High Noon Tattoo",
+      "city": "phoenix",
+      "reported_style_claims": [],
+      "artist_claims": [],
+      "status": "STYLE_EVIDENCE_NOT_ASSESSED",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": []
+    },
+    {
+      "id": "BB",
+      "business": "Baby Boys Tattoo",
+      "city": "phoenix",
+      "reported_style_claims": [],
+      "artist_claims": [],
+      "status": "STYLE_EVIDENCE_NOT_ASSESSED",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": []
+    },
+    {
+      "id": "GW",
+      "business": "GreyWash Ink Tattoo",
+      "city": "phoenix",
+      "reported_style_claims": [
+        {
+          "style": "black-and-grey",
+          "level": "FIRST_PARTY_BROAD_BLACK_GREY_SERVICE_NOT_SPECIFIC_REALISM",
+          "verified_artist": false
+        }
+      ],
+      "artist_claims": [],
+      "status": "FIRST_PARTY_ADJACENT_CATEGORY_ONLY",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": [
+        {
+          "url": "https://greywashtattoo.com/black-and-grey-tattoos-phoenix/",
+          "kind": "FIRST_PARTY_STUDIO_SERVICE",
+          "claim": "Black-and-grey service; does not independently verify Black & Grey Realism taxonomy or artist mastery"
+        }
+      ]
+    },
+    {
+      "id": "NM",
+      "business": "North Mountain Tattoo",
+      "city": "phoenix",
+      "reported_style_claims": [],
+      "artist_claims": [],
+      "status": "STYLE_EVIDENCE_NOT_ASSESSED",
+      "lineage_edges": [],
+      "approved_FLTA_profile": false,
+      "artist_consents_for_publication": false,
+      "commercial_art_license": "UNKNOWN",
+      "actual_skill_development_timeline": "UNKNOWN",
+      "sources": []
+    }
+  ],
+  "controls": {
+    "no_customer_records": true,
+    "no_private_ibi_desk": true,
+    "no_data_scraping": true,
+    "no_automated_education_enrollment": true,
+    "no_artwork_reproduction": true,
+    "no_profile_publication": true,
+    "no_automatic_artist_teacher_edges": true,
+    "unknown_style_does_not_equal_no_style": true
+  },
+  "outcome": {
+    "direct_first_party_named_artist_profiles": 5,
+    "direct_self_reported_artist_style_edges": 8,
+    "businesses_with_any_source_style_context": 4,
+    "businesses_with_first_party_exact_style_or_artist_claim": 2,
+    "businesses_with_third_party_only_style_report": 1,
+    "businesses_with_adjacent_style_only": 1,
+    "businesses_with_no_audited_style_source": 10,
+    "verified_artist_training_lineages": 0,
+    "actual_style_development_timelines": 0,
+    "human_benefit": "UNKNOWN"
+  },
+  "next_WWNL_questions": [
+    "For each consenting artist, which works and dates demonstrate the style over time?",
+    "Which style labels are artist self-descriptions versus customer or third-party categories?",
+    "What actual mentors, classes or tools does the artist identify, with sources and consent?",
+    "Which source or resource would help a documented training gap? Is it free, licensed and currently eligible?",
+    "Does the artist want FLTA to display or update those relationships?"
+  ],
+  "no_external_actions": true
+}

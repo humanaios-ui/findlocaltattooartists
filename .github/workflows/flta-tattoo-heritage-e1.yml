@@ -1,0 +1,23 @@
+name: FLTA Tattoo History and Artist Lineage E1
+on:
+  pull_request:
+    paths:
+      - 'research/tattoo-heritage-e1/**'
+      - 'src/lib/styles.ts'
+      - 'src/lib/cities.ts'
+      - '.github/workflows/flta-tattoo-heritage-e1.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate source taxonomy and synthetic graph rules
+        run: node --test research/tattoo-heritage-e1/movement.test.mjs
