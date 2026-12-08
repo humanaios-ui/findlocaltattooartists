@@ -1,0 +1,2346 @@
+{
+  "schema": "flta-observatory-manifest/2",
+  "generator_version": "observatory-e0/2",
+  "authority_effect": "NONE",
+  "observed_source": {
+    "repo": "humanaios-ui/findlocaltattooartists",
+    "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+    "observed_at": "2026-12-06T22:49:16.807Z"
+  },
+  "revisions": {
+    "observed_source": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+    "collector": "2fb8da13639c5db36e0aae238d74eae8eab7383e",
+    "collector_tree_clean": true,
+    "generator": "2fb8da13639c5db36e0aae238d74eae8eab7383e",
+    "current_head_at_generation": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+    "output": "the commit containing these files; not self-embedded"
+  },
+  "collection": {
+    "complete": true,
+    "head_stable": true,
+    "requests": 18,
+    "timings_ms": {
+      "collection": 6503
+    },
+    "collections": {
+      "workflow_runs": {
+        "cap": 200,
+        "total_available": 5,
+        "inspected": 5,
+        "omitted": 0,
+        "inaccessible": 0,
+        "total_exact": true,
+        "complete": true
+      },
+      "prs": {
+        "cap": 100,
+        "total_available": 6,
+        "inspected": 6,
+        "omitted": 0,
+        "inaccessible": 0,
+        "total_exact": true,
+        "complete": true
+      },
+      "review_threads": {
+        "cap": 200,
+        "total_available": 32,
+        "inspected": 32,
+        "omitted": 0,
+        "inaccessible": 0,
+        "total_exact": true,
+        "complete": true
+      },
+      "check_runs": {
+        "cap": 200,
+        "total_available": 56,
+        "inspected": 56,
+        "omitted": 0,
+        "inaccessible": 0,
+        "total_exact": true,
+        "complete": true
+      },
+      "issues": {
+        "cap": 200,
+        "total_available": 3,
+        "inspected": 3,
+        "omitted": 0,
+        "inaccessible": 0,
+        "total_exact": true,
+        "complete": true
+      }
+    }
+  },
+  "mechanisms": {
+    "schema": "flta-mechanisms/1",
+    "operations_repo": "humanaios-ui/operations",
+    "operations_revision": "cb46954c7b43fe91227552ffb536ccfdcd5a45f4",
+    "observed_at": "2026-12-06T22:00:00Z",
+    "note": "Read-only inspection of the public operations repository. Existence there is not integration here.",
+    "items": [
+      {
+        "name": "AI Context Generator",
+        "path": "tools/ai_context_generator_v0_1.py @ 15301a55; schemas/ai_context_v1.schema.json @ c2e5a6d0",
+        "maturity": "v0.1, 693 lines",
+        "local": "ABSENT",
+        "cross_repo": "EXISTS",
+        "integration": "NOT INTEGRATED (cross-repo native)",
+        "verification": "pytest 48 passed (with SCVC tests, needs jsonschema)",
+        "note": "Reads REGISTERED.md, CLAUDE.md, system_graph.json and the GitHub API of operations."
+      },
+      {
+        "name": "Session Graph (chat_graph)",
+        "path": "chat_graph/build_longitudinal_graph.py @ 9cfe049e",
+        "maturity": "derived, non-canonical, authority none; planning surface (ops #677 open)",
+        "local": "ABSENT",
+        "cross_repo": "EXISTS (seed)",
+        "integration": "NOT INTEGRATED (proposed)",
+        "verification": "UNKNOWN: no test file found",
+        "note": "Whether it is the full Session Graph is UNKNOWN."
+      },
+      {
+        "name": "Resource Miner: document_source_reflex",
+        "path": "humanaios-funding-pipeline/resource-miner/resource_miner/document_source_reflex.py @ 34e2a6b0",
+        "maturity": "529 lines",
+        "local": "ABSENT",
+        "cross_repo": "EXISTS",
+        "integration": "NOT INTEGRATED (synthetic projection only here)",
+        "verification": "pytest passed (53 passed with the two rows below)",
+        "note": "No FLTA-specific operational use observed."
+      },
+      {
+        "name": "Claim state machine (Truth Maintenance analogue)",
+        "path": "humanaios-funding-pipeline/resource-miner/resource_miner/claim_state_machine.py @ d00a2cc0",
+        "maturity": "622 lines; SUPPORTED/CONTRADICTED/FALSIFIED/NOT_APPLICABLE",
+        "local": "ABSENT",
+        "cross_repo": "EXISTS",
+        "integration": "NOT INTEGRATED",
+        "verification": "pytest passed",
+        "note": "Truth Maintenance has no confirmed file; whether this IS Truth Maintenance is UNKNOWN."
+      },
+      {
+        "name": "On-Track Reflex",
+        "path": "humanaios-funding-pipeline/resource-miner/resource_miner/on_track_progress.py @ 9449dc5a",
+        "maturity": "185 lines; doc says PROPOSED, read-only; receipt UNSIGNED",
+        "local": "ABSENT",
+        "cross_repo": "EXISTS (proposed)",
+        "integration": "NOT INTEGRATED",
+        "verification": "python tests passed; browser tests not run",
+        "note": "Operations workflow runs on its own PRs; no FLTA binding."
+      },
+      {
+        "name": "SCVC state continuity",
+        "path": "tools/state_continuity_verification_v0_1.py @ 971e27ed",
+        "maturity": "236 lines; read-only, non-authoritative, synthetic sets",
+        "local": "ABSENT",
+        "cross_repo": "EXISTS (synthetic demo)",
+        "integration": "NOT INTEGRATED",
+        "verification": "pytest passed; scvc-milestone-witness workflow last runs FAILED",
+        "note": "Hosted witness workflow failure observed in operations."
+      },
+      {
+        "name": "Resource Brokerage",
+        "path": "humanaios-funding-pipeline/resource-miner/resource_miner/broker.py @ 25957e7b; experiments/flta_ibi_broker_e1e/",
+        "maturity": "668 lines; FLTA IBI adapter is a synthetic replay, README: not a live adapter",
+        "local": "ABSENT",
+        "cross_repo": "EXISTS (synthetic demo)",
+        "integration": "NOT INTEGRATED (reconciliation blocker)",
+        "verification": "adapter tests NOT RUN here (UNKNOWN)",
+        "note": "Replay workflow runs only on specific research branches."
+      },
+      {
+        "name": "Signal Router",
+        "path": "none (ops #641 is a process issue, ADMISSION_REQUESTED)",
+        "maturity": "proposed",
+        "local": "ABSENT",
+        "cross_repo": "NO IMPLEMENTATION FOUND",
+        "integration": "PROPOSED only",
+        "verification": "n/a",
+        "note": "Only mentions in schema and hydration JSON."
+      },
+      {
+        "name": "ACAT",
+        "path": "acat_x_truth.py @ 4191aa45 and acat-* workflows",
+        "maturity": "depth not reviewed",
+        "local": "ABSENT",
+        "cross_repo": "EXISTS",
+        "integration": "NOT INTEGRATED",
+        "verification": "UNKNOWN",
+        "note": "Not relevant to FLTA evidence so far."
+      }
+    ]
+  },
+  "generated_at": "2026-12-06T22:49:23.000Z",
+  "freshness": {
+    "status": "FRESH",
+    "reason": "Observed head equals current default-branch head 2ce5e34; collection complete; within 24 h TTL.",
+    "coverage": "COMPLETE",
+    "expires_at": "2026-12-07T22:49:16.807Z",
+    "ttl_hours": 24
+  },
+  "idempotency_key": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99:9b3f615f98fe29cd861c8de7bf11d612287c73e86273a8511c391d571fa7c24e",
+  "input_hash": "9b3f615f98fe29cd861c8de7bf11d612287c73e86273a8511c391d571fa7c24e",
+  "content_hash": "2fe3ecdb4226bbf624b0cdb9bbc0ca82b63c1c9915ee12911e37079ae3353f27",
+  "totals": {
+    "claims": 58,
+    "green": 11,
+    "amber": 15,
+    "red": 4,
+    "gray": 19,
+    "blue": 9,
+    "held": 4,
+    "stale": 0,
+    "contradictions": 4
+  },
+  "disposition": "NOT RELEASE-READY: 4 observed red claims; Coming Soon only",
+  "recommendation": "Next verified outcome: Replay R07-R11 on isolated staging at an exact SHA. Smallest next step: Establish cause of the failed rls check on PR #29 at its head (agent).",
+  "inspection": {
+    "tracked_files_listed": 147,
+    "documents_read_in_full": [
+      "README.md",
+      "docs/production-readiness.md",
+      "docs/public-identity-private-lab-e0.md",
+      "docs/cloudflare-consolidation-e0.md",
+      "docs/flta-drip-e0.md",
+      "docs/rollback-coming-soon-e0.md",
+      "release-desk/README.md",
+      "research/ibi/README.md",
+      "review/README.md",
+      "launch/README.md"
+    ],
+    "issues_read": [
+      "#1",
+      "#9",
+      "#11"
+    ],
+    "prs_read": [
+      "#18",
+      "#21",
+      "#25",
+      "#28",
+      "#29"
+    ],
+    "operations_repo": "humanaios-ui/operations #1523 body and all 38 comments read (to 2026-12-06T18:52Z); #641, #677, #928, #1002, #588, #826 read; mechanism files inspected at cb46954c7b43"
+  },
+  "run_metrics": {
+    "generation_ms": 34,
+    "full_regeneration_ms": 30,
+    "selective_regeneration_ms": 12,
+    "node": "v26.13.0",
+    "claims_recomputed": 54,
+    "claims_reused": 0,
+    "claims_held": 4
+  },
+  "claims": [
+    {
+      "id": "intent",
+      "chain": "intention",
+      "label_kind": "native",
+      "short": "Owned two-city marketplace intent",
+      "text": "HumanAIOS intends an owned marketplace for Phoenix and Fort Walton Beach where artists list and guests request bookings.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "intent"
+      },
+      "fingerprint": "b925d63fb9ae66021cc93bffa8fe7f1aad9029d81a534731311656a04d63a307",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "BLUE",
+      "label": "DECLARED",
+      "stale": false,
+      "hold": false,
+      "reason": "Owned two-city marketplace (Phoenix, Fort Walton Beach): artists list, guests request, artist confirms; no payment.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "README.md; issue #1",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "declared-intent",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "mvp",
+      "chain": "requirements",
+      "label_kind": "native",
+      "short": "Issue #1 launch-day definition",
+      "text": "Issue #1 defines M0-M10 and the launch-day definition of done.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "mvp"
+      },
+      "fingerprint": "c8a0b0a0ac3d3eb05501a3a2021cb36aacea3ee12fddf85b2f8e3d8e674a7379",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "BLUE",
+      "label": "PROPOSED",
+      "stale": false,
+      "hold": false,
+      "reason": "Issue #1 launch-day definition: M0-M9 in production, M10 supply (25 Phoenix, 10 Fort Walton Beach listings) and real booking requests per city.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "issue #1",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "requirement",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "gates",
+      "chain": "requirements",
+      "label_kind": "native",
+      "short": "59 release gates in snapshot",
+      "text": "Operations #1523 gate snapshot holds 59 requirement texts; pass status is not in the snapshot.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "gates"
+      },
+      "fingerprint": "3219ac27e7bd945187f789d4761844b07d7c3325c98b0a7c3ced258f765b11f9",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "0 OF 59 CHECKED",
+      "stale": false,
+      "hold": false,
+      "reason": "Operations #1523 lists 59 release gates (R0-R6); 0 are checked and 59 unchecked at the 2026-12-06 read. Unchecked is not failed: the checklist does not record per-gate verification.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "humanaios-ui/operations#1523 body; release-desk/checklist.snapshot.json",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "requirement-snapshot",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "tiers",
+      "chain": "requirements",
+      "label_kind": "native",
+      "short": "Release tiers A, B, C",
+      "text": "Release tiers A static Coming Soon, B private invite-only lab, C limited two-city marketplace.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "tiers"
+      },
+      "fingerprint": "42b57234e9edb2d9e549233b42b4cd412f0118d5cfbfd682f8c2d480a612de32",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "BLUE",
+      "label": "PROPOSED",
+      "stale": false,
+      "hold": false,
+      "reason": "R0.05 defines three tiers: A static Coming Soon, B private invite-only lab, C limited two-city marketplace.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "release-desk/checklist.snapshot.json#R0.05",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "requirement",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "app-tree",
+      "chain": "resources",
+      "label_kind": "native",
+      "short": "Marketplace app in tree",
+      "text": "Astro marketplace app, migrations, email interface, moderation and booking routes exist at the observed revision.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "app-tree"
+      },
+      "fingerprint": "ffa2690ac05875a34ac763d69617c24993fefb4851518e262590a27d17bb8d19",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GREEN",
+      "label": "IMPLEMENTED",
+      "stale": false,
+      "hold": false,
+      "reason": "Astro 7 app, Supabase RLS migrations, email provider interface, moderation and booking routes exist in the tree. Existence in the tree is not acceptance.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "src/; supabase/migrations/; README.md",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "repo-observed",
+          "verification": "tree-inspection"
+        }
+      ]
+    },
+    {
+      "id": "ci-head",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "Hosted CI at exact observed head",
+      "text": "CI, CodeQL, Public landing checks and the pilot check must have run on exactly the observed SHA.",
+      "kind": "ci",
+      "depends_on": [],
+      "rule": {
+        "type": "ci_workflows",
+        "names": [
+          "CI",
+          "CodeQL",
+          "Public landing checks",
+          "FLTA bounded pilot checks"
+        ]
+      },
+      "fingerprint": "5128d32a104fbab012e3fc5ce65e300991d01bf1ab65be3ee2adbe38326609b0",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GREEN",
+      "label": "HOSTED CI PASS",
+      "stale": false,
+      "hold": false,
+      "reason": "4/4 named workflows succeeded on the exact head. Passing CI is not release acceptance.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "actions/runs?head_sha=<observed head>",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "hosted-ci"
+        }
+      ]
+    },
+    {
+      "id": "coming-soon-code",
+      "chain": "resources",
+      "label_kind": "native",
+      "short": "Coming Soon handler code",
+      "text": "The static Coming Soon handler and its local tests exist.",
+      "kind": "docs",
+      "depends_on": [
+        "ci-head"
+      ],
+      "rule": {
+        "type": "attested",
+        "item": "coming-soon-code"
+      },
+      "fingerprint": "fd37ea77399017ae0cc14b4d29a7f79ce8e6181f0f9e7148004607fe3c0c2c6b",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GREEN",
+      "label": "IMPLEMENTED",
+      "stale": false,
+      "hold": false,
+      "reason": "Dependency-free static handler serves exactly three paths; local launch tests exist.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "launch/worker.mjs; launch/README.md",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "repo-observed",
+          "verification": "local-run"
+        }
+      ]
+    },
+    {
+      "id": "review-worker",
+      "chain": "resources",
+      "label_kind": "synthetic",
+      "short": "Private review Worker",
+      "text": "Synthetic-only private review Worker; deployment is an operator statement.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "review-worker"
+      },
+      "fingerprint": "aac3843d6dc3d843e3c12e4ebf146d7b1fce736e2341258907eb5e1739d5e04f",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "CONDITIONAL",
+      "stale": false,
+      "hold": false,
+      "reason": "Synthetic-only private review Worker. Operator deployed it by dashboard; actual tester login and DRIP inference are recorded as pending.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "review/README.md",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "operator-statement-in-doc",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "release-desk",
+      "chain": "resources",
+      "label_kind": "synthetic",
+      "short": "Release desk fixture",
+      "text": "Release desk evidence compiler and guide adapter are synthetic fixtures.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "release-desk"
+      },
+      "fingerprint": "e66e98819931b8ace702ae906b300dc9c30288cfc734ec185058c19324b824e0",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "BLUE",
+      "label": "SYNTHETIC",
+      "stale": false,
+      "hold": false,
+      "reason": "Release desk and shared guide adapter are synthetic fixtures. No route, no database, no production access.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "release-desk/README.md",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "synthetic-demonstration",
+          "verification": "local-run"
+        }
+      ]
+    },
+    {
+      "id": "ibi-desk",
+      "chain": "resources",
+      "label_kind": "synthetic",
+      "short": "IBI field desk (unmounted)",
+      "text": "IBI private field desk candidate, unmounted, tested on a SQLite harness.",
+      "kind": "experiments",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "ibi-desk"
+      },
+      "fingerprint": "bc0ac579cb34dc91fd9c70f1e9aff865a79a7a9c61ddcfa0756df6da87d2c85d",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "UNMOUNTED",
+      "stale": false,
+      "hold": false,
+      "reason": "IBI private field desk candidate is unmounted by design; 11/11 tests ran on a SQLite harness, not Supabase RLS; staging checklist all pending.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "research/ibi/README.md",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "operator-statement-in-doc",
+          "verification": "local-run"
+        }
+      ]
+    },
+    {
+      "id": "resource-miner",
+      "chain": "resources",
+      "label_kind": "synthetic",
+      "short": "Resource Miner projection",
+      "text": "Resource Miner is a public-source projection only; Resource Brokerage has no implementation in this repository.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "resource-miner"
+      },
+      "fingerprint": "f1807a531b66b42801227fd33848d4507043f3a6e527c4e2152daaacffd48d55",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "BLUE",
+      "label": "SYNTHETIC / CROSS-REPO",
+      "stale": false,
+      "hold": false,
+      "reason": "Local: a synthetic public-source projection (research/ibi/resource-market.mjs) only. Cross-repo: Resource Miner and a Broker exist in humanaios-ui/operations, and a synthetic FLTA IBI brokerage adapter replays there; it is documented as not a live adapter. Not integrated here; adapter tests were not run here (UNKNOWN).",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "research/ibi/resource-market.mjs; humanaios-ui/operations@cb46954 resource-miner/",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "synthetic-demonstration",
+          "verification": "local-run"
+        }
+      ]
+    },
+    {
+      "id": "no-integration",
+      "chain": "resources",
+      "label_kind": "not-found",
+      "short": "Router/Graph/TMS/Reflex/SCVC/ACAT",
+      "text": "Not present in this repository (LOCAL ABSENT). Several exist in humanaios-ui/operations (CROSS-REPO) and none is integrated here.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "no-integration"
+      },
+      "fingerprint": "9854937e8b4dc0760daa6d8dd16f892ff6603fb7bcaed91027144973600e2777",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "BLUE",
+      "label": "LOCAL ABSENT",
+      "stale": false,
+      "hold": false,
+      "reason": "No Signal Router, Session Graph, Truth Maintenance, On-Track Reflex, SCVC or ACAT code exists in THIS repository (git grep at the observed revision). Several exist in humanaios-ui/operations at cb46954 (see mechanism table) and none is integrated here. Signal Router has no implementation file even there.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "git grep at observed revision; humanaios-ui/operations@cb46954c7b43",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "absence-of-match",
+          "verification": "tree-inspection"
+        }
+      ]
+    },
+    {
+      "id": "staging",
+      "chain": "resources",
+      "label_kind": "proposed",
+      "short": "Isolated staging environment",
+      "text": "Isolated staging preparation is authorized; an isolated staging environment is not established.",
+      "kind": "resources",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "staging"
+      },
+      "fingerprint": "edf06dd19cfd20f64ffe7e5fabc15f8329962a89333f73e01323836fe674d8a4",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "NOT ESTABLISHED",
+      "stale": false,
+      "hold": false,
+      "reason": "Champion authorized PREPARATION of isolated staging (2026-12-06, role: Principal Project Champion). Assessment: reuse of the existing project is a CONDITIONAL REUSE CANDIDATE with release HOLD; it is not empty, public read access on a table means outer access control is not a data firewall, and a separate isolated staging environment is not established. Draft PR #29 is a preflight.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "humanaios-ui/operations#1523 comments 2026-12-06T17:53Z and T18:11Z; release-desk/README.md; PR #29",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "authorization-record",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "restoration",
+      "chain": "resources",
+      "label_kind": "synthetic",
+      "short": "Rollback and restore rehearsal",
+      "text": "Apex rollback checkpoint is recorded; database restore is rehearsed only in draft PR #29 on synthetic data.",
+      "kind": "resources",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "restoration"
+      },
+      "fingerprint": "1df041430370dd74ecdcecc2e5ab1554c71ed31fa497b65b11fa1ceb1af43df6",
+      "disposition": "HOLD",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "HOLD",
+      "stale": false,
+      "hold": true,
+      "reason": "Conflicting evidence preserved; not resolved.",
+      "conflicts": [
+        {
+          "source": "operations #1523 comment (2026-12-06T18:52Z)",
+          "value": "synthetic rehearsal job reported SUCCESS"
+        },
+        {
+          "source": "PR #29 check run rls at head 77cd564",
+          "value": "failure"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "docs/rollback-coming-soon-e0.md; launch/rollback.test.mjs; PR #29; humanaios-ui/operations#1523 comment 2026-12-06T18:52Z",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "repo-observed",
+          "verification": "local-run"
+        }
+      ]
+    },
+    {
+      "id": "prs",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Open pull requests",
+      "text": "Open pull requests observed through the GitHub API.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "prs_open"
+      },
+      "fingerprint": "0b4ce69c223d7d0f6d7fef507cef27dd3a59472481cc5f791d97387f3ea60ffc",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "BLUE",
+      "label": "6 OPEN",
+      "stale": false,
+      "hold": false,
+      "reason": "6 open pull requests: #18, #21, #25, #28, #29, #30.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pulls?state=open",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "hosted-ci"
+        }
+      ]
+    },
+    {
+      "id": "issues",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Open issues",
+      "text": "Open issues observed through the GitHub API.",
+      "kind": "issues",
+      "depends_on": [],
+      "rule": {
+        "type": "issues_open"
+      },
+      "fingerprint": "f22f67d6b7bfbd89055d64d0a05bdf47acb45c86047e1d926973c8d0def0f059",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "BLUE",
+      "label": "3 OPEN",
+      "stale": false,
+      "hold": false,
+      "reason": "3 open issues: #1, #9, #11.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "issues?state=open",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "hosted-ci"
+        }
+      ]
+    },
+    {
+      "id": "mvp-features",
+      "chain": "implementation",
+      "label_kind": "native",
+      "short": "M0-M9 features (README claim)",
+      "text": "Search, city pages, listing, portfolio, booking request and moderation are described as working; isolated replay R07-R11 is NOT RUN.",
+      "kind": "docs",
+      "depends_on": [
+        "app-tree",
+        "ci-head"
+      ],
+      "rule": {
+        "type": "attested",
+        "item": "mvp-features"
+      },
+      "fingerprint": "dcbb73a809124fc2655b723b6329a296354efe50b4c8efa93a66a2887bfe1602",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "CONDITIONAL",
+      "stale": false,
+      "hold": false,
+      "reason": "README lists search, two city pages, listing, portfolio, booking request, moderation as working. Isolated end-to-end replay (R07-R11) is NOT RUN.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "README.md; docs/production-readiness.md",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "repo-observed",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "cities",
+      "chain": "implementation",
+      "label_kind": "native",
+      "short": "Two-city scope in code",
+      "text": "City scope is limited to Phoenix and Fort Walton Beach.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "cities"
+      },
+      "fingerprint": "c940656678bb7660ff2a35a12a2b9eb6984dff20cf29793284e89715462592c7",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GREEN",
+      "label": "IMPLEMENTED",
+      "stale": false,
+      "hold": false,
+      "reason": "City scope is limited to Phoenix, AZ and Fort Walton Beach, FL in code.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "src/lib/cities.ts",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "repo-observed",
+          "verification": "local-run"
+        }
+      ]
+    },
+    {
+      "id": "notices",
+      "chain": "implementation",
+      "label_kind": "native",
+      "short": "Booking notice evidence (#11)",
+      "text": "Booking notification claims: fix merged, issue open, delivery unverified.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "notices"
+      },
+      "fingerprint": "3d1fdcce743d3fbb097ea5c100fa1bcd8b7a6afce5aeeeb42a09af459d638006",
+      "disposition": "HOLD",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "HOLD",
+      "stale": false,
+      "hold": true,
+      "reason": "Conflicting evidence preserved; not resolved.",
+      "conflicts": [
+        {
+          "source": "issue #11 (open)",
+          "value": "booking notices overstate email delivery"
+        },
+        {
+          "source": "PR #12 (merged 2026-12-01)",
+          "value": "bounds booking notification claims to available evidence"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "issue #11; PR #12; tests/booking-notice-evidence.test.ts",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "repo-observed",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "drip",
+      "chain": "implementation",
+      "label_kind": "native",
+      "short": "DRIP E0 guidance",
+      "text": "DRIP E0 private artist preview merged; human acceptance and real use are UNKNOWN.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "drip"
+      },
+      "fingerprint": "1108f9ef6764636cac005745c4ae45b1fb31f9840cf2c1b756732be166e1f3ef",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "CONDITIONAL",
+      "stale": false,
+      "hold": false,
+      "reason": "DRIP E0 profile preview merged (PR #15); local browser acceptance runs in CI; human acceptance and real artist use are UNKNOWN.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "docs/flta-drip-e0.md; PR #15",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "repo-observed",
+          "verification": "hosted-ci"
+        }
+      ]
+    },
+    {
+      "id": "coop-research",
+      "chain": "implementation",
+      "label_kind": "not-found",
+      "short": "Cooperative research",
+      "text": "No cooperative-research artifact on main beyond the IBI desk.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "coop-research"
+      },
+      "fingerprint": "ad4ff978639631ee43d09102547340c49d96c1b7a886e41444916b446639b081",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "NOT FOUND",
+      "stale": false,
+      "hold": false,
+      "reason": "No cooperative-research artifact found on main beyond the IBI field desk. PR #26 merged into the PR #25 branch, not main.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "git ls-files; PR #25; PR #26",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "absence-of-match",
+          "verification": "tree-search"
+        }
+      ]
+    },
+    {
+      "id": "local-tests",
+      "chain": "tests",
+      "label_kind": "native",
+      "short": "Local tests (48 + 97)",
+      "text": "Local test runs at the observed revision; not hosted CI and not acceptance.",
+      "kind": "tests",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "local-tests"
+      },
+      "fingerprint": "21578a2d15b5859fc3da1ae66b69f6175d3585917ae14b3ab61c74e44bd82b3b",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "LOCAL ONLY",
+      "stale": false,
+      "hold": false,
+      "reason": "At the observed revision: vitest 48 passed, 1 skipped (database integration); node --test 97/97. Counts differ from other documents because those describe other revisions.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "npm test; node --test release-desk review research/ibi launch",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "local-run",
+          "verification": "local-run"
+        }
+      ]
+    },
+    {
+      "id": "pages-fail",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "Legacy Pages deployment run",
+      "text": "The GitHub Pages build and deployment run failed at the observed head; Pages is not the intended host.",
+      "kind": "ci",
+      "depends_on": [],
+      "rule": {
+        "type": "workflow_failure",
+        "name": "pages build and deployment"
+      },
+      "fingerprint": "a55f9f7628bba11ab85bb02179a92a84eb0fdc3ea2cab525316f66ec300a7936",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "RED",
+      "label": "FAILED",
+      "stale": false,
+      "hold": false,
+      "reason": "pages build and deployment: failure observed at the exact head.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "actions/runs: pages build and deployment",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "hosted-ci"
+        }
+      ]
+    },
+    {
+      "id": "protection",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "Default branch protection",
+      "text": "Default branch protection as reported by the GitHub API.",
+      "kind": "repo",
+      "depends_on": [],
+      "rule": {
+        "type": "branch_protection"
+      },
+      "fingerprint": "e62d8885d2fe6468d780d3a33d7c1926a8c48f106881c081ee013e7840db5e26",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "RED",
+      "label": "UNPROTECTED",
+      "stale": false,
+      "hold": false,
+      "reason": "GitHub API reports the default branch unprotected.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "branches/<default>#protected",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "hosted-ci"
+        }
+      ]
+    },
+    {
+      "id": "pr-ci:18",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "PR #18 CI at its head",
+      "text": "Checks reported for the exact head of PR #18.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "pr_ci"
+      },
+      "fingerprint": "b8e04f74a9a90d89db874eb4e84721c709909b0f5ff53b7c7191c94a9a1d6e14",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "RED",
+      "label": "CHECK FAILED",
+      "stale": false,
+      "hold": false,
+      "reason": "Head 30d8df7: vhs-browser=failure. Combined status: pending.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pull/18",
+          "revision": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "hosted-ci"
+        }
+      ]
+    },
+    {
+      "id": "pr-ci:21",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "PR #21 CI at its head",
+      "text": "Checks reported for the exact head of PR #21.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "pr_ci"
+      },
+      "fingerprint": "1012e17028f949f0aef139f7a273b3f0fda49ed75ca56b1a85a6a2b2d830f5fd",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GREEN",
+      "label": "CI PASS AT HEAD",
+      "stale": false,
+      "hold": false,
+      "reason": "Head fb15797: 9 check runs (own head_sha verified) succeeded or neutral. Not review acceptance.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pull/21",
+          "revision": "fb15797559d14bf5f0510d9ce40feebc821dd231",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "hosted-ci"
+        }
+      ]
+    },
+    {
+      "id": "pr-ci:25",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "PR #25 CI at its head",
+      "text": "Checks reported for the exact head of PR #25.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "pr_ci"
+      },
+      "fingerprint": "8d5e3e47e5f2c5f2c9c5375638f17e3faab1cc580ca9d1e438ffe6a82f7d82e8",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GREEN",
+      "label": "CI PASS AT HEAD",
+      "stale": false,
+      "hold": false,
+      "reason": "Head 678da0d: 17 check runs (own head_sha verified) succeeded or neutral. Not review acceptance.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pull/25",
+          "revision": "678da0da03cdf6e054926cc5ac07899ab6f39cc3",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "hosted-ci"
+        }
+      ]
+    },
+    {
+      "id": "pr-ci:28",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "PR #28 CI at its head",
+      "text": "Checks reported for the exact head of PR #28.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "pr_ci"
+      },
+      "fingerprint": "bd4d932e8fcfc00f85271e5b0048bf470cabcbb61625eaa7f1d59618b8389f22",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GREEN",
+      "label": "CI PASS AT HEAD",
+      "stale": false,
+      "hold": false,
+      "reason": "Head eea3a45: 10 check runs (own head_sha verified) succeeded or neutral. Not review acceptance.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pull/28",
+          "revision": "eea3a4514671d037074d2308bf53469007985324",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "hosted-ci"
+        }
+      ]
+    },
+    {
+      "id": "pr-ci:29",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "PR #29 CI at its head",
+      "text": "Checks reported for the exact head of PR #29.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "pr_ci"
+      },
+      "fingerprint": "62f0a8c115ede88c6da2173b1da236395f1d3d072f7960751092e4bc36c0f726",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "RED",
+      "label": "CHECK FAILED",
+      "stale": false,
+      "hold": false,
+      "reason": "Head 77cd564: rls=failure. Combined status: pending.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pull/29",
+          "revision": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "hosted-ci"
+        }
+      ]
+    },
+    {
+      "id": "pr-ci:30",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "PR #30 CI at its head",
+      "text": "Checks reported for the exact head of PR #30.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "pr_ci"
+      },
+      "fingerprint": "923d92269e26c32833a67e816547847416ad7a2c013ac808b5596f96008fe570",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GREEN",
+      "label": "CI PASS AT HEAD",
+      "stale": false,
+      "hold": false,
+      "reason": "Head 8e9acda: 1 check runs (own head_sha verified) succeeded or neutral. Not review acceptance.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pull/30",
+          "revision": "8e9acda19440b057360dd1b30b5a35b8b73b85db",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "hosted-ci"
+        }
+      ]
+    },
+    {
+      "id": "pr-thr:18",
+      "chain": "findings",
+      "label_kind": "operational",
+      "short": "PR #18 review threads",
+      "text": "Unresolved review threads and review decision of PR #18.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "pr_threads"
+      },
+      "fingerprint": "c89402e791c195575c01a031b05beb5e17b5cf84653a010b1cfca7a61b6771e0",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "1 UNRESOLVED",
+      "stale": false,
+      "hold": false,
+      "reason": "1 unresolved (1 of them outdated) of 12 review threads; 11 outdated in total; inspected 12; decision CHANGES_REQUESTED.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pull/18",
+          "revision": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "pr-thr:21",
+      "chain": "findings",
+      "label_kind": "operational",
+      "short": "PR #21 review threads",
+      "text": "Unresolved review threads and review decision of PR #21.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "pr_threads"
+      },
+      "fingerprint": "71cf5282590ddfa0e379e9bcbca9571c5abd5008b57ab3d255515095ff5a3098",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "1 UNRESOLVED",
+      "stale": false,
+      "hold": false,
+      "reason": "1 unresolved (0 of them outdated) of 1 review threads; 0 outdated in total; inspected 1; decision NONE.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pull/21",
+          "revision": "fb15797559d14bf5f0510d9ce40feebc821dd231",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "pr-thr:25",
+      "chain": "findings",
+      "label_kind": "operational",
+      "short": "PR #25 review threads",
+      "text": "Unresolved review threads and review decision of PR #25.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "pr_threads"
+      },
+      "fingerprint": "4cad1d5f7cf0ce72990475339cc76804c65c05eaa95dd15c3398fb3b335e28d6",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "13 UNRESOLVED",
+      "stale": false,
+      "hold": false,
+      "reason": "13 unresolved (0 of them outdated) of 13 review threads; 0 outdated in total; inspected 13; decision CHANGES_REQUESTED.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pull/25",
+          "revision": "678da0da03cdf6e054926cc5ac07899ab6f39cc3",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "pr-thr:28",
+      "chain": "findings",
+      "label_kind": "operational",
+      "short": "PR #28 review threads",
+      "text": "Unresolved review threads and review decision of PR #28.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "pr_threads"
+      },
+      "fingerprint": "d2c9c3c4feee6d27115c0e4ba6b250024b32bafb659b9eae40d4b11f943e818a",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "1 UNRESOLVED",
+      "stale": false,
+      "hold": false,
+      "reason": "1 unresolved (1 of them outdated) of 6 review threads; 4 outdated in total; inspected 6; decision CHANGES_REQUESTED.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pull/28",
+          "revision": "eea3a4514671d037074d2308bf53469007985324",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "pr-thr:29",
+      "chain": "findings",
+      "label_kind": "operational",
+      "short": "PR #29 review threads",
+      "text": "Unresolved review threads and review decision of PR #29.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "pr_threads"
+      },
+      "fingerprint": "ec42d7de95f5a3313fbe29dc333fc52b0c68cc4845e9615a5e90b7e622d78782",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "AWAITING REVIEW",
+      "stale": false,
+      "hold": false,
+      "reason": "0 of 0 threads unresolved; no approving review (NONE).",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pull/29",
+          "revision": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "pr-thr:30",
+      "chain": "findings",
+      "label_kind": "operational",
+      "short": "PR #30 review threads",
+      "text": "Unresolved review threads and review decision of PR #30.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "pr_threads"
+      },
+      "fingerprint": "f2da7060925de05febe06d7f37093727190e0c09e02c399798ff26e591f72fa4",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "AWAITING REVIEW",
+      "stale": false,
+      "hold": false,
+      "reason": "0 of 0 threads unresolved; no approving review (NONE).",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "pull/30",
+          "revision": "8e9acda19440b057360dd1b30b5a35b8b73b85db",
+          "observed_at": "2026-12-06T22:49:16.807Z",
+          "classification": "github-api",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "pr28-body",
+      "chain": "findings",
+      "label_kind": "operational",
+      "short": "PR #28 description vs head CI",
+      "text": "Self-reported CI in the PR #28 description conflicts with the observed head.",
+      "kind": "prs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "pr28-body"
+      },
+      "fingerprint": "6e52e278c48e95ea851763aa6aab8c52a5c9f607d7fd65a92b4707261f1d2f11",
+      "disposition": "HOLD",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "HOLD",
+      "stale": false,
+      "hold": true,
+      "reason": "Conflicting evidence preserved; not resolved.",
+      "conflicts": [
+        {
+          "source": "PR #28 description (earlier head e7b78f1)",
+          "value": "build and invited-journey FAILED"
+        },
+        {
+          "source": "PR #28 observed head eea3a45",
+          "value": "all listed checks SUCCESS"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "PR #28 description",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "self-report",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "counts",
+      "chain": "findings",
+      "label_kind": "native",
+      "short": "Test counts by revision",
+      "text": "Conflicting test counts are reconciled by revision.",
+      "kind": "tests",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "counts"
+      },
+      "fingerprint": "d2f2fa95445a52826e6a915f434f0ee276583188facd6180c4318ba6517579a8",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "BLUE",
+      "label": "RECONCILED",
+      "stale": false,
+      "hold": false,
+      "reason": "Test counts differ by revision: 41 (older doc), 48 (main), 105 (PR #28 body, local). Each is shown with its own revision.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "docs/cloudflare-consolidation-e0.md; PR #28",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "reconciliation",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "supply-phx",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Phoenix published listings",
+      "text": "Published Phoenix listings against the 25 target.",
+      "kind": "outcomes",
+      "depends_on": [],
+      "rule": {
+        "type": "measurement",
+        "key": "supply-phoenix"
+      },
+      "fingerprint": "0f622c398990923c126bcb93f24bb30472bf4a7bd159d5272e5614428102b9ab",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "UNKNOWN",
+      "stale": false,
+      "hold": false,
+      "reason": "published Phoenix listings: no measurement exists; UNKNOWN, not zero.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "issue #1 M10",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "measurement",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "supply-fwb",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Fort Walton Beach listings",
+      "text": "Published Fort Walton Beach listings against the 10 target.",
+      "kind": "outcomes",
+      "depends_on": [],
+      "rule": {
+        "type": "measurement",
+        "key": "supply-fwb"
+      },
+      "fingerprint": "0031a9543deaaacfcb8c23edd55c017eeaa6494f0fd70aa0637f1a91854aacfc",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "UNKNOWN",
+      "stale": false,
+      "hold": false,
+      "reason": "published Fort Walton Beach listings: no measurement exists; UNKNOWN, not zero.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "issue #1 M10",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "measurement",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "artists",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Real artists onboarded",
+      "text": "Actual artist onboarding.",
+      "kind": "outcomes",
+      "depends_on": [],
+      "rule": {
+        "type": "measurement",
+        "key": "artist-onboarding"
+      },
+      "fingerprint": "aec8984a0e2160e7ad4a10ef6d75a626a007d2ff655e56b9f42f5b6c3d274d89",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "UNKNOWN",
+      "stale": false,
+      "hold": false,
+      "reason": "real artists onboarded: no measurement exists; UNKNOWN, not zero.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "none found",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "measurement",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "bookings",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Real booking requests",
+      "text": "Real non-team booking requests.",
+      "kind": "outcomes",
+      "depends_on": [],
+      "rule": {
+        "type": "measurement",
+        "key": "real-bookings"
+      },
+      "fingerprint": "cdd05f1aeb580274aa7962d692ceee189dcf28aed130a16f20e13d6b493626e1",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "UNKNOWN",
+      "stale": false,
+      "hold": false,
+      "reason": "real non-team booking requests: no measurement exists; UNKNOWN, not zero.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "issue #1",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "measurement",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "benefit",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Actual human benefit",
+      "text": "Actual human benefit.",
+      "kind": "outcomes",
+      "depends_on": [],
+      "rule": {
+        "type": "measurement",
+        "key": "human-benefit"
+      },
+      "fingerprint": "1e601da857b0462b40395d4f1c7ecca43914a99ebc64d982f914a73cc2994026",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "UNKNOWN",
+      "stale": false,
+      "hold": false,
+      "reason": "actual human benefit: no measurement exists; UNKNOWN, not zero.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "none found",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "measurement",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "net",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Net resource benefit",
+      "text": "Net resource benefit.",
+      "kind": "outcomes",
+      "depends_on": [],
+      "rule": {
+        "type": "measurement",
+        "key": "net-resource-benefit"
+      },
+      "fingerprint": "c48d14a70f8879e9fdf28ad8e9d1de373a0eedd04a04344f3660d926bf8b570a",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "UNKNOWN",
+      "stale": false,
+      "hold": false,
+      "reason": "net resource benefit: no measurement exists; UNKNOWN, not zero.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "none found",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "measurement",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "gates-passed",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Release gates passed of 59",
+      "text": "Number of release gates passed.",
+      "kind": "outcomes",
+      "depends_on": [],
+      "rule": {
+        "type": "measurement",
+        "key": "gates-passed"
+      },
+      "fingerprint": "cbb8e2406830c18c0b60eeb5057a678ab7f94aa33612ff173614aed6446baa29",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "UNKNOWN",
+      "stale": false,
+      "hold": false,
+      "reason": "release gates passed of 59: no measurement exists; UNKNOWN, not zero.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "release-desk/checklist.snapshot.json",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "measurement",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "az-coming",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: Coming Soon",
+      "text": "Authorization for the public Coming Soon route.",
+      "kind": "authorizations",
+      "depends_on": [],
+      "rule": {
+        "type": "authorization",
+        "key": "coming-soon"
+      },
+      "fingerprint": "0cbcc3185789f6074b229d4e3dfc60c08a6bc1b048efcaae9d3da80ca0d6d70d",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GREEN",
+      "label": "GRANTED",
+      "stale": false,
+      "hold": false,
+      "reason": "public Coming Soon route: granted (docs/rollback-coming-soon-e0.md (operator route change 2026-12-04)). Authority is scoped to this record only.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "docs/rollback-coming-soon-e0.md (operator route change 2026-12-04)",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "authorization-record",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "az-lab",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: private lab",
+      "text": "Authorization for private laboratory access.",
+      "kind": "authorizations",
+      "depends_on": [],
+      "rule": {
+        "type": "authorization",
+        "key": "private-lab"
+      },
+      "fingerprint": "9bc32b54d96ae3c286494d13560fc940839d111d28eb5a5749ab2fa16d75e37c",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "UNKNOWN",
+      "stale": false,
+      "hold": false,
+      "reason": "private research laboratory access: authorization state UNKNOWN.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "review/README.md says no route activation is authorized by the document",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "authorization-record",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "az-beta",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: beta invitations",
+      "text": "Authorization for protected beta invitations.",
+      "kind": "authorizations",
+      "depends_on": [],
+      "rule": {
+        "type": "authorization",
+        "key": "beta-invites"
+      },
+      "fingerprint": "a28d89658b868eb62649128a23052fde2e356b5e3fcd02a9db9e5b4e8bcd300e",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "NOT GRANTED",
+      "stale": false,
+      "hold": false,
+      "reason": "protected marketplace beta invitations: no authorization evidenced.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "PR #28: nobody invited",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "authorization-record",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "az-prod",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: production",
+      "text": "Authorization for production marketplace release.",
+      "kind": "authorizations",
+      "depends_on": [],
+      "rule": {
+        "type": "authorization",
+        "key": "production"
+      },
+      "fingerprint": "84353b8a45d2007d65b6d12cd21019c5a0fe990e5ac45e75404ffaee05280093",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "NOT GRANTED",
+      "stale": false,
+      "hold": false,
+      "reason": "production marketplace release: no authorization evidenced.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "issue #9; docs/production-readiness.md",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "authorization-record",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "s-coming",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Public Coming Soon",
+      "text": "Surface 1: public Coming Soon.",
+      "kind": "docs",
+      "depends_on": [
+        "az-coming"
+      ],
+      "rule": {
+        "type": "attested",
+        "item": "coming-soon-live"
+      },
+      "fingerprint": "53477137172d4ac0620f14e156be97de77fe993777a0cf21290fc4bb5c017444",
+      "disposition": "HOLD",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "HOLD",
+      "stale": false,
+      "hold": true,
+      "reason": "Conflicting evidence preserved; not resolved.",
+      "conflicts": [
+        {
+          "source": "docs/rollback-coming-soon-e0.md",
+          "value": "apex serves Coming Soon (observed 2026-12-04)"
+        },
+        {
+          "source": "probe from this environment 2026-12-06",
+          "value": "no network path to public hosts; no HTTP response"
+        },
+        {
+          "source": "GitHub repository homepage field",
+          "value": "names a different hosting origin than the docs"
+        },
+        {
+          "source": "GitHub Pages API",
+          "value": "errored build, no custom domain"
+        }
+      ],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "docs/rollback-coming-soon-e0.md",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "operator-statement-in-doc",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "s-lab",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Private research laboratory",
+      "text": "Surface 2: private research laboratory.",
+      "kind": "docs",
+      "depends_on": [
+        "az-lab"
+      ],
+      "rule": {
+        "type": "attested",
+        "item": "private-lab-live"
+      },
+      "fingerprint": "d57a7b00a6b4449a2e086688e0f770eef3497cf3ea7ebc3e7af7a1989eb8222e",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "CONDITIONAL",
+      "stale": false,
+      "hold": false,
+      "reason": "Private review Worker exists with Access deny-by-default; Access logs reportedly confirm OTP login; denial root cause not established. No acceptance recorded.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "review/README.md",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "operator-statement-in-doc",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "s-beta",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Protected marketplace beta",
+      "text": "Surface 3: protected marketplace beta.",
+      "kind": "docs",
+      "depends_on": [
+        "az-beta"
+      ],
+      "rule": {
+        "type": "attested",
+        "item": "beta-live"
+      },
+      "fingerprint": "16be2524f4f0c3b08d832d651a87d916a6153acae9a18c1f5f164245c3479c4e",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "NOT EVIDENCED",
+      "stale": false,
+      "hold": false,
+      "reason": "Protected marketplace beta is not evidenced: PR #28 is open, not merged or deployed, nobody invited.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "PR #28",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "absence-of-evidence",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "s-prod",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Production release",
+      "text": "Surface 4: production marketplace release.",
+      "kind": "docs",
+      "depends_on": [
+        "az-prod"
+      ],
+      "rule": {
+        "type": "attested",
+        "item": "production-live"
+      },
+      "fingerprint": "5d8771431d56a58ce9110089772e83ae2a7028857b458266a5d046ee215de6cc",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "NOT RELEASED",
+      "stale": false,
+      "hold": false,
+      "reason": "Issue #9 states: deployed, not production ready. No production release decision found.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "issue #9",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "absence-of-evidence",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "indep",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Independent verification",
+      "text": "Independent release review.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "indep-review"
+      },
+      "fingerprint": "5a5e84b2b0d4ba5c20a0f6979a6c2a8dc68c9c0d7ff079ce3869a3c6319c7562",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "NOT EVIDENCED",
+      "stale": false,
+      "hold": false,
+      "reason": "Independent release review (R16) not evidenced.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "docs/production-readiness.md",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "absence-of-evidence",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "human",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Human acceptance",
+      "text": "Owner acceptance decision.",
+      "kind": "docs",
+      "depends_on": [],
+      "rule": {
+        "type": "attested",
+        "item": "human-accept"
+      },
+      "fingerprint": "e83b61166fa74373c8e9fe227b4951158831c9f4dc20e3eef639affe85c233a1",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GRAY",
+      "label": "NOT EVIDENCED",
+      "stale": false,
+      "hold": false,
+      "reason": "Owner release decision not evidenced; documents say the owner decides.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "docs/production-readiness.md",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "absence-of-evidence",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "az-staging",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: staging preparation",
+      "text": "Champion authorization to prepare isolated staging (preparation only).",
+      "kind": "authorizations",
+      "depends_on": [],
+      "rule": {
+        "type": "authorization",
+        "key": "staging-prep"
+      },
+      "fingerprint": "d4acde9df3aafe803680eea05bb1f1858569081718d62b8875ade911df712481",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GREEN",
+      "label": "GRANTED",
+      "stale": false,
+      "hold": false,
+      "reason": "preparation of isolated staging: granted (humanaios-ui/operations#1523 champion comment 2026-12-06T17:53Z (preparation only; no real artists, no external invites, no production cutover, no paid resources)). Authority is scoped to this record only.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "humanaios-ui/operations#1523 champion comment 2026-12-06T17:53Z (preparation only; no real artists, no external invites, no production cutover, no paid resources)",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "authorization-record",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "az-h7",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: H7 replay",
+      "text": "Conditional authorization for the bounded H7 account-lifecycle replay.",
+      "kind": "authorizations",
+      "depends_on": [],
+      "rule": {
+        "type": "authorization",
+        "key": "h7-replay"
+      },
+      "fingerprint": "0a25d21f4b8a47d1715ba84f13094ed6df28ec084c4ae4fdb8f7fb76f0249262",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "AMBER",
+      "label": "CONDITIONAL",
+      "stale": false,
+      "hold": false,
+      "reason": "bounded H7 account-lifecycle replay (synthetic data, approved internal test identities): conditional (humanaios-ui/operations#1523 champion comment 2026-12-06T17:53Z). Only after isolation is independently verified and exact-head checks and security reviews pass; isolation is not yet verified.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "humanaios-ui/operations#1523 champion comment 2026-12-06T17:53Z",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "authorization-record",
+          "verification": "none"
+        }
+      ]
+    },
+    {
+      "id": "az-retention",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: retention",
+      "text": "Scoped retention direction for test data; enforcement unverified.",
+      "kind": "authorizations",
+      "depends_on": [],
+      "rule": {
+        "type": "authorization",
+        "key": "retention"
+      },
+      "fingerprint": "0fda0030bfc645089515147bfbb3e9da5edb25c2902c34dc9fd4bc7286fdaa33",
+      "disposition": "RECOMPUTE",
+      "event_affected": true,
+      "status": "GREEN",
+      "label": "GRANTED",
+      "stale": false,
+      "hold": false,
+      "reason": "test-data retention direction (synthetic accounts until test end; invites expire in 7 days; raw test records 30 days; redacted findings in GitHub): granted (humanaios-ui/operations#1523 decision comment 2026-12-06T17:59Z; direction only, enforcement and provider backup retention unverified; real-participant policy and legal review still needed). Authority is scoped to this record only.",
+      "conflicts": [],
+      "sources": [
+        {
+          "repo": "humanaios-ui/findlocaltattooartists",
+          "ref": "humanaios-ui/operations#1523 decision comment 2026-12-06T17:59Z; direction only, enforcement and provider backup retention unverified; real-participant policy and legal review still needed",
+          "revision": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+          "observed_at": "2026-12-06T22:37:18Z",
+          "classification": "authorization-record",
+          "verification": "none"
+        }
+      ]
+    }
+  ],
+  "graph": {
+    "schema": "flta-observatory-graph/1",
+    "note": "Observed edges name repository evidence that must exist at the observed revision. Proposed edges are not implemented and carry no evidence path.",
+    "nodes": [
+      {
+        "id": "guest",
+        "label": "Guest / client",
+        "x": 14,
+        "y": 8,
+        "claim": null
+      },
+      {
+        "id": "artist",
+        "label": "Artist",
+        "x": 160,
+        "y": 8,
+        "claim": null
+      },
+      {
+        "id": "landing",
+        "label": "Coming Soon Worker",
+        "x": 296,
+        "y": 8,
+        "claim": "coming-soon-code"
+      },
+      {
+        "id": "app",
+        "label": "Marketplace app",
+        "x": 90,
+        "y": 92,
+        "claim": "app-tree"
+      },
+      {
+        "id": "supa",
+        "label": "Supabase schema",
+        "x": 14,
+        "y": 176,
+        "claim": "app-tree"
+      },
+      {
+        "id": "mail",
+        "label": "Email provider",
+        "x": 160,
+        "y": 176,
+        "claim": "notices"
+      },
+      {
+        "id": "ci",
+        "label": "GitHub CI",
+        "x": 296,
+        "y": 92,
+        "claim": "ci-head"
+      },
+      {
+        "id": "review",
+        "label": "Private review Worker",
+        "x": 296,
+        "y": 176,
+        "claim": "review-worker"
+      },
+      {
+        "id": "desk",
+        "label": "Release desk fixture",
+        "x": 296,
+        "y": 244,
+        "claim": "release-desk"
+      },
+      {
+        "id": "ibi",
+        "label": "IBI field desk",
+        "x": 160,
+        "y": 244,
+        "claim": "ibi-desk"
+      },
+      {
+        "id": "stage",
+        "label": "Isolated staging",
+        "x": 14,
+        "y": 244,
+        "claim": "staging"
+      }
+    ],
+    "edges": [
+      {
+        "from": "guest",
+        "to": "landing",
+        "relation": "observed",
+        "evidence": "launch/worker.mjs"
+      },
+      {
+        "from": "guest",
+        "to": "app",
+        "relation": "proposed",
+        "evidence": null
+      },
+      {
+        "from": "artist",
+        "to": "app",
+        "relation": "proposed",
+        "evidence": null
+      },
+      {
+        "from": "app",
+        "to": "supa",
+        "relation": "observed",
+        "evidence": "src/lib/supabase-repository.ts"
+      },
+      {
+        "from": "app",
+        "to": "mail",
+        "relation": "observed",
+        "evidence": "src/lib/email/provider.ts"
+      },
+      {
+        "from": "ci",
+        "to": "app",
+        "relation": "observed",
+        "evidence": ".github/workflows/ci.yml"
+      },
+      {
+        "from": "review",
+        "to": "desk",
+        "relation": "observed",
+        "evidence": "release-desk/guide-agent.mjs"
+      },
+      {
+        "from": "ibi",
+        "to": "app",
+        "relation": "proposed",
+        "evidence": null
+      },
+      {
+        "from": "stage",
+        "to": "supa",
+        "relation": "proposed",
+        "evidence": null
+      }
+    ]
+  },
+  "hooks": [
+    {
+      "event": "New commit on default branch",
+      "github": "push (main)",
+      "kinds": [
+        "repo",
+        "ci",
+        "docs",
+        "tests"
+      ]
+    },
+    {
+      "event": "Changed PR head",
+      "github": "pull_request (synchronize)",
+      "kinds": [
+        "prs"
+      ]
+    },
+    {
+      "event": "CI completion or failure",
+      "github": "workflow_run (completed)",
+      "kinds": [
+        "ci",
+        "prs"
+      ]
+    },
+    {
+      "event": "Review finding",
+      "github": "pull_request_review, pull_request_review_comment",
+      "kinds": [
+        "prs"
+      ]
+    },
+    {
+      "event": "Resolved issue",
+      "github": "issues",
+      "kinds": [
+        "issues"
+      ]
+    },
+    {
+      "event": "Changed authorization",
+      "github": "none native; push touching attestations",
+      "kinds": [
+        "authorizations"
+      ]
+    },
+    {
+      "event": "Resource availability change",
+      "github": "none native; push touching attestations",
+      "kinds": [
+        "resources"
+      ]
+    },
+    {
+      "event": "Experiment result",
+      "github": "none native; push touching attestations",
+      "kinds": [
+        "experiments"
+      ]
+    },
+    {
+      "event": "Human outcome observation",
+      "github": "none native; push touching attestations",
+      "kinds": [
+        "outcomes"
+      ]
+    }
+  ]
+}

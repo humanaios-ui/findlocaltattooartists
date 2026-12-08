@@ -1,0 +1,28 @@
+{
+  "schema": "flta-observatory-graph/1",
+  "note": "Observed edges name repository evidence that must exist at the observed revision. Proposed edges are not implemented and carry no evidence path.",
+  "nodes": [
+    {"id": "guest", "label": "Guest / client", "x": 14, "y": 8, "claim": null},
+    {"id": "artist", "label": "Artist", "x": 160, "y": 8, "claim": null},
+    {"id": "landing", "label": "Coming Soon Worker", "x": 296, "y": 8, "claim": "coming-soon-code"},
+    {"id": "app", "label": "Marketplace app", "x": 90, "y": 92, "claim": "app-tree"},
+    {"id": "supa", "label": "Supabase schema", "x": 14, "y": 176, "claim": "app-tree"},
+    {"id": "mail", "label": "Email provider", "x": 160, "y": 176, "claim": "notices"},
+    {"id": "ci", "label": "GitHub CI", "x": 296, "y": 92, "claim": "ci-head"},
+    {"id": "review", "label": "Private review Worker", "x": 296, "y": 176, "claim": "review-worker"},
+    {"id": "desk", "label": "Release desk fixture", "x": 296, "y": 244, "claim": "release-desk"},
+    {"id": "ibi", "label": "IBI field desk", "x": 160, "y": 244, "claim": "ibi-desk"},
+    {"id": "stage", "label": "Isolated staging", "x": 14, "y": 244, "claim": "staging"}
+  ],
+  "edges": [
+    {"from": "guest", "to": "landing", "relation": "observed", "evidence": "launch/worker.mjs"},
+    {"from": "guest", "to": "app", "relation": "proposed", "evidence": null},
+    {"from": "artist", "to": "app", "relation": "proposed", "evidence": null},
+    {"from": "app", "to": "supa", "relation": "observed", "evidence": "src/lib/supabase-repository.ts"},
+    {"from": "app", "to": "mail", "relation": "observed", "evidence": "src/lib/email/provider.ts"},
+    {"from": "ci", "to": "app", "relation": "observed", "evidence": ".github/workflows/ci.yml"},
+    {"from": "review", "to": "desk", "relation": "observed", "evidence": "release-desk/guide-agent.mjs"},
+    {"from": "ibi", "to": "app", "relation": "proposed", "evidence": null},
+    {"from": "stage", "to": "supa", "relation": "proposed", "evidence": null}
+  ]
+}
