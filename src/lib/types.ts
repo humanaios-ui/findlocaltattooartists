@@ -1,3 +1,4 @@
+import type { CreatedInvite, InviteClaim, InviteRecord, InviteStatus, NewInviteInput } from "./invites";
 import type { CitySlug } from "./cities";
 
 export type ModerationStatus = "pending" | "approved" | "hidden" | "removed";
@@ -54,6 +55,8 @@ export interface ArtistRecord {
   email: string;
   ageAcknowledgedAt: string;
   imageRightsAcknowledgedAt: string;
+  /** City the participant was invited for; null for open registration. */
+  invitedCitySlug?: CitySlug | null;
   createdAt: string;
 }
 
@@ -173,6 +176,8 @@ export interface SignupInput {
   password: string;
   age: boolean;
   imageRights: boolean;
+  /** Set when an invitation was claimed before signup. */
+  invite?: { id: string; claimToken: string };
 }
 
 export interface NewImageInput {
@@ -239,13 +244,48 @@ export interface ModerationQueue {
   reports: ReportRecord[];
 }
 
+/**
+ * invalid_link          token expired, replayed, malformed, or the account may not recover (indistinguishable on purpose)
+ * not_changed           password definitely not changed; a new link is needed
+ * password_changed_sessions_unconfirmed  password changed; global sign-out was requested but not confirmed
+ * unknown               the provider's answer to the password update was lost; the password may or may not have changed
+ * completed             password changed and global sign-out confirmed
+ */
+export type RecoveryOutcome = "completed" | "invalid_link" | "not_changed" | "password_changed_sessions_unconfirmed" | "unknown";
+
+export type IdentityClass = "unadmitted" | "signup_in_progress" | "revoked_retained";
+export interface IdentityReview {
+  userId: string;
+  email: string;
+  createdAt: string;
+  classification: IdentityClass;
+}
+
 export interface DataRepository {
   readonly mode: "demo" | "supabase";
   search(input: { q?: string | null; city?: string | null; style?: string | null }, now?: Date): Promise<SearchOutcome>;
   cityListings(city: CitySlug, now?: Date): Promise<PublicCard[]>;
   publicProfile(slug: string, now?: Date): Promise<PublicProfile | null>;
   signup(input: SignupInput): Promise<LoginResult>;
+  /** Atomically leases an unexpired, unrevoked, unused invite bound to this email. Throws "invite" otherwise. */
+  claimInvite(code: string, email: string, now?: Date): Promise<InviteClaim>;
+  /** Gives the lease back when signup fails, so a typo does not burn the invite. */
+  releaseInvite(claim: { id: string; claimToken: string }): Promise<void>;
+  createInvite(input: NewInviteInput, adminUserId: string, now?: Date): Promise<CreatedInvite>;
+  listInvites(now?: Date): Promise<(InviteRecord & { status: InviteStatus })[]>;
+  /** Unused invitations only. Throws "invite-used" once redeemed; use revokeAccess for the participant. */
+  revokeInvite(inviteId: string, now?: Date): Promise<void>;
+  /** Removes an artist's access and hides their listing. Data is kept for authorized removal. */
+  revokeAccess(userId: string): Promise<void>;
+  /** Read-only list of Auth identities that hold no artist role. Never deletes. */
+  reviewIdentities(olderThanMs?: number): Promise<IdentityReview[]>;
+  /** Deletes one identity only if it was never admitted and holds no retained artist record. Decided in the database under a lock. */
   login(email: string, password: string): Promise<LoginResult | null>;
+  /** Sends a recovery email when the address has an FLTA account. Never reveals whether it does. */
+  requestPasswordReset(email: string): Promise<void>;
+  /** Verifies a single-use recovery token, sets the new password and ends existing sessions. False if the token is invalid or used. */
+  /** Never reports completed unless the password changed AND the provider confirmed global session revocation. */
+  completePasswordReset(tokenHash: string, newPassword: string): Promise<RecoveryOutcome>;
   userFromAccessToken(accessToken: string): Promise<SessionUser | null>;
   refresh(refreshToken: string): Promise<LoginResult | null>;
   dashboard(user: SessionUser, now?: Date): Promise<DashboardData>;

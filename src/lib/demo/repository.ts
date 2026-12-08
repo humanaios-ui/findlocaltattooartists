@@ -13,9 +13,11 @@ import {
   validateListingInput,
   validatePassword,
 } from "../listing";
+import { generateInviteCode, hashInviteCode, INVITE_CLAIM_LEASE_SECONDS, inviteStatus, isInviteCodeShape, MAX_ACTIVE_INVITES, normalizeInviteCode, validateNewInvite } from "../invites";
 import { isFeaturedActive, isPublicRecord, queryRecords, runSearch } from "../search";
 import { styleBySlug } from "../styles";
 import type {
+  RecoveryOutcome,
   ArtistAction,
   BookingDecision,
   BookingInput,
@@ -48,6 +50,7 @@ function stylesOf(slugs: string[]): { slug: string; name: string }[] {
 }
 
 export function createDemoRepository(db: DemoDatabase, clock: () => Date = () => new Date()): DataRepository {
+  const usedRecoveryTokens = new Set<string>();
   const at = () => clock();
 
   function records(): SearchRecord[] {
@@ -129,20 +132,107 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
       validatePassword(input.password);
       if (db.users.some((user) => user.email === email)) throw new AppError("email-taken");
       const stamp = nowIso(at());
+      const invite = input.invite ? db.invites.find((item) => item.id === input.invite?.id) : undefined;
+      if (input.invite) {
+        // Same completion rules as complete_artist_signup(): the lease holder wins; revoked or used invites fail.
+        if (!invite || invite.revokedAt || invite.redeemedAt || invite.claimNonce !== input.invite.claimToken || invite.email !== email) {
+          throw new AppError("invite");
+        }
+      }
       const userId = crypto.randomUUID();
       const artistId = crypto.randomUUID();
       const salt = randomToken().slice(0, 16);
       const passwordHash = await hashPassword(input.password, salt);
       db.users.push({ id: userId, email, passwordSalt: salt, passwordHash, role: "artist", artistId });
+      if (invite) {
+        invite.redeemedAt = stamp;
+        invite.redeemedBy = userId;
+      }
       db.artists.push({
         id: artistId,
         userId,
         email,
         ageAcknowledgedAt: stamp,
         imageRightsAcknowledgedAt: stamp,
+        invitedCitySlug: invite?.citySlug ?? null,
         createdAt: stamp,
       });
       return { user: { id: userId, email, role: "artist", artistId }, tokens: null };
+    },
+
+    async claimInvite(code, email, now = at()) {
+      const normalized = normalizeInviteCode(code);
+      if (!isInviteCodeShape(normalized)) throw new AppError("invite");
+      const hash = await hashInviteCode(normalized);
+      const invite = db.invites.find((item) => item.codeHash === hash);
+      const status = invite ? inviteStatus(invite, now) : null;
+      if (!invite || invite.email !== email.trim().toLowerCase() || status !== "active") throw new AppError("invite");
+      invite.claimedAt = nowIso(now);
+      invite.claimNonce = crypto.randomUUID();
+      const { codeHash: _hash, claimNonce, ...record } = invite;
+      return { invite: record, claimToken: claimNonce };
+    },
+
+    async releaseInvite(claim) {
+      const invite = db.invites.find((item) => item.id === claim.id);
+      if (invite && !invite.redeemedAt && invite.claimNonce === claim.claimToken) {
+        invite.claimedAt = null;
+        invite.claimNonce = null;
+      }
+    },
+
+    async createInvite(input, _adminUserId, now = at()) {
+      const valid = validateNewInvite(input, now);
+      const open = db.invites.filter((item) => !item.redeemedAt && !item.revokedAt && Date.parse(item.expiresAt) > now.getTime());
+      if (open.length >= MAX_ACTIVE_INVITES) throw new AppError("invite-cap");
+      if (open.some((item) => item.email === valid.email)) throw new AppError("invite-duplicate");
+      const code = generateInviteCode();
+      const invite = {
+        id: crypto.randomUUID(),
+        email: valid.email,
+        participantType: valid.participantType,
+        citySlug: valid.citySlug,
+        affiliationNote: valid.affiliationNote,
+        consentRecordedAt: nowIso(now),
+        expiresAt: valid.expiresAt,
+        revokedAt: null,
+        claimedAt: null,
+        claimNonce: null,
+        redeemedAt: null,
+        redeemedBy: null,
+        createdAt: nowIso(now),
+        codeHash: await hashInviteCode(code),
+      };
+      db.invites.push(invite);
+      const { codeHash: _hash, claimNonce: _nonce, ...record } = invite;
+      return { code, invite: record };
+    },
+
+    async listInvites(now = at()) {
+      return db.invites.map(({ codeHash: _hash, claimNonce: _nonce, ...record }) => ({ ...record, status: inviteStatus(record, now) }));
+    },
+
+    async revokeInvite(inviteId, now = at()) {
+      const invite = db.invites.find((item) => item.id === inviteId);
+      if (!invite) throw new AppError("not-found");
+      if (invite.redeemedAt) throw new AppError("invite-used");
+      invite.revokedAt ??= nowIso(now);
+      invite.claimedAt = null;
+      invite.claimNonce = null;
+    },
+
+    async revokeAccess(userId) {
+      const user = db.users.find((item) => item.id === userId);
+      if (!user || user.role !== "artist") throw new AppError("not-found");
+      db.users = db.users.filter((item) => item.id !== userId);
+      for (const listing of db.listings.filter((item) => item.artistId === user.artistId)) {
+        listing.published = false;
+        listing.moderationStatus = "hidden";
+      }
+    },
+
+    async reviewIdentities() {
+      return [];
     },
 
     async login(email, password): Promise<LoginResult | null> {
@@ -151,6 +241,26 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
       const ok = await verifyPassword(password, user.passwordSalt, user.passwordHash);
       if (!ok) return null;
       return { user: toSession(user), tokens: null };
+    },
+
+    async requestPasswordReset() {
+      // Demo mode sends no email.
+    },
+
+    // Synthetic provider fixtures for tests. Demo mode never talks to Supabase, so these prove FLTA's own
+    // handling of each provider outcome and nothing about real Supabase Auth or mail delivery.
+    async completePasswordReset(tokenHash, newPassword) {
+      validatePassword(newPassword);
+      if (usedRecoveryTokens.has(tokenHash)) return "invalid_link";
+      usedRecoveryTokens.add(tokenHash);
+      const kind = tokenHash.replace(/^demo-/, "").split("~")[0];
+      const outcomes: Record<string, RecoveryOutcome> = {
+        ok: "completed",
+        "update-fail": "not_changed",
+        "signout-fail": "password_changed_sessions_unconfirmed",
+        unknown: "unknown",
+      };
+      return tokenHash.startsWith("demo-") ? (outcomes[kind] ?? "invalid_link") : "invalid_link";
     },
 
     async userFromAccessToken() {
@@ -177,6 +287,8 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
     async saveListing(user, input: ListingInput): Promise<ListingRecord> {
       const artistId = requireArtist(user);
       const value = validateListingInput(input);
+      const invitedCity = db.artists.find((artist) => artist.id === artistId)?.invitedCitySlug;
+      if (invitedCity && value.citySlug !== invitedCity) throw new AppError("city-invite");
       const stamp = nowIso(at());
       const existing = db.listings.find((listing) => listing.artistId === artistId);
       if (!existing) {

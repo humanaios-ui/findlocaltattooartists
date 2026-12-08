@@ -21,7 +21,7 @@ const { card } = Astro.props;
   <div class="space-y-2 p-5">
     <div class="flex items-start justify-between gap-3">
       <h2 class="text-xl font-semibold">{card.displayName}</h2>
-      {card.featured && <span class="text-xs font-semibold tracking-wide text-ink uppercase">Featured</span>}
+      {card.featured && <span class="text-xs font-semibold tracking-wide text-link uppercase">Featured</span>}
     </div>
     <p class="text-sm text-white/70">{card.cityLabel}</p>
     <p class="text-sm text-white/85">{card.styles.map((style) => style.name).join(' · ')}</p>

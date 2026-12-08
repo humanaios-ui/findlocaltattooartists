@@ -25,7 +25,7 @@ const field = 'mt-1 w-full rounded-2xl border border-white/20 bg-black px-3 py-2
         <ul class="mt-6 space-y-6">
           {bookings.map((booking) => (
             <li class="rounded-3xl border border-white/10 p-5">
-              <p class="text-sm tracking-wide text-ink uppercase">{booking.status}</p>
+              <p class="text-sm tracking-wide text-link uppercase">{booking.status}</p>
               <h2 class="mt-1 text-2xl font-semibold">{booking.guestName}</h2>
               <p class="mt-2 text-white/80">{booking.guestEmail} · {booking.guestPhone}</p>
               <p class="mt-2">Preferred city: {booking.preferredCity === 'phoenix' ? 'Phoenix' : 'Fort Walton Beach'}</p>

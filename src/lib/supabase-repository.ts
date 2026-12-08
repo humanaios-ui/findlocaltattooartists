@@ -14,9 +14,10 @@ import {
   validateListingInput,
   validatePassword,
 } from "./listing";
+import { generateInviteCode, hashInviteCode, INVITE_CLAIM_LEASE_SECONDS, inviteStatus, isInviteCodeShape, MAX_ACTIVE_INVITES, normalizeInviteCode, validateNewInvite, type InviteRecord } from "./invites";
 import { isFeaturedActive, isPublicRecord, queryRecords, runSearch } from "./search";
 import { styleBySlug } from "./styles";
-import { createSupabase } from "./supabase";
+import { createSupabase as createSupabaseClient } from "./supabase";
 import type {
   ArtistAction,
   BookingDecision,
@@ -27,6 +28,7 @@ import type {
   DashboardData,
   DataRepository,
   GuestBooking,
+  IdentityReview,
   ImageTag,
   ListingInput,
   ListingRecord,
@@ -87,6 +89,41 @@ function required<T>(value: T | null | undefined, code = "server"): T {
   return value;
 }
 
+interface InviteRow {
+  id: string;
+  email: string;
+  participant_type: InviteRecord["participantType"];
+  city_slug: InviteRecord["citySlug"];
+  affiliation_note: string;
+  consent_recorded_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  claimed_at: string | null;
+  claim_nonce?: string | null;
+  redeemed_at: string | null;
+  redeemed_by: string | null;
+  created_at: string;
+}
+
+function inviteFromRow(row: InviteRow): InviteRecord {
+  return {
+    id: row.id,
+    email: row.email,
+    participantType: row.participant_type,
+    citySlug: row.city_slug,
+    affiliationNote: row.affiliation_note,
+    consentRecordedAt: row.consent_recorded_at,
+    expiresAt: row.expires_at,
+    revokedAt: row.revoked_at,
+    claimedAt: row.claimed_at,
+    redeemedAt: row.redeemed_at,
+    redeemedBy: row.redeemed_by,
+    createdAt: row.created_at,
+  };
+}
+
+/** A duplicate-signup response or a long-lived unconfirmed user must not look like a new identity. */
+const SIGNUP_CLOCK_SKEW_MS = 120_000;
 function dbError(error: { message: string } | null, code = "server"): void {
   if (!error) return;
   const message = error.message.toLowerCase();
@@ -101,9 +138,23 @@ function dbError(error: { message: string } | null, code = "server"): void {
 export function createSupabaseRepository(
   config: { url: string; anonKey: string; serviceRoleKey: string },
   accessToken: string | null,
+  deps: { createClient?: typeof createSupabaseClient } = {},
 ): DataRepository {
+  const createSupabase = deps.createClient ?? createSupabaseClient;
   const service = createSupabase(config.url, config.serviceRoleKey);
   const anon = () => createSupabase(config.url, config.anonKey);
+  async function admissionStatus(userId: string): Promise<{ known: boolean; admitted: boolean; artistId: string }> {
+    try {
+      const role = await service.from("user_roles").select("user_id").eq("user_id", userId).eq("role", "artist").maybeSingle();
+      if (role.error) return { known: false, admitted: false, artistId: "" };
+      if (!role.data) return { known: true, admitted: false, artistId: "" };
+      const artist = await service.from("artists").select("id").eq("user_id", userId).maybeSingle();
+      if (artist.error || !artist.data?.id) return { known: false, admitted: false, artistId: "" };
+      return { known: true, admitted: true, artistId: String(artist.data.id) };
+    } catch {
+      return { known: false, admitted: false, artistId: "" };
+    }
+  }
   const userClient = () => {
     if (!accessToken) throw new AppError("auth");
     return createSupabase(config.url, config.anonKey, accessToken);
@@ -269,25 +320,57 @@ export function createSupabaseRepository(
       const email = input.email.trim().toLowerCase();
       if (!isEmail(email)) throw new AppError("email");
       validatePassword(input.password);
+      const startedAt = Date.now();
+      // Provenance: refuse if an identity already exists for this address, so an identity found afterwards
+      // can be attributed to this attempt. Fail closed if the database cannot answer.
+      const existing = await service.rpc("auth_email_registered", { p_email: email });
+      if (existing.error) throw new AppError("server");
+      if (existing.data === true) throw new AppError("identity-exists");
       const created = await anon().auth.signUp({
         email,
         password: input.password,
         options: { emailRedirectTo: `${resolveSiteUrl({ PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL })}/artist/login` },
       });
       dbError(created.error);
-      const userId = created.data.user?.id;
-      if (!userId) throw new AppError("server");
-      const stamp = new Date().toISOString();
-      const roleInsert = await service.from("user_roles").insert({ user_id: userId, role: "artist" });
-      dbError(roleInsert.error);
-      const artistInsert = await service.from("artists").insert({
-        user_id: userId,
-        email,
-        age_acknowledged_at: stamp,
-        image_rights_acknowledged_at: stamp,
-      }).select("id").single();
-      dbError(artistInsert.error);
-      const artistId = String(required(artistInsert.data).id);
+      const authUser = created.data.user;
+      if (!authUser?.id) throw new AppError("server");
+      const userId = authUser.id;
+      // Supabase answers a duplicate signup with an obfuscated user (no identities) or an older
+      // unconfirmed user. Neither was created by this attempt: do not admit it and never delete it.
+      const createdMs = Date.parse(authUser.created_at ?? "");
+      const ours = (authUser.identities?.length ?? 0) > 0 && Number.isFinite(createdMs) && createdMs >= startedAt - SIGNUP_CLOCK_SKEW_MS;
+      if (!ours) throw new AppError("identity-exists");
+      let artistId = "";
+      const rpcFailure = await (async (): Promise<"rejected" | "unknown" | null> => {
+        try {
+          // Role, artist row and invitation redemption commit together or not at all.
+          const completed = await service.rpc("complete_artist_signup", {
+            p_user_id: userId,
+            p_email: email,
+            p_invite_id: input.invite?.id ?? null,
+            p_nonce: input.invite?.claimToken ?? null,
+            p_lease_seconds: INVITE_CLAIM_LEASE_SECONDS,
+          });
+          if (completed.error) return completed.error.message.includes("invite_unavailable") ? "rejected" : "unknown";
+          artistId = String(required(completed.data));
+          return null;
+        } catch {
+          return "unknown";
+        }
+      })();
+      if (rpcFailure) {
+        // Ambiguous failures (network, timeout, server error) may hide a committed admission. Ask the
+        // database before deciding anything; if it cannot answer, keep the identity for operator review.
+        const status = await admissionStatus(userId);
+        if (status.admitted) {
+          artistId = status.artistId;
+        } else {
+          // Never delete here: nothing proves the identity is ours alone. It stays in the read-only
+          // identity review (signup_in_progress, then unadmitted) for a human decision.
+          console.error("signup not completed; identity retained for review:", userId);
+          throw new AppError(rpcFailure === "rejected" ? "invite" : status.known ? "server" : "signup-uncertain");
+        }
+      }
       const session = created.data.session;
       if (!session) {
         return { user: { id: userId, email, role: "artist", artistId }, tokens: null, confirmEmail: true };
@@ -296,6 +379,79 @@ export function createSupabaseRepository(
         user: { id: userId, email, role: "artist", artistId },
         tokens: { accessToken: session.access_token, refreshToken: session.refresh_token },
       };
+    },
+
+    async claimInvite(code, email, now = new Date()) {
+      const normalized = normalizeInviteCode(code);
+      if (!isInviteCodeShape(normalized)) throw new AppError("invite");
+      const claimed = await service.rpc("claim_beta_invite", {
+        p_code_hash: await hashInviteCode(normalized),
+        p_email: email.trim().toLowerCase(),
+        p_lease_seconds: INVITE_CLAIM_LEASE_SECONDS,
+      });
+      dbError(claimed.error);
+      const row = claimed.data as InviteRow | null;
+      if (!row?.id || !row.claim_nonce) throw new AppError("invite");
+      return { invite: inviteFromRow(row), claimToken: row.claim_nonce };
+    },
+
+    async releaseInvite(claim) {
+      const released = await service.rpc("release_beta_invite", { p_invite_id: claim.id, p_nonce: claim.claimToken });
+      dbError(released.error);
+    },
+
+    async createInvite(input, adminUserId, now = new Date()) {
+      const valid = validateNewInvite(input, now);
+      const code = generateInviteCode();
+      const created = await service.rpc("create_beta_invite", {
+        p_code_hash: await hashInviteCode(code),
+        p_email: valid.email,
+        p_participant_type: valid.participantType,
+        p_city_slug: valid.citySlug,
+        p_affiliation_note: valid.affiliationNote,
+        p_expires_at: valid.expiresAt,
+        p_created_by: adminUserId,
+        p_cap: MAX_ACTIVE_INVITES,
+      });
+      if (created.error?.message.includes("invite_cap")) throw new AppError("invite-cap");
+      if (created.error?.message.includes("invite_open_exists")) throw new AppError("invite-duplicate");
+      dbError(created.error);
+      return { code, invite: inviteFromRow(required(created.data) as InviteRow) };
+    },
+
+    async listInvites(now = new Date()) {
+      const rows = await service.from("beta_invites").select("*").order("created_at", { ascending: false }).limit(100);
+      dbError(rows.error);
+      return ((rows.data ?? []) as InviteRow[]).map((row) => {
+        const record = inviteFromRow(row);
+        return { ...record, status: inviteStatus(record, now) };
+      });
+    },
+
+    async revokeInvite(inviteId) {
+      const revoked = await service.rpc("revoke_beta_invite", { p_invite_id: inviteId });
+      dbError(revoked.error);
+      if (revoked.data === "already_redeemed") throw new AppError("invite-used");
+      if (revoked.data === "not_found") throw new AppError("not-found");
+    },
+
+    async revokeAccess(userId) {
+      const revoked = await service.rpc("revoke_artist_access", { p_user_id: userId });
+      dbError(revoked.error);
+      // A banned identity cannot refresh its session; access tokens already issued lapse at their own expiry.
+      const banned = await service.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
+      dbError(banned.error);
+    },
+
+    async reviewIdentities(olderThanMs = 3_600_000) {
+      const rows = await service.rpc("auth_identity_review", { p_older_than: `${Math.floor(olderThanMs / 1000)} seconds` });
+      dbError(rows.error);
+      return ((rows.data ?? []) as { user_id: string; email: string | null; created_at: string; classification: IdentityReview["classification"] }[]).map((row) => ({
+        userId: row.user_id,
+        email: row.email ?? "",
+        createdAt: row.created_at,
+        classification: row.classification,
+      }));
     },
 
     async login(email, password): Promise<LoginResult | null> {
@@ -307,6 +463,53 @@ export function createSupabaseRepository(
         user,
         tokens: { accessToken: signed.data.session.access_token, refreshToken: signed.data.session.refresh_token },
       };
+    },
+
+    async requestPasswordReset(email) {
+      const address = email.trim().toLowerCase();
+      if (!isEmail(address)) return;
+      // Errors are swallowed so the response cannot reveal whether the address exists.
+      await anon()
+        .auth.resetPasswordForEmail(address, { redirectTo: `${resolveSiteUrl({ PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL })}/artist/reset` })
+        .catch(() => undefined);
+    },
+
+    async completePasswordReset(tokenHash, newPassword) {
+      validatePassword(newPassword);
+      let verified;
+      try {
+        verified = await anon().auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+      } catch {
+        return "not_changed";
+      }
+      const userId = verified.data.user?.id;
+      const accessToken = verified.data.session?.access_token;
+      if (verified.error) return verified.error.status && verified.error.status >= 400 && verified.error.status < 500 ? "invalid_link" : "not_changed";
+      if (!userId || !accessToken) return "invalid_link";
+      // Only accounts that still hold an FLTA role may recover; revoked participants stay out.
+      let allowed = false;
+      try {
+        allowed = (await profileFor(accessToken, userId, verified.data.user?.email ?? "")) !== null;
+      } catch {
+        return "not_changed";
+      }
+      if (!allowed) {
+        // The token produced a session for an account that may not recover: end it, best effort, and change nothing.
+        await service.auth.admin.signOut(accessToken, "global").catch(() => undefined);
+        return "invalid_link";
+      }
+      try {
+        const updated = await service.auth.admin.updateUserById(userId, { password: newPassword });
+        if (updated.error) return "not_changed";
+      } catch {
+        return "unknown";
+      }
+      try {
+        const ended = await service.auth.admin.signOut(accessToken, "global");
+        return ended.error ? "password_changed_sessions_unconfirmed" : "completed";
+      } catch {
+        return "password_changed_sessions_unconfirmed";
+      }
     },
 
     async userFromAccessToken(token) {
@@ -353,6 +556,10 @@ export function createSupabaseRepository(
     async saveListing(user, input: ListingInput): Promise<ListingRecord> {
       if (user.role !== "artist" || !user.artistId) throw new AppError("forbidden");
       const value = validateListingInput(input);
+      const invited = await userClient().from("artists").select("invited_city_slug").eq("id", user.artistId).maybeSingle();
+      dbError(invited.error);
+      const invitedCity = (invited.data as { invited_city_slug: string | null } | null)?.invited_city_slug;
+      if (invitedCity && value.citySlug !== invitedCity) throw new AppError("city-invite");
       const existing = await ownListing(user);
       const client = userClient();
       const stamp = new Date().toISOString();

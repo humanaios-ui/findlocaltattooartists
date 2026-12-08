@@ -1,0 +1,58 @@
+PASS axe signup
+PASS no horizontal overflow signup
+PASS every control labelled signup
+PASS targets >=24px signup
+PASS keyboard reaches controls with visible focus signup
+PASS axe login
+PASS no horizontal overflow login
+PASS every control labelled login
+PASS targets >=24px login
+PASS keyboard reaches controls with visible focus login
+PASS axe forgot
+PASS no horizontal overflow forgot
+PASS every control labelled forgot
+PASS targets >=24px forgot
+PASS keyboard reaches controls with visible focus forgot
+PASS axe reset
+PASS no horizontal overflow reset
+PASS every control labelled reset
+PASS targets >=24px reset
+PASS keyboard reaches controls with visible focus reset
+PASS axe signup-error
+PASS no horizontal overflow signup-error
+PASS every control labelled signup-error
+PASS targets >=24px signup-error
+PASS keyboard reaches controls with visible focus signup-error
+PASS axe login-error
+PASS no horizontal overflow login-error
+PASS every control labelled login-error
+PASS targets >=24px login-error
+PASS keyboard reaches controls with visible focus login-error
+PASS axe reset-mismatch
+PASS no horizontal overflow reset-mismatch
+PASS every control labelled reset-mismatch
+PASS targets >=24px reset-mismatch
+PASS keyboard reaches controls with visible focus reset-mismatch
+PASS axe forgot-notice
+PASS no horizontal overflow forgot-notice
+PASS every control labelled forgot-notice
+PASS targets >=24px forgot-notice
+PASS keyboard reaches controls with visible focus forgot-notice
+PASS error message announced via role=alert
+PASS confirmation announced via role=status
+PASS focus indicator contrast >=3:1 login (got 7.80)
+PASS reduced motion: no running animations
+PASS axe invitation-created
+PASS no horizontal overflow invitation-created
+PASS every control labelled invitation-created
+PASS targets >=24px invitation-created
+PASS axe admin
+PASS no horizontal overflow admin
+PASS every control labelled admin
+PASS targets >=24px admin
+PASS keyboard reaches controls with visible focus admin
+PASS revoke buttons have unique accessible names
+PASS revoke forms require confirmation
+PASS server refuses revoke without confirmation
+PASS admin error announced via role=alert
+FAILURES: none
