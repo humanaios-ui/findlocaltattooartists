@@ -80,7 +80,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      # PostgreSQL roles are cluster-wide; avoid overlapping suite bootstraps.
+      - run: npm test -- --no-file-parallelism
         env:
           DATABASE_URL: postgres://postgres@localhost:5432/flta
 
@@ -117,3 +118,16 @@ jobs:
         run: python3 tests/invited-signup-browser.py
         env:
           CHROME_PATH: /usr/bin/google-chrome
+
+  staging-restore-rehearsal:
+    # Synthetic-only; no hosted database, provider credentials, or deployment.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch PostgreSQL 17 image for isolated rehearsal
+        run: docker pull postgres:17
+      - name: Rehearse synthetic backup, upgrade and rollback
+        run: bash tests/staging-restore-rehearsal.sh
