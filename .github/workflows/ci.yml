@@ -80,7 +80,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      # PostgreSQL roles are cluster-wide; avoid overlapping suite bootstraps.
+      - run: npm test -- --no-file-parallelism
         env:
           DATABASE_URL: postgres://postgres@localhost:5432/flta
 

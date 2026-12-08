@@ -28,11 +28,14 @@ describeIf("beta invitation lifecycle on postgres", () => {
     pool = new pg.Pool({ connectionString: scratchUrl, max: 12 });
     pool.on("error", () => {});
     const setup = await pool.connect();
-    await setup.query(readFileSync("supabase/tests/stubs.sql", "utf8"));
-    for (const name of readdirSync("supabase/migrations").filter((n) => n.endsWith(".sql")).sort()) {
-      await setup.query(readFileSync(`supabase/migrations/${name}`, "utf8"));
+    try {
+      await setup.query(readFileSync("supabase/tests/stubs.sql", "utf8"));
+      for (const name of readdirSync("supabase/migrations").filter((n) => n.endsWith(".sql")).sort()) {
+        await setup.query(readFileSync(`supabase/migrations/${name}`, "utf8"));
+      }
+    } finally {
+      setup.release();
     }
-    setup.release();
   });
 
   afterAll(async () => {
