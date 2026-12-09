@@ -1,0 +1,116 @@
+{
+  "sha256": "d583d347629d7d844c6d008df9373df77e24390438bf2690ca457ca63f0a7693",
+  "results": [
+    [
+      "direct-content exact source / heading",
+      "PASS"
+    ],
+    [
+      "mobile no overflow",
+      "PASS"
+    ],
+    [
+      "no free-text or file inputs; defaults empty",
+      "PASS"
+    ],
+    [
+      "art PNG",
+      "PASS"
+    ],
+    [
+      "mock PNG",
+      "PASS"
+    ],
+    [
+      "fictional lesson labels",
+      "PASS"
+    ],
+    [
+      "sound not autoplay + WAV",
+      "PASS"
+    ],
+    [
+      "manifest byte sizes and digest capability match downloaded bytes",
+      "PASS"
+    ],
+    [
+      "real checkbox change invalidates binding",
+      "PASS"
+    ],
+    [
+      "lesson selection exports fixed text",
+      "PASS"
+    ],
+    [
+      "programmatic changed choice rejected",
+      "PASS"
+    ],
+    [
+      "reset restores defaults and no grants",
+      "PASS"
+    ],
+    [
+      "cancel then rapid retry no stale output",
+      "PASS"
+    ],
+    [
+      "actual render decode and byte length/digest capability",
+      "PASS"
+    ],
+    [
+      "purpose change invalidates retained video",
+      "PASS"
+    ],
+    [
+      "no unintended network / script errors",
+      "PASS"
+    ],
+    [
+      "PNG null encoder explicit error",
+      "PASS"
+    ],
+    [
+      "unsupported captureStream fallback",
+      "PASS"
+    ],
+    [
+      "unsupported codec fallback",
+      "PASS"
+    ],
+    [
+      "start failure stops tracks",
+      "PASS"
+    ],
+    [
+      "recorder error stops tracks and rejects output",
+      "PASS"
+    ],
+    [
+      "byte budget overrun",
+      "PASS"
+    ],
+    [
+      "stop throws and releases track",
+      "PASS"
+    ],
+    [
+      "missing onstop watchdog releases track",
+      "PASS"
+    ],
+    [
+      "local iframe guard refuses controls",
+      "PASS"
+    ],
+    [
+      "loopback HTTP frame denial",
+      "BLOCKED"
+    ],
+    [
+      "real file open",
+      "BLOCKED"
+    ]
+  ],
+  "pass": 25,
+  "fail": 0,
+  "blocked": 2
+}

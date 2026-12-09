@@ -1,0 +1,69 @@
+{
+  "html_sha256": "1e5e6d6fb5aaed78ecedbe0f7972a4e94e74628f3cbe2718016bc6e944e06b14",
+  "authority_effect": "NONE",
+  "thresholds": {
+    "max_error": 8.0,
+    "min_margin": 2.0,
+    "min_frames": 3
+  },
+  "tests": [
+    {
+      "sequence": [
+        "disclosure",
+        "art",
+        "lesson",
+        "vision"
+      ],
+      "counts": {
+        "disclosure": 10,
+        "art": 27,
+        "lesson": 27,
+        "vision": 26
+      },
+      "decoded_frames": 90,
+      "max_mean_absolute_error": 3.071,
+      "min_margin": 7.709,
+      "case": "normal",
+      "status": "PASS",
+      "video_sha256": "b9e50fba39d6e2618b81f05de165d5ed76bc6f51a3e96d55e88c1cf0d4f76455",
+      "bytes": 144491
+    },
+    {
+      "sequence": [
+        "disclosure",
+        "art",
+        "lesson",
+        "vision"
+      ],
+      "counts": {
+        "disclosure": 3,
+        "art": 6,
+        "lesson": 6,
+        "vision": 5
+      },
+      "decoded_frames": 20,
+      "max_mean_absolute_error": 3.052,
+      "min_margin": 7.709,
+      "case": "delayed-450ms",
+      "status": "PASS",
+      "video_sha256": "4fa6f67c24ece71072a540061016912d52b521569ed3c35c6e0cd41ae882d13f",
+      "bytes": 40037,
+      "actual_delayed_callbacks": 20
+    },
+    {
+      "case": "real encoded missing lesson",
+      "status": "PASS",
+      "expected": "REJECT",
+      "observed": "incomplete/out-of-order encoded scene coverage: ['disclosure', 'art', 'vision'], {'disclosure': 30, 'art': 30, 'lesson': 0, 'vision': 30}",
+      "video_sha256": "063c4027a6953c559ab71c67e53818ebb3a7b3bf83324d6cf035440d4c9b3d05"
+    }
+  ],
+  "status": "PASS",
+  "reference_sha256": {
+    "disclosure": "2a8ac1df9154ed12461d6de7c0077c08e1530520ff6aca8356d82c497e4365df",
+    "art": "e072dbd12aaa8a72eec4c44abbc5cb147517074756693fc008193a63d6fc7278",
+    "lesson": "ebb5772b2de83bd034fdac8542feab0dd05ff4edb1cf06a4d540b544a05e725e",
+    "vision": "43f93db37e8aa50f86ecf00b21b0e4a954080193926770b12db11564c28a6b86"
+  },
+  "reference_min_separation": 8.387
+}
