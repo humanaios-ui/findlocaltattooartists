@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>FLTA | Synthetic studio research</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0a0a0a;color:#f3ede2}*{box-sizing:border-box}body{margin:0}header,main{max-width:1050px;margin:auto;padding:1rem}header{border-bottom:1px solid #6d5a3d}h1,h2{font-family:Georgia,serif;color:#d7ba84;margin:.4rem 0}h1{font-size:clamp(1.5rem,5vw,2.3rem)}p{line-height:1.5}small{color:#d0c4b0}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}.panel{border:1px solid #6d5a3d;border-radius:12px;padding:1rem;background:#141414;min-width:0}svg{width:100%;max-height:530px;display:block}label{display:block;margin-top:1rem;color:#e3d0ae}select,input,button{font:inherit;width:100%;margin-top:.3rem;min-height:44px}select,button{border:1px solid #ab9162;border-radius:6px;background:#242424;color:#fff;padding:.5rem}input{accent-color:#d7ba84}button{background:#75222c;margin-top:1rem}button:disabled{opacity:.55}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f4ce83;outline-offset:3px}pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;color:#eee;background:#080808;padding:.7rem;min-height:2rem}.status{min-height:3rem;color:#e5cb9e}.note{border-left:3px solid #ab9162;padding-left:.8rem}@media(max-width:680px){.layout{grid-template-columns:1fr}main,header{padding:.75rem}svg{max-height:360px}}
+</style></head><body>
+<header><small>FIND LOCAL TATTOO ARTISTS · LOCAL RESEARCH ONLY</small><h1>Beta studio · E0</h1><p class="note">Synthetic geometry only. No actual tattoo portfolio, artist, rights grant, live search or booking. No data leaves this page. Preview is not a promise of physical placement.</p></header>
+<main class="layout">
+<section class="panel" aria-labelledby="preview-title"><h2 id="preview-title">Placement bench</h2>
+<svg viewBox="0 0 300 430" role="img" aria-labelledby="model-title model-desc">
+<title id="model-title">Flat front-view mannequin with placement preview</title><desc id="model-desc">A simple geometric mannequin. Controls select a zone and adjust an abstract study. No real body or tattoo photography.</desc>
+<defs>
+<symbol id="sample-a" viewBox="-30 -30 60 60"><g stroke="#d9b979" fill="none" stroke-width="2"><circle r="22"/><path d="M0 -28 L7 -7 28 0 7 7 0 28 -7 7 -28 0 -7 -7 Z"/><circle r="8"/></g></symbol>
+<symbol id="sample-b" viewBox="-30 -30 60 60"><g stroke="#d9b979" fill="none" stroke-width="2.4"><path d="M-25 12 Q0 -45 25 12 M-18 17 Q0 -20 18 17 M-11 22 Q0 -2 11 22"/><path d="M-24 25 H24"/></g></symbol>
+<symbol id="sample-c" viewBox="-30 -30 60 60"><g stroke="#d9b979" fill="none" stroke-width="2"><path d="M0 28 V-28 M0 -17 Q-29 -28 -22 -4 Q-10 1 0 -8 M0 -5 Q29 -20 23 5 Q12 10 0 4 M0 9 Q-27 1 -21 21 Q-11 24 0 17"/></g></symbol>
+<clipPath id="clip-torso"><rect x="112" y="100" width="76" height="125" rx="24"/></clipPath><clipPath id="clip-left-arm"><rect x="191" y="111" width="34" height="137" rx="17"/></clipPath><clipPath id="clip-right-arm"><rect x="75" y="111" width="34" height="137" rx="17"/></clipPath><clipPath id="clip-left-leg"><rect x="153" y="230" width="37" height="160" rx="18"/></clipPath><clipPath id="clip-right-leg"><rect x="110" y="230" width="37" height="160" rx="18"/></clipPath>
+</defs>
+<ellipse cx="150" cy="413" rx="97" ry="10" fill="#312719"/><g fill="#333" stroke="#777" stroke-width="1.5"><ellipse cx="150" cy="54" rx="30" ry="36"/><rect x="138" y="87" width="24" height="23" rx="9"/><rect x="112" y="100" width="76" height="125" rx="24"/><rect x="191" y="111" width="34" height="137" rx="17"/><rect x="75" y="111" width="34" height="137" rx="17"/><rect x="153" y="230" width="37" height="160" rx="18"/><rect x="110" y="230" width="37" height="160" rx="18"/></g>
+<g id="projection" visibility="hidden"><g id="mark-transform"><use id="mark" x="-30" y="-30" width="60" height="60"/></g></g>
+</svg>
+<p id="status" class="status" role="status" aria-live="polite">Select a synthetic study.</p>
+</section>
+<section class="panel"><h2>Study controls</h2><noscript>JavaScript is needed for local placement controls. The gallery remains independent.</noscript>
+<label for="asset">Study</label><select id="asset"><option value="">Choose a study</option></select>
+<label for="zone">Body zone (mannequin's left/right)</label><select id="zone"><option value="torso">Torso</option><option value="left-arm">Left arm</option><option value="right-arm">Right arm</option><option value="left-leg">Left leg</option><option value="right-leg">Right leg</option></select>
+<label for="x">Horizontal position <output id="xout" for="x">0.50</output></label><input id="x" type="range" min="0" max="1" step=".01" value=".5">
+<label for="y">Vertical position <output id="yout" for="y">0.50</output></label><input id="y" type="range" min="0" max="1" step=".01" value=".5">
+<label for="scale">Scale <output id="scaleout" for="scale">0.60</output></label><input id="scale" type="range" min=".2" max="1" step=".01" value=".6">
+<label for="angle">Rotation <output id="angleout" for="angle">0°</output></label><input id="angle" type="range" min="-180" max="180" step="1" value="0">
+<button id="export" type="button" disabled>Prepare synthetic consultation reference</button>
+<pre id="receipt" aria-label="Local synthetic reference">No reference prepared.</pre>
+<small>Changing any control clears the old reference. Denied fixture must remain unavailable. No appointment is created.</small>
+</section></main><script type="module" src="./studio.mjs"></script></body></html>
