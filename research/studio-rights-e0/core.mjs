@@ -29,7 +29,7 @@ export function handoff(input,grant,now){
 }
 // 9x8 grayscale fixture, row-major. Not a decoder or web search.
 export function dHash(pixels){
-  if(!Array.isArray(pixels)||pixels.length!==72||!pixels.every(x=>Number.isInteger(x)&&x>=0&&x<=255)) throw Error("INVALID_PIXELS");
+  if(!Array.isArray(pixels)||pixels.length!==72||!Array.from(pixels).every(x=>Number.isInteger(x)&&x>=0&&x<=255)) throw Error("INVALID_PIXELS");
   let bits="";
   for(let y=0;y<8;y++) for(let x=0;x<8;x++) bits+=pixels[y*9+x]>pixels[y*9+x+1]?"1":"0";
   return bits;
@@ -38,7 +38,7 @@ export function compare(a,b,threshold=6){
   if(!Number.isInteger(threshold)||threshold<0||threshold>64) throw Error("INVALID_THRESHOLD");
   const digest=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
   const hash=x=>typeof x==="string"&&/^[01]{64}$/.test(x);
-  if(digest(a?.sha256)&&digest(b?.sha256)&&a.sha256===b.sha256) return {match:"EXACT_BYTES",distance:null,legal_state:"REVIEW_REQUIRED"};
+  if(digest(a?.sha256)&&digest(b?.sha256)&&a.sha256===b.sha256) return {match:"DIGEST_MATCH_CANDIDATE",distance:null,legal_state:"REVIEW_REQUIRED"};
   if(!hash(a?.dhash)||!hash(b?.dhash)) return {match:"UNKNOWN",distance:null,legal_state:"REVIEW_REQUIRED"};
   const distance=[...a.dhash].reduce((n,c,i)=>n+Number(c!==b.dhash[i]),0);
   return {match:distance<=threshold?"VISUAL_CANDIDATE":"NO_MATCH_OBSERVED",distance,legal_state:"REVIEW_REQUIRED"};
