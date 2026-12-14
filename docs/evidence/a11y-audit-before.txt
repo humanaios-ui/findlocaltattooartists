@@ -1,0 +1,52 @@
+FAIL axe signup :: [{"id": "color-contrast", "impact": "serious", "n": [".text-lg"]}, {"id": "landmark-unique", "impact": "moderate", "n": ["nav[data-astro-source-loc=\"43:64\"]"]}, {"id": "region", "impact": "moderate", "n": [".py-2"]}]
+PASS no horizontal overflow signup
+PASS every control labelled signup
+FAIL targets >=24px signup :: ['Demo inbox', 'Phoenix', 'Fort Walton Beach', 'Artist registration', 'Artist login', 'age', 'image_rights', 'Phoenix', 'Fort Walton Beach', 'Terms', 'Privacy', 'Artist login']
+PASS keyboard reaches controls with visible focus signup
+FAIL axe login :: [{"id": "color-contrast", "impact": "serious", "n": [".text-lg", ".text-ink.underline[href$=\"signup\"]", "a[href$=\"forgot\"]"]}, {"id": "landmark-unique", "impact": "moderate", "n": [".justify-between > .items-center"]}, {"id": "region", "impact": "moderate", "n": [".py-2"]}]
+PASS no horizontal overflow login
+PASS every control labelled login
+FAIL targets >=24px login :: ['Demo inbox', 'Phoenix', 'Fort Walton Beach', 'Artist registration', 'Artist login', 'Create an artist account', 'Forgot your password?', 'Phoenix', 'Fort Walton Beach', 'Terms', 'Privacy', 'Artist login']
+PASS keyboard reaches controls with visible focus login
+FAIL axe forgot :: [{"id": "color-contrast", "impact": "serious", "n": [".text-lg", ".text-ink.underline[href$=\"login\"]"]}, {"id": "landmark-unique", "impact": "moderate", "n": [".justify-between > .items-center"]}, {"id": "region", "impact": "moderate", "n": [".py-2"]}]
+PASS no horizontal overflow forgot
+PASS every control labelled forgot
+FAIL targets >=24px forgot :: ['Demo inbox', 'Phoenix', 'Fort Walton Beach', 'Artist registration', 'Artist login', 'Back to login', 'Phoenix', 'Fort Walton Beach', 'Terms', 'Privacy', 'Artist login']
+PASS keyboard reaches controls with visible focus forgot
+FAIL axe reset :: [{"id": "color-contrast", "impact": "serious", "n": [".text-lg"]}, {"id": "landmark-unique", "impact": "moderate", "n": [".justify-between > .items-center"]}, {"id": "region", "impact": "moderate", "n": [".py-2"]}]
+PASS no horizontal overflow reset
+PASS every control labelled reset
+FAIL targets >=24px reset :: ['Demo inbox', 'Phoenix', 'Fort Walton Beach', 'Artist registration', 'Artist login', 'Phoenix', 'Fort Walton Beach', 'Terms', 'Privacy', 'Artist login']
+PASS keyboard reaches controls with visible focus reset
+FAIL axe signup-error :: [{"id": "color-contrast", "impact": "serious", "n": [".text-lg"]}, {"id": "landmark-unique", "impact": "moderate", "n": [".justify-between > .items-center"]}, {"id": "region", "impact": "moderate", "n": [".py-2"]}]
+PASS no horizontal overflow signup-error
+PASS every control labelled signup-error
+FAIL targets >=24px signup-error :: ['Demo inbox', 'Phoenix', 'Fort Walton Beach', 'Artist registration', 'Artist login', 'age', 'image_rights', 'Phoenix', 'Fort Walton Beach', 'Terms', 'Privacy', 'Artist login']
+PASS keyboard reaches controls with visible focus signup-error
+FAIL axe login-error :: [{"id": "color-contrast", "impact": "serious", "n": [".text-lg", ".text-ink.underline[href$=\"signup\"]", "a[href$=\"forgot\"]"]}, {"id": "landmark-unique", "impact": "moderate", "n": [".justify-between > .items-center"]}, {"id": "region", "impact": "moderate", "n": [".py-2"]}]
+PASS no horizontal overflow login-error
+PASS every control labelled login-error
+FAIL targets >=24px login-error :: ['Demo inbox', 'Phoenix', 'Fort Walton Beach', 'Artist registration', 'Artist login', 'Create an artist account', 'Forgot your password?', 'Phoenix', 'Fort Walton Beach', 'Terms', 'Privacy', 'Artist login']
+PASS keyboard reaches controls with visible focus login-error
+FAIL axe reset-mismatch :: [{"id": "color-contrast", "impact": "serious", "n": [".text-lg"]}, {"id": "landmark-unique", "impact": "moderate", "n": [".justify-between > .items-center"]}, {"id": "region", "impact": "moderate", "n": [".py-2"]}]
+PASS no horizontal overflow reset-mismatch
+PASS every control labelled reset-mismatch
+FAIL targets >=24px reset-mismatch :: ['Demo inbox', 'Phoenix', 'Fort Walton Beach', 'Artist registration', 'Artist login', 'Phoenix', 'Fort Walton Beach', 'Terms', 'Privacy', 'Artist login']
+PASS keyboard reaches controls with visible focus reset-mismatch
+FAIL axe forgot-notice :: [{"id": "color-contrast", "impact": "serious", "n": [".text-lg", ".text-ink.underline[href$=\"login\"]"]}, {"id": "landmark-unique", "impact": "moderate", "n": [".justify-between > .items-center"]}, {"id": "region", "impact": "moderate", "n": [".py-2"]}]
+PASS no horizontal overflow forgot-notice
+PASS every control labelled forgot-notice
+FAIL targets >=24px forgot-notice :: ['Demo inbox', 'Phoenix', 'Fort Walton Beach', 'Artist registration', 'Artist login', 'Back to login', 'Phoenix', 'Fort Walton Beach', 'Terms', 'Privacy', 'Artist login']
+PASS keyboard reaches controls with visible focus forgot-notice
+PASS error message announced via role=alert
+PASS confirmation announced via role=status
+FAIL focus indicator contrast >=3:1 login (got 2.62) :: 2.619789699514029
+PASS reduced motion: no running animations
+FAIL axe admin :: [{"id": "landmark-one-main", "impact": "moderate", "n": ["html"]}, {"id": "region", "impact": "moderate", "n": ["h1", "p:nth-child(2)", "p:nth-child(3)"]}]
+PASS no horizontal overflow admin
+PASS every control labelled admin
+FAIL targets >=24px admin :: ['Back to admin']
+FAIL keyboard reaches controls with visible focus admin :: {'seen': 1, 'bad': []}
+FAIL revoke buttons have unique accessible names
+FAIL created invitation code is announced (role=status/alert)
+FAILURES: ['axe signup', 'targets >=24px signup', 'axe login', 'targets >=24px login', 'axe forgot', 'targets >=24px forgot', 'axe reset', 'targets >=24px reset', 'axe signup-error', 'targets >=24px signup-error', 'axe login-error', 'targets >=24px login-error', 'axe reset-mismatch', 'targets >=24px reset-mismatch', 'axe forgot-notice', 'targets >=24px forgot-notice', 'focus indicator contrast >=3:1 login (got 2.62)', 'axe admin', 'targets >=24px admin', 'keyboard reaches controls with visible focus admin', 'revoke buttons have unique accessible names', 'created invitation code is announced (role=status/alert)']

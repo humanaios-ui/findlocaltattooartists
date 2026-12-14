@@ -9,6 +9,7 @@ export interface ServerEnv {
   EMAIL_FROM?: string;
   FLTA_DEMO?: string;
   TURNSTILE_SECRET_KEY?: string;
+  BETA_INVITE_REQUIRED?: string;
 }
 
 export type DataMode =
@@ -29,6 +30,7 @@ export function readEnv(): ServerEnv {
     EMAIL_FROM: process.env.EMAIL_FROM,
     FLTA_DEMO: process.env.FLTA_DEMO,
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
+    BETA_INVITE_REQUIRED: process.env.BETA_INVITE_REQUIRED,
   };
 }
 

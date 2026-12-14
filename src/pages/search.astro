@@ -5,14 +5,14 @@ import ArtistCard from '../components/ArtistCard.astro';
 import Flash from '../components/Flash.astro';
 import Base from '../layouts/Base.astro';
 import { CITIES, cityPath } from '../lib/cities';
-import { getRepository } from '../lib/repository';
+import { marketplaceFor } from '../lib/marketplace-request';
 import { siteConfig } from '../config/site';
 import { STYLES } from '../lib/styles';
 
 const q = Astro.url.searchParams.get('q');
 const city = Astro.url.searchParams.get('city');
 const style = Astro.url.searchParams.get('style');
-const repo = await getRepository(Astro.cookies.get('sb-access-token')?.value);
+const repo = await marketplaceFor(Astro.locals, Astro.cookies.get('sb-access-token')?.value);
 const outcome = await repo.search({ q, city, style });
 const title = outcome.kind === 'results' && outcome.city
   ? `Search · ${outcome.city === 'phoenix' ? 'Phoenix' : 'Fort Walton Beach'}`

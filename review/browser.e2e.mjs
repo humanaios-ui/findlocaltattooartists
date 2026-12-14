@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {spawn,execFileSync} from 'node:child_process';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {openSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {once} from 'node:events';
@@ -16,7 +17,7 @@ const enc=v=>Buffer.from(JSON.stringify(v)).toString('base64url');
 const prefix=enc({alg:'RS256',kid:jwk.kid})+'.'+enc({iss:issuer,aud:[aud],exp:Math.floor(Date.now()/1000)+900,sub:'synthetic-browser',email:'one@example.invalid'});
 const jwt=prefix+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key.privateKey,new TextEncoder().encode(prefix))).toString('base64url');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function until(fn){for(let i=0;i<200;i++){try{const x=await fn();if(x)return x;}catch{}await sleep(50);}throw Error('browser operation timed out');}
+async function until(fn,tries=200,why=()=>'browser operation timed out'){for(let i=0;i<tries;i++){try{const x=await fn();if(x)return x;}catch{}await sleep(50);}throw Error(await why());}
 function executable(){for(const name of ['google-chrome','google-chrome-stable','chromium','chromium-browser']){try{return execFileSync('which',[name],{encoding:'utf8'}).trim();}catch{}}throw Error('A real Chromium browser is required; no silent skip');}
 async function replay(mutate){
  const db=new DatabaseSync(':memory:');db.exec(SCHEMA);let calls=0;let observed;
@@ -40,8 +41,9 @@ async function replay(mutate){
  const dir=await mkdtemp(join(tmpdir(),'flta-browser-'));let proc,ws;
  try{
   server.listen(0,'127.0.0.1');await once(server,'listening');origin='http://127.0.0.1:'+server.address().port;
-  proc=spawn(executable(),['--headless','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
-  const port=await until(async()=>Number((await readFile(join(dir,'DevToolsActivePort'),'utf8')).split('\n')[0]));
+  proc=spawn(executable(),['--headless','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore',openSync(join(dir,'chrome.stderr'),'w')]});
+  // Hosted CI failed here twice (first launch >10 s) while the same image passed elsewhere: allow a cold start and keep Chrome's stderr.
+  const port=await until(async()=>Number((await readFile(join(dir,'DevToolsActivePort'),'utf8')).split('\n')[0]),1200,async()=>'Chrome wrote no DevToolsActivePort within 60 s; stderr tail: '+await readFile(join(dir,'chrome.stderr'),'utf8').then(t=>t.slice(-600)).catch(()=>'(none)'));
   const target=await until(async()=>(await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).find(t=>t.type==='page'));
   ws=new WebSocket(target.webSocketDebuggerUrl);await once(ws,'open');
   let next=0;const waiting=new Map();
@@ -58,5 +60,5 @@ async function replay(mutate){
   else{assert.equal(observed.origin,origin);assert.equal(observed.site,'same-origin');assert.match(body,/SYNTHETIC_RESPONSE_OBSERVED/);assert.match(body,/UNKNOWN/);assert.equal(calls,1);assert.equal(db.prepare('SELECT state FROM attempts WHERE slot=1').get().state,'COMPLETE');}
  }finally{ws?.close();if(proc){proc.kill();await Promise.race([once(proc,'exit').catch(()=>{}),sleep(1000)]);}server.closeAllConnections();await new Promise(r=>server.close(r));db.close();await rm(dir,{recursive:true,force:true}).catch(()=>{});}
 }
-test('real browser consent POST succeeds with corrected policy', {timeout:30000},()=>replay(false));
-test('old no-referrer policy mutation fails with null Origin', {timeout:30000},()=>replay(true));
+test('real browser consent POST succeeds with corrected policy', {timeout:90000},()=>replay(false));
+test('old no-referrer policy mutation fails with null Origin', {timeout:90000},()=>replay(true));

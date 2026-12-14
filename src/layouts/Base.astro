@@ -31,34 +31,34 @@ const canonical = new URL(Astro.url.pathname, resolveSiteUrl({ PUBLIC_SITE_URL: 
   <body class="overflow-x-hidden bg-black text-white antialiased">
     {
       showDemo && (
-        <p class="bg-ink px-4 py-2 text-center text-sm text-white">
+        <aside aria-label="Demo mode" class="bg-ink px-4 py-2 text-center text-sm text-white">
           Demo mode. These artists are fictional and stay on this machine.
-          <a class="underline" href="/demo/inbox">Demo inbox</a>
-        </p>
+          <a class="inline-block py-1 underline" href="/demo/inbox">Demo inbox</a>
+        </aside>
       )
     }
     <header class:list={['z-20 border-white/10', overlay ? 'absolute inset-x-0 top-0 border-b-0' : 'border-b bg-black/90']}>
       <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-        <a href="/" class="text-lg font-semibold tracking-tight text-ink">{siteConfig.brandName}</a>
-        <nav class="flex flex-wrap items-center gap-4 text-sm">
-          {CITIES.map((city) => <a class="hover:text-ink" href={cityPath(city.slug)}>{city.name}</a>)}
+        <a href="/" class="text-lg font-semibold tracking-tight text-link">{siteConfig.brandName}</a>
+        <nav aria-label="Main" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          {CITIES.map((city) => <a class="inline-block py-1 hover:text-link" href={cityPath(city.slug)}>{city.name}</a>)}
           {
-            user?.role === 'admin' && <a class="hover:text-ink" href="/admin">Moderation</a>
+            user?.role === 'admin' && <a class="inline-block py-1 hover:text-link" href="/admin">Moderation</a>
           }
           {
             user?.role === 'artist' ? (
-              <a class="hover:text-ink" href="/artist/dashboard">Your listing</a>
+              <a class="inline-block py-1 hover:text-link" href="/artist/dashboard">Your listing</a>
             ) : (
               <>
-                {!user && <a class="hover:text-ink" href="/artist/signup">Artist registration</a>}
-                <a class="hover:text-ink" href="/artist/login">Artist login</a>
+                {!user && <a class="inline-block py-1 hover:text-link" href="/artist/signup">Artist registration</a>}
+                <a class="inline-block py-1 hover:text-link" href="/artist/login">Artist login</a>
               </>
             )
           }
           {
             user && (
               <form method="post" action="/api/auth/logout">
-                <button class="hover:text-ink" type="submit">Log out</button>
+                <button class="py-1 hover:text-link" type="submit">Log out</button>
               </form>
             )
           }
@@ -69,11 +69,11 @@ const canonical = new URL(Astro.url.pathname, resolveSiteUrl({ PUBLIC_SITE_URL: 
     <footer class="border-t border-white/10 px-6 pt-10 pb-24 text-sm text-white/70">
       <div class="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p>{siteConfig.brandName}</p>
-        <nav class="flex flex-wrap gap-4">
-          {CITIES.map((city) => <a class="hover:text-white" href={cityPath(city.slug)}>{city.name}</a>)}
-          <a class="hover:text-white" href="/terms">Terms</a>
-          <a class="hover:text-white" href="/privacy">Privacy</a>
-          <a class="hover:text-white" href="/artist/login">Artist login</a>
+        <nav aria-label="Footer" class="flex flex-wrap gap-x-4 gap-y-1">
+          {CITIES.map((city) => <a class="inline-block py-1 hover:text-white" href={cityPath(city.slug)}>{city.name}</a>)}
+          <a class="inline-block py-1 hover:text-white" href="/terms">Terms</a>
+          <a class="inline-block py-1 hover:text-white" href="/privacy">Privacy</a>
+          <a class="inline-block py-1 hover:text-white" href="/artist/login">Artist login</a>
         </nav>
       </div>
       <p class="mx-auto mt-4 max-w-5xl">

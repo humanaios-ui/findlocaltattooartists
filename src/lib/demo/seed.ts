@@ -1,3 +1,4 @@
+import type { InviteRecord } from "../invites";
 import type { CitySlug } from "../cities";
 import type {
   ArtistRecord,
@@ -27,6 +28,7 @@ export interface DemoDatabase {
   bookings: BookingRecord[];
   reports: ReportRecord[];
   emails: StoredEmail[];
+  invites: (InviteRecord & { codeHash: string; claimNonce: string | null })[];
 }
 
 const ACK = "2026-11-01T15:00:00.000Z";
@@ -259,7 +261,7 @@ export async function buildSeedDatabase(): Promise<DemoDatabase> {
     })),
   );
 
-  return { users, artists, listings, images, bookings: [], reports: [], emails: [] };
+  return { users, artists, listings, images, bookings: [], reports: [], emails: [], invites: [] };
 }
 
 export const DEMO_PUBLIC_SLUGS = ["rosa-navarro", "leo-park", "june-calder", "andre-wells"] as const;
