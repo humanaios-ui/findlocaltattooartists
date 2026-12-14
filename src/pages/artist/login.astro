@@ -5,8 +5,11 @@ import Flash from '../../components/Flash.astro';
 import Base from '../../layouts/Base.astro';
 import { siteConfig } from '../../config/site';
 
-if (Astro.locals.user?.role === 'artist') return Astro.redirect('/artist/dashboard');
-if (Astro.locals.user?.role === 'admin') return Astro.redirect('/admin');
+const destination = Astro.locals.user?.role === 'artist' ? '/artist/dashboard'
+  : Astro.locals.user?.role === 'admin' ? '/admin' : null;
+const recoveryResult = Astro.url.searchParams.get('notice') === 'reset-done' ||
+  ['reset-sessions-unconfirmed', 'reset-unknown'].includes(Astro.url.searchParams.get('error') ?? '');
+if (destination && !recoveryResult) return Astro.redirect(destination);
 const next = Astro.url.searchParams.get('next') ?? '';
 ---
 
@@ -15,7 +18,7 @@ const next = Astro.url.searchParams.get('next') ?? '';
     <h1 class="mb-6 text-4xl font-bold">Artist login</h1>
     <p class="mb-6 text-white/70">Artists only. There is no shop account and no customer account.</p>
     <Flash />
-    <form method="post" action="/api/auth/login" class="mt-6 grid gap-4">
+    {destination ? <a class="text-link underline" href={destination}>Continue to your account</a> : <form method="post" action="/api/auth/login" class="mt-6 grid gap-4">
       <input type="hidden" name="back" value="/artist/login" />
       {next && <input type="hidden" name="next" value={next} />}
       <label>Email
@@ -25,7 +28,7 @@ const next = Astro.url.searchParams.get('next') ?? '';
         <input required type="password" name="password" autocomplete="current-password" minlength="8" class="mt-1 w-full rounded-2xl border border-white/20 bg-black px-4 py-3" />
       </label>
       <button class="rounded-full bg-ink px-5 py-3 font-semibold" type="submit">Log in</button>
-    </form>
+    </form>}
     <p class="mt-6 text-sm text-white/70">New here? <a class="text-link underline" href="/artist/signup">Create an artist account</a></p>
     <p class="mt-2 text-sm text-white/70"><a class="inline-block py-2 text-link underline" href="/artist/forgot">Forgot your password?</a></p>
   </main>

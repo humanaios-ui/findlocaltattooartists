@@ -83,7 +83,7 @@ describe("password recovery outcomes (synthetic provider)", () => {
   });
 
   it("not_changed when the password update fails", async () => {
-    const { repo, log } = harness({ update: async () => ({ error: { message: "weak" } }) });
+    const { repo, log } = harness({ update: async () => ({ error: { message: "weak", status: 422 } }) });
     expect(await repo.completePasswordReset("h", PW)).toBe("not_changed");
     expect(log.signOut).toEqual([]);
   });
@@ -92,6 +92,12 @@ describe("password recovery outcomes (synthetic provider)", () => {
     const { repo, log } = harness({ verify: async () => ({ error: { status: 500 }, data: { user: null, session: null } }) });
     expect(await repo.completePasswordReset("h", PW)).toBe("not_changed");
     expect(log.update).toBe(0);
+  });
+
+  it.each([undefined, 503])("unknown when the provider returns an ambiguous update error (%s)", async (status) => {
+    const { repo, log } = harness({ update: async () => ({ error: { status } }) });
+    expect(await repo.completePasswordReset("h", PW)).toBe("unknown");
+    expect(log.signOut).toEqual([]);
   });
 
   it("unknown when the update answer is lost: never reported as success or as failure", async () => {

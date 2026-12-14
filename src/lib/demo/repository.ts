@@ -13,7 +13,7 @@ import {
   validateListingInput,
   validatePassword,
 } from "../listing";
-import { generateInviteCode, hashInviteCode, INVITE_CLAIM_LEASE_SECONDS, inviteStatus, isInviteCodeShape, MAX_ACTIVE_INVITES, normalizeInviteCode, validateNewInvite } from "../invites";
+import { generateInviteCode, hashInviteCode, inviteStatus, isInviteCodeShape, MAX_ACTIVE_INVITES, normalizeInviteCode, validateNewInvite } from "../invites";
 import { isFeaturedActive, isPublicRecord, queryRecords, runSearch } from "../search";
 import { styleBySlug } from "../styles";
 import type {
@@ -130,19 +130,20 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
       const email = input.email.trim().toLowerCase();
       if (!isEmail(email)) throw new AppError("email");
       validatePassword(input.password);
-      if (db.users.some((user) => user.email === email)) throw new AppError("email-taken");
-      const stamp = nowIso(at());
-      const invite = input.invite ? db.invites.find((item) => item.id === input.invite?.id) : undefined;
-      if (input.invite) {
-        // Same completion rules as complete_artist_signup(): the lease holder wins; revoked or used invites fail.
-        if (!invite || invite.revokedAt || invite.redeemedAt || invite.claimNonce !== input.invite.claimToken || invite.email !== email) {
-          throw new AppError("invite");
-        }
-      }
       const userId = crypto.randomUUID();
       const artistId = crypto.randomUUID();
       const salt = randomToken().slice(0, 16);
       const passwordHash = await hashPassword(input.password, salt);
+      if (db.users.some((user) => user.email === email)) throw new AppError("email-taken");
+      const now = at();
+      const stamp = nowIso(now);
+      const invite = input.invite ? db.invites.find((item) => item.id === input.invite?.id) : undefined;
+      if (input.invite) {
+        // Same completion rules as complete_artist_signup(): the lease holder wins; revoked or used invites fail.
+        if (!invite || inviteStatus(invite, now) !== "claimed" || invite.claimNonce !== input.invite.claimToken || invite.email !== email) {
+          throw new AppError("invite");
+        }
+      }
       db.users.push({ id: userId, email, passwordSalt: salt, passwordHash, role: "artist", artistId });
       if (invite) {
         invite.redeemedAt = stamp;
@@ -183,10 +184,11 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
 
     async createInvite(input, _adminUserId, now = at()) {
       const valid = validateNewInvite(input, now);
+      const code = generateInviteCode();
+      const codeHash = await hashInviteCode(code);
       const open = db.invites.filter((item) => !item.redeemedAt && !item.revokedAt && Date.parse(item.expiresAt) > now.getTime());
       if (open.length >= MAX_ACTIVE_INVITES) throw new AppError("invite-cap");
       if (open.some((item) => item.email === valid.email)) throw new AppError("invite-duplicate");
-      const code = generateInviteCode();
       const invite = {
         id: crypto.randomUUID(),
         email: valid.email,
@@ -201,7 +203,7 @@ export function createDemoRepository(db: DemoDatabase, clock: () => Date = () =>
         redeemedAt: null,
         redeemedBy: null,
         createdAt: nowIso(now),
-        codeHash: await hashInviteCode(code),
+        codeHash,
       };
       db.invites.push(invite);
       const { codeHash: _hash, claimNonce: _nonce, ...record } = invite;

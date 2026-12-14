@@ -1,5 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
-import { allowedRoute, closed, stagingRequested } from "../staging/s1-e3/request-boundary";
+import { allowedRoute, closed, marketplaceRequestMode, verifyHostedBeta } from "../staging/s1-e3/request-boundary";
 import { clearSession, writeSupabaseSession } from "./lib/auth/cookies";
 import { verifySession } from "./lib/auth/session";
 import { siteConfig } from "./config/site";
@@ -66,9 +66,18 @@ const standardOnRequest = defineMiddleware(async (context, next) => {
 });
 
 export const onRequest = defineMiddleware(async (context,next) => {
-  if (context.isPrerendered || !stagingRequested(context.request, process.env.FLTA_S1_LOCAL)) return (await standardOnRequest(context,next)) ?? closed(503);
+  const requestMode = marketplaceRequestMode(context.request, process.env.FLTA_S1_LOCAL, process.env.FLTA_HOSTED_BETA);
+  if (context.isPrerendered || requestMode === "standard") return (await standardOnRequest(context, next)) ?? closed(503);
+  if (requestMode === "closed") return closed(503);
+  if (requestMode === "hosted") {
+    const env = readEnv();
+    if (env.FLTA_DEMO !== "0" || env.BETA_INVITE_REQUIRED !== "1" || resolveMode(env).mode !== "supabase") return closed(503);
+    if (!(await verifyHostedBeta(context.request, process.env))) return closed(403);
+    const response = (await standardOnRequest(context, next)) ?? closed(503);
+    response.headers.set("cache-control", "private, no-store");
+    return response;
+  }
   if (!allowedRoute(context.request)) return closed(404);
-  if (process.env.FLTA_S1_LOCAL !== "1") return closed(503);
   try {
     const {localMarketplace} = await import("../staging/s1-e3/local-runtime");
     const marketplace = await localMarketplace(context.request);

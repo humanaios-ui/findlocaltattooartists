@@ -36,7 +36,8 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
       },
       locals.user.id,
     );
-    const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Invitation created</title><body style="font-family:sans-serif;background:#070708;color:#fff;padding:2rem"><main><h1>Invitation created</h1><p role="status">Send this code privately to <strong>${created.invite.email.replace(/[<>&"]/g, "")}</strong>. It is shown once and cannot be recovered. Expires ${created.invite.expiresAt}.</p><p style="font-family:monospace;font-size:1.25rem">${created.code}</p><p><a style="color:#fff;display:inline-block;padding:.5rem 0" href="/admin">Back to admin</a></p></main></body></html>`;
+    const email = created.invite.email.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Invitation created</title><body style="font-family:sans-serif;background:#070708;color:#fff;padding:2rem;overflow-wrap:anywhere"><main><h1>Invitation created</h1><p role="status">Send this code privately to <strong>${email}</strong>. It is shown once and cannot be recovered. Expires ${created.invite.expiresAt}.</p><p style="font-family:monospace;font-size:1.25rem">${created.code}</p><p><a style="color:#fff;display:inline-block;padding:.5rem 0" href="/admin">Back to admin</a></p></main></body></html>`;
     return new Response(html, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store" } });
   } catch (error) {
     return fail(error, "/admin");

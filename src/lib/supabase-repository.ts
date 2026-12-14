@@ -344,7 +344,7 @@ export function createSupabaseRepository(
       const ours = (authUser.identities?.length ?? 0) > 0 && Number.isFinite(createdMs) && createdMs >= startedAt - SIGNUP_CLOCK_SKEW_MS;
       if (!ours) throw new AppError("identity-exists");
       let artistId = "";
-      const rpcFailure = await (async (): Promise<"rejected" | "unknown" | null> => {
+      const completedAdmission = await (async (): Promise<boolean> => {
         try {
           // Role, artist row and invitation redemption commit together or not at all.
           const completed = await service.rpc("complete_artist_signup", {
@@ -354,14 +354,14 @@ export function createSupabaseRepository(
             p_nonce: input.invite?.claimToken ?? null,
             p_lease_seconds: INVITE_CLAIM_LEASE_SECONDS,
           });
-          if (completed.error) return completed.error.message.includes("invite_unavailable") ? "rejected" : "unknown";
+          if (completed.error) return false;
           artistId = String(required(completed.data));
-          return null;
+          return true;
         } catch {
-          return "unknown";
+          return false;
         }
       })();
-      if (rpcFailure) {
+      if (!completedAdmission) {
         // Ambiguous failures (network, timeout, server error) may hide a committed admission. Ask the
         // database before deciding anything; if it cannot answer, keep the identity for operator review.
         const status = await admissionStatus(userId);
@@ -371,7 +371,7 @@ export function createSupabaseRepository(
           // Never delete here: nothing proves the identity is ours alone. It stays in the read-only
           // identity review (signup_in_progress, then unadmitted) for a human decision.
           console.error("signup not completed; identity retained for review:", userId);
-          throw new AppError(rpcFailure === "rejected" ? "invite" : status.known ? "server" : "signup-uncertain");
+          throw new AppError(status.known ? "signup-review" : "signup-uncertain");
         }
       }
       const session = created.data.session;
@@ -423,9 +423,18 @@ export function createSupabaseRepository(
     },
 
     async listInvites(now = new Date()) {
-      const rows = await service.from("beta_invites").select("*").order("created_at", { ascending: false }).limit(100);
-      dbError(rows.error);
-      return ((rows.data ?? []) as InviteRow[]).map((row) => {
+      const invites: InviteRow[] = [];
+      const pageSize = 100;
+      for (let offset = 0; ; offset += pageSize) {
+        const page = await service.from("beta_invites").select("*")
+          .order("created_at", { ascending: false }).order("id")
+          .range(offset, offset + pageSize - 1);
+        dbError(page.error);
+        const rows = (page.data ?? []) as InviteRow[];
+        invites.push(...rows);
+        if (rows.length < pageSize) break;
+      }
+      return invites.map((row) => {
         const record = inviteFromRow(row);
         return { ...record, status: inviteStatus(record, now) };
       });
@@ -502,7 +511,10 @@ export function createSupabaseRepository(
       }
       try {
         const updated = await service.auth.admin.updateUserById(userId, { password: newPassword });
-        if (updated.error) return "not_changed";
+        if (updated.error) {
+          const status = updated.error.status ?? 0;
+          return status >= 400 && status < 500 ? "not_changed" : "unknown";
+        }
       } catch {
         return "unknown";
       }

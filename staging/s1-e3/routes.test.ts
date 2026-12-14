@@ -1,6 +1,6 @@
 import {test,expect,vi} from 'vitest';
 import {localMarketplace} from './local-runtime';
-import {allowedRoute,stagingRequested,bindMarketplace} from './request-boundary';
+import {allowedRoute,marketplaceRequestMode,bindMarketplace} from './request-boundary';
 import {marketplaceFor} from '../../src/lib/marketplace-request';
 import {POST} from '../../src/pages/api/bookings';
 import {GET} from '../../src/pages/api/staging/images/[id]';
@@ -23,7 +23,7 @@ test('actual marketplace request binding and API handlers, local restricted logi
  vi.stubEnv('FLTA_S1_LOCAL','1');vi.stubEnv('FLTA_S1_ACCESS_ISSUER',issuer);vi.stubEnv('FLTA_S1_ACCESS_AUD',aud);vi.stubEnv('FLTA_S1_EMAILS',env.REVIEW_EMAILS);
  let n=0;async function check(name:string,f:()=>Promise<void>|void){await f();console.log('PASS',name);n++}
  try{
-  await check('beta host requires explicit staging even with missing flag',()=>{expect(stagingRequested(req('/search'),undefined)).toBe(true);expect(stagingRequested(new Request('https://public.invalid/search'),undefined)).toBe(false)});
+  await check('beta host requires explicit staging even with missing flag',()=>{expect(marketplaceRequestMode(req('/search'),undefined,undefined)).toBe('closed');expect(marketplaceRequestMode(new Request('https://public.invalid/search'),undefined,undefined)).toBe('standard')});
   await check('unqualified paths and cross-origin post denied',()=>{for(const path of ['/admin','/api/reports','/artist/signup','/bookings/token'])expect(allowedRoute(req(path))).toBe(false);expect(allowedRoute(new Request(origin+'/api/bookings',{method:'POST',headers:{origin:'https://other.invalid'}}))).toBe(false)});
   await check('missing or invalid assertion cannot bind',async()=>{const never=async()=>{throw Error('unexpected SQL')};expect(await bindMarketplace(req('/search',''),env,never,never,certs)).toBeNull();expect(await bindMarketplace(req('/search',await sign({...claims,exp:0})),env,never,never,certs)).toBeNull()});
   await check('local transport rejects remote or missing socket',async()=>{const good=process.env.FLTA_S1_SOCKET;vi.stubEnv('FLTA_S1_SOCKET','remote.invalid');expect(await localMarketplace(req('/search'))).toBeNull();vi.stubEnv('FLTA_S1_SOCKET',good)});

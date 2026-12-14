@@ -49,7 +49,7 @@ with sync_playwright() as p:
     assert v.url.endswith("/artist/listing"), v.url
     v = browser.new_context().new_page()
     submit_signup(code, EMAIL)
-    assert "error=" in v.url, "replay rejected"
+    assert re.search(r"[?&]error=invite(?:&|$)", v.url), v.url
     v = visitor.new_page()
 
     v.goto(BASE + "/artist/listing")

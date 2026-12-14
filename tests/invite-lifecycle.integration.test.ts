@@ -153,12 +153,14 @@ describeIf("beta invitation lifecycle on postgres", () => {
     const wrong = await service((c) => c.query(`select public.release_beta_invite($1,$2) as r`, [held.id, uid(999)]));
     expect(wrong.rows[0].r).toBe(false);
     await addUser(350);
-    await q(`insert into public.user_roles (user_id, role) values ($1, 'artist')`, [uid(350)]);
-    await expect(complete(350, "rel@example.com", held.id, held.claim_nonce)).rejects.toThrow();
+    await q(`insert into public.artists (user_id, email, age_acknowledged_at, image_rights_acknowledged_at)
+      values ($1, 'rel@example.com', now(), now())`, [uid(350)]);
+    await expect(complete(350, "rel@example.com", held.id, held.claim_nonce)).rejects.toThrow(/artists_user_id_key/);
     const after = (await q(`select redeemed_at, claim_nonce from public.beta_invites where id = $1`, [held.id])).rows[0];
     expect(after.redeemed_at).toBeNull();
     expect(after.claim_nonce).toBe(held.claim_nonce);
-    expect((await q(`select 1 from public.artists where user_id = $1`, [uid(350)])).rowCount).toBe(0);
+    expect((await q(`select 1 from public.artists where user_id = $1`, [uid(350)])).rowCount).toBe(1);
+    expect((await q(`select 1 from public.user_roles where user_id = $1`, [uid(350)])).rowCount).toBe(0);
     const right = await service((c) => c.query(`select public.release_beta_invite($1,$2) as r`, [held.id, held.claim_nonce]));
     expect(right.rows[0].r).toBe(true);
     expect((await claim(350, "rel@example.com")).id).toBe(held.id);
@@ -169,7 +171,10 @@ describeIf("beta invitation lifecycle on postgres", () => {
     await q(`update public.beta_invites set expires_at = now() + interval '1 second', created_at = now() - interval '1 day' where code_hash = $1`, [HASH(360)]);
     await q(`select pg_sleep(1.2)`);
     expect((await claim(360, "old@example.com")).id).toBeNull();
-    const done = (await q(`select id from public.beta_invites where email = 'ok@example.com'`)).rows[0];
+    await create(361, "already-used@example.com", 50);
+    const done = await claim(361, "already-used@example.com");
+    await addUser(361);
+    await complete(361, "already-used@example.com", done.id, done.claim_nonce);
     const r = await service((c) => c.query(`select public.revoke_beta_invite($1) as r`, [done.id]));
     expect(r.rows[0].r).toBe("already_redeemed");
   });
@@ -201,11 +206,11 @@ describeIf("beta invitation lifecycle on postgres", () => {
     const held = await claim(410, "city@example.com");
     await addUser(410);
     const artistId = (await complete(410, "city@example.com", held.id, held.claim_nonce)).rows[0].artist as string;
-    const asArtist = async (sql: string, params: unknown[] = []) => {
+    const asActor = async (user: number, sql: string, params: unknown[] = []) => {
       const c = await pool.connect();
       try {
         await c.query("begin");
-        await c.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid(410)]);
+        await c.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid(user)]);
         await c.query("set local role authenticated");
         return await c.query(sql, params);
       } finally {
@@ -214,23 +219,33 @@ describeIf("beta invitation lifecycle on postgres", () => {
       }
     };
     const insert = (city: string) =>
-      asArtist(`insert into public.listings (artist_id, slug, display_name, city_slug, bio) values ($1, 'slug-${city}', 'Name', $2, 'b')`, [artistId, city]);
+      asActor(410, `insert into public.listings (artist_id, slug, display_name, city_slug, bio) values ($1, 'slug-${city}', 'Name', $2, 'b')`, [artistId, city]);
     await expect(insert("fort-walton-beach")).rejects.toThrow(/city not permitted/);
     expect((await insert("phoenix")).rowCount).toBe(1);
+    await addUser(411);
+    await q(`insert into public.user_roles (user_id, role) values ($1, 'admin')`, [uid(411)]);
+    await q(`insert into public.listings (artist_id, slug, display_name, city_slug, bio)
+      values ($1,'admin-city-test','Name','phoenix','b')`, [artistId]);
+    const override = await asActor(411, `update public.listings set city_slug = 'fort-walton-beach'
+      where artist_id = $1 returning city_slug`, [artistId]);
+    expect(override.rows[0]?.city_slug).toBe("fort-walton-beach");
   });
 
   it("revokes participant access and hides the listing without deleting data, idempotently", async () => {
-    const artistId = (await q(`select id from public.artists where user_id = $1`, [uid(310)])).rows[0].id;
+    await create(420, "revoke@example.com", 50, "fort-walton-beach");
+    const held = await claim(420, "revoke@example.com");
+    await addUser(420);
+    const artistId = (await complete(420, "revoke@example.com", held.id, held.claim_nonce)).rows[0].artist;
     await q(`insert into public.listings (artist_id, slug, display_name, city_slug, bio) values ($1,'ok-listing','Ok','fort-walton-beach','b')`, [artistId]);
     await q(`alter table public.listings disable trigger all`);
     await q(`update public.listings set published = true, moderation_status = 'approved' where slug = 'ok-listing'`);
     await q(`alter table public.listings enable trigger all`);
-    const first = await service((c) => c.query(`select public.revoke_artist_access($1) as r`, [uid(310)]));
+    const first = await service((c) => c.query(`select public.revoke_artist_access($1) as r`, [uid(420)]));
     expect(first.rows[0].r).toBe(true);
     const listing = (await q(`select published, moderation_status from public.listings where slug = 'ok-listing'`)).rows[0];
     expect(listing).toEqual({ published: false, moderation_status: "hidden" });
-    expect((await q(`select 1 from public.artists where user_id = $1`, [uid(310)])).rowCount).toBe(1);
-    const again = await service((c) => c.query(`select public.revoke_artist_access($1) as r`, [uid(310)]));
+    expect((await q(`select 1 from public.artists where user_id = $1`, [uid(420)])).rowCount).toBe(1);
+    const again = await service((c) => c.query(`select public.revoke_artist_access($1) as r`, [uid(420)]));
     expect(again.rows[0].r).toBe(false);
   });
 

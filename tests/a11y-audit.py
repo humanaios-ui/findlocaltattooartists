@@ -30,14 +30,16 @@ def audit(page, label):
     check(f"targets >=24px {label}", not small, small)
 
 def tab_order(page, label, minimum):
-    page.evaluate("document.activeElement && document.activeElement.blur()")
+    page.evaluate("window.fltaFocusSeen = new WeakSet(); document.activeElement?.blur()")
     seen, bad = [], []
     for _ in range(40):
         page.keyboard.press("Tab")
-        info = page.evaluate("""() => {const e=document.activeElement; if(!e||e===document.body) return null; const s=getComputedStyle(e); const r=e.getBoundingClientRect();
-          return {tag:e.tagName, name:e.name||e.textContent.trim().slice(0,25), outline:s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0, shadow:s.boxShadow!=='none', vis:r.width>0, top:r.top}}""")
+        info = page.evaluate("""() => {const e=document.activeElement; if(!e||e===document.body||e===document.documentElement) return null; const s=getComputedStyle(e); const r=e.getBoundingClientRect();
+          const seen=window.fltaFocusSeen; const repeat=seen.has(e); seen.add(e);
+          return {repeat, tag:e.tagName, name:e.name||e.textContent.trim().slice(0,25), outline:s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0, shadow:s.boxShadow!=='none', vis:r.width>0, top:r.top}}""")
         if info is None: break
-        if info["name"] in [x["name"] for x in seen]: break
+        if info["repeat"]: break
+        if not info["vis"]: continue
         seen.append(info)
         if not (info["outline"] or info["shadow"]): bad.append(info["name"])
     check(f"keyboard reaches controls with visible focus {label}", len(seen) >= minimum and not bad, {"seen": [x["name"] for x in seen], "bad": bad})
@@ -46,9 +48,23 @@ def focus_contrast(page, label):
     ratio = page.evaluate("""() => {
       const lum = c => {const [r,g,b]=c.map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*r+0.7152*g+0.0722*b};
       const rgb = s => s.match(/\\d+/g).slice(0,3).map(Number);
-      const el=document.querySelector('input,button,a'); el.focus();
-      const out=rgb(getComputedStyle(el).outlineColor); const bg=rgb(getComputedStyle(document.body).backgroundColor);
-      const a=lum(out), b=lum(bg); return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)}""")
+      let minimum = Infinity;
+      for (const el of document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea')) {
+        if (!el.getClientRects().length || el.disabled) continue;
+        el.focus();
+        if (document.activeElement !== el) continue;
+        const style = getComputedStyle(el);
+        if (style.outlineStyle === 'none') continue;
+        let bg;
+        for (let surface = el.parentElement; surface; surface = surface.parentElement) {
+          const color = getComputedStyle(surface).backgroundColor;
+          if (color !== 'rgba(0, 0, 0, 0)') { bg = rgb(color); break; }
+        }
+        const a=lum(rgb(style.outlineColor)), b=lum(bg ?? [255,255,255]);
+        minimum = Math.min(minimum, (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05));
+      }
+      return Number.isFinite(minimum) ? minimum : 0;
+    }""")
     check(f"focus indicator contrast >=3:1 {label} (got {ratio:.2f})", ratio >= 3, ratio)
 
 with sync_playwright() as p:
@@ -90,7 +106,12 @@ with sync_playwright() as p:
     check("revoke buttons have unique accessible names", len(names) > 0 and len(set(names)) == len(names) and all("@" in n for n in names), names)
     # destructive action needs confirmation, enforced by the browser (required) and by the server
     check("revoke forms require confirmation", page.locator("form:has(button[value=revoke]) input[name=confirm][required]").count() >= 1)
-    r = page.request.post(BASE + "/api/invites", form={"action": "revoke", "id": "00000000-0000-0000-0000-000000000000"}, max_redirects=0, headers={"origin": BASE})
+    with page.expect_response(lambda r: r.url == BASE + "/api/invites" and r.request.method == "POST") as revoke:
+        page.evaluate("""() => { void fetch('/api/invites', {
+          method: 'POST', redirect: 'manual',
+          body: new URLSearchParams({action: 'revoke', id: '00000000-0000-0000-0000-000000000000'}),
+        }); }""")
+    r = revoke.value
     check("server refuses revoke without confirmation", "confirm-required" in (r.headers.get("location") or ""), r.headers.get("location"))
     page.goto(BASE + "/admin?error=confirm-required")
     check("admin error announced via role=alert", page.locator("[role=alert]").count() == 1)

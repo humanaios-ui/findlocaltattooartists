@@ -3,7 +3,7 @@ import {bindMarketplace, type ProtectedMarketplace} from './request-boundary';
 import pg from 'pg';
 import {lstat} from 'node:fs/promises';
 const fixtureId='00000000-0000-4000-8000-000000000101';
-const fixture=Buffer.from('UklGRiIAAABXRUJQVlA4TAYAAAAvAAAAAAfQ//73v/+BiOh/AAA=','base64');
+const fixture=Buffer.from('UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAgA0JaQAA3AA/vuUAAA=','base64');
 export async function localMarketplace(request:Request):Promise<ProtectedMarketplace|null>{
  if(process.env.FLTA_S1_LOCAL!=='1')return null;
  const host=process.env.FLTA_S1_SOCKET??'';

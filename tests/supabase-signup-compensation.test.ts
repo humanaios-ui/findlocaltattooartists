@@ -82,7 +82,7 @@ describe("signup compensation (adapter decisions)", () => {
       complete: async () => ({ error: { message: "invite_unavailable" } }),
       role: async () => ({ data: null, error: null }),
     });
-    await expect(repo.signup(input)).rejects.toMatchObject({ code: "invite" });
+    await expect(repo.signup(input)).rejects.toMatchObject({ code: "signup-review" });
     expect(calls.rpc).not.toContain("delete_unadmitted_identity");
     expect(calls.deleteUser).toBe(0);
   });
@@ -141,7 +141,7 @@ describe("identity provenance", () => {
       complete: async () => ({ error: { message: "invite_unavailable" } }),
       role: async () => ({ data: null, error: null }),
     });
-    await expect(repo.signup(input)).rejects.toMatchObject({ code: "invite" });
+    await expect(repo.signup(input)).rejects.toMatchObject({ code: "signup-review" });
     expect(calls.guardedDelete).toHaveLength(0);
     expect(calls.deleteUser).toBe(0);
     expect(calls.rpc).not.toContain("delete_unadmitted_identity");

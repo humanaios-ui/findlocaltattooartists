@@ -28,14 +28,17 @@ describeIf("review findings on postgres (reproduction then correction)", () => {
     pool = new pg.Pool({ connectionString: scratchUrl, max: 12 });
     pool.on("error", () => {});
     const setup = await pool.connect();
-    await setup.query(readFileSync("supabase/tests/stubs.sql", "utf8"));
-    // Supabase grants EXECUTE on new public functions to the API roles by default. Model that, so a function the
-    // migration forgets to revoke is executable here exactly as it would be on a real project.
-    await setup.query(`alter default privileges in schema public grant execute on functions to anon, authenticated, service_role`);
-    for (const name of readdirSync("supabase/migrations").filter((n) => n.endsWith(".sql")).sort()) {
-      await setup.query(readFileSync(`supabase/migrations/${name}`, "utf8"));
+    try {
+      await setup.query(readFileSync("supabase/tests/stubs.sql", "utf8"));
+      // Supabase grants EXECUTE on new public functions to the API roles by default. Model that, so a function the
+      // migration forgets to revoke is executable here exactly as it would be on a real project.
+      await setup.query(`alter default privileges in schema public grant execute on functions to anon, authenticated, service_role`);
+      for (const name of readdirSync("supabase/migrations").filter((n) => n.endsWith(".sql")).sort()) {
+        await setup.query(readFileSync(`supabase/migrations/${name}`, "utf8"));
+      }
+    } finally {
+      setup.release();
     }
-    setup.release();
   });
 
   afterAll(async () => {
@@ -137,43 +140,47 @@ describeIf("review findings on postgres (reproduction then correction)", () => {
         c.release();
       }
     };
-    let listingId = "";
-    let artistId = "";
-    let imageId = "";
-
-    it("lets an authorized artist operate before revocation", async () => {
-      await create(700, "own@example.com", 50);
-      const held = await claim(700, "own@example.com");
-      await addUser(700);
-      artistId = (await complete(700, "own@example.com", held.id, held.claim_nonce)).rows[0].artist;
-      listingId = (
-        await asIdentity(700, `insert into public.listings (artist_id, slug, display_name, city_slug, bio) values ($1,'rev-owner','Owner','phoenix','b') returning id`, [artistId])
-      ).rows[0].id;
-      // The rolled-back insert above is only a permission probe; create the real rows privileged.
-      listingId = (await q(`insert into public.listings (artist_id, slug, display_name, city_slug, bio) values ($1,'rev-owner','Owner','phoenix','b') returning id`, [artistId])).rows[0].id;
-      imageId = (
-        await q(
-          `insert into public.portfolio_images (listing_id, storage_path, alt_text, byte_size, rights_acknowledged_at, id)
-           values ($1, $2::text || '/' || $3::text || '.webp', 'alt', 100, now(), $3::uuid) returning id`,
-          [listingId, uid(700), uid(7001)],
-        )
-      ).rows[0].id;
+    async function participant(user: number) {
+      const email = `owner-${user}@example.com`;
+      const slug = `rev-owner-${user}`;
+      const token = `rev-token-${user}`;
+      const imageId = uid(user + 1000);
+      const storagePath = `${uid(user)}/${imageId}.webp`;
+      await create(user, email, 50);
+      const held = await claim(user, email);
+      await addUser(user);
+      const artistId = (await complete(user, email, held.id, held.claim_nonce)).rows[0].artist;
+      const listingId = (await q(
+        `insert into public.listings (artist_id, slug, display_name, city_slug, bio)
+         values ($1,$2,'Owner','phoenix','b') returning id`, [artistId, slug]
+      )).rows[0].id;
+      await q(
+        `insert into public.portfolio_images (id, listing_id, storage_path, alt_text, byte_size, rights_acknowledged_at)
+         values ($1,$2,$3,'alt',100,now())`, [imageId, listingId, storagePath]
+      );
+      await q(`insert into storage.objects (bucket_id, name) values ('portfolio', $1)`, [storagePath]);
       await q(`insert into public.listing_styles (listing_id, style_slug) values ($1,'traditional')`, [listingId]);
       await q(
         `insert into public.booking_requests (listing_id, artist_id, guest_name, guest_email, guest_phone, preferred_city, notes, preferred_dates, age_acknowledged_at, manage_token)
-         values ($1,$2,'G','g@example.com','5550100','phoenix','n','d',now(),'rev-token')`,
-        [listingId, artistId],
+         values ($1,$2,'G','g@example.com','5550100','phoenix','n','d',now(),$3)`,
+        [listingId, artistId, token],
       );
-      expect((await asIdentity(700, `select id from public.listings where id = $1`, [listingId])).rowCount).toBe(1);
-      expect((await asIdentity(700, `update public.listings set bio = 'changed bio' where id = $1 returning id`, [listingId])).rowCount).toBe(1);
-      expect((await asIdentity(700, `select * from public.listing_styles where listing_id = $1`, [listingId])).rowCount).toBe(1);
-      expect((await asIdentity(700, `select id from public.portfolio_images where id = $1`, [imageId])).rowCount).toBe(1);
-      expect((await asIdentity(700, `select id from public.booking_requests where manage_token = 'rev-token'`)).rowCount).toBe(1);
-      expect((await asIdentity(700, `update public.booking_requests set status = 'confirmed' where manage_token = 'rev-token' returning id`)).rowCount).toBe(1);
-      expect((await asIdentity(700, `select id from public.artists where user_id = $1`, [uid(700)])).rowCount).toBe(1);
+      return { listingId, artistId, imageId, token, storagePath };
+    }
+
+    it("lets an authorized artist operate before revocation", async () => {
+      const { listingId, imageId, token } = await participant(702);
+      expect((await asIdentity(702, `select id from public.listings where id = $1`, [listingId])).rowCount).toBe(1);
+      expect((await asIdentity(702, `update public.listings set bio = 'changed bio' where id = $1 returning id`, [listingId])).rowCount).toBe(1);
+      expect((await asIdentity(702, `select * from public.listing_styles where listing_id = $1`, [listingId])).rowCount).toBe(1);
+      expect((await asIdentity(702, `select id from public.portfolio_images where id = $1`, [imageId])).rowCount).toBe(1);
+      expect((await asIdentity(702, `select id from public.booking_requests where manage_token = $1`, [token])).rowCount).toBe(1);
+      expect((await asIdentity(702, `update public.booking_requests set status = 'confirmed' where manage_token = $1 returning id`, [token])).rowCount).toBe(1);
+      expect((await asIdentity(702, `select id from public.artists where user_id = $1`, [uid(702)])).rowCount).toBe(1);
     });
 
     it("denies the same identity every protected artist operation after revocation, but keeps public reads", async () => {
+      const { listingId, artistId, imageId, token, storagePath } = await participant(700);
       // A second, approved and published listing proves public reads survive for the revoked identity.
       await create(701, "pub@example.com", 50);
       const held = await claim(701, "pub@example.com");
@@ -194,17 +201,18 @@ describeIf("review findings on postgres (reproduction then correction)", () => {
       expect((await asIdentity(700, `select * from public.listing_styles where listing_id = $1`, [listingId])).rowCount).toBe(0);
       await expect(asIdentity(700, `insert into public.listing_styles (listing_id, style_slug) values ($1,'realism')`, [listingId])).rejects.toThrow(/row-level security|permission denied/);
       expect((await asIdentity(700, `select id from public.portfolio_images where id = $1`, [imageId])).rowCount).toBe(0);
-      expect((await asIdentity(700, `select id from public.booking_requests where manage_token = 'rev-token'`)).rowCount).toBe(0);
-      expect((await asIdentity(700, `update public.booking_requests set status = 'cancelled' where manage_token = 'rev-token' returning id`)).rowCount).toBe(0);
+      expect((await asIdentity(700, `select id from public.booking_requests where manage_token = $1`, [token])).rowCount).toBe(0);
+      expect((await asIdentity(700, `update public.booking_requests set status = 'cancelled' where manage_token = $1 returning id`, [token])).rowCount).toBe(0);
       expect((await asIdentity(700, `select id from public.artists where user_id = $1`, [uid(700)])).rowCount).toBe(0);
       await expect(
         asIdentity(700, `insert into storage.objects (bucket_id, name) values ('portfolio', $1)`, [`${uid(700)}/${uid(7002)}.webp`]),
       ).rejects.toThrow(/row-level security|permission denied/);
-      await expect(asIdentity(700, `delete from storage.objects where bucket_id = 'portfolio' and name like $1 returning id`, [`${uid(700)}/%`])).resolves.toMatchObject({ rowCount: 0 });
+      await expect(asIdentity(700, `delete from storage.objects where bucket_id = 'portfolio' and name = $1 returning id`, [storagePath])).resolves.toMatchObject({ rowCount: 0 });
 
       expect((await asIdentity(700, `select slug from public.listings where slug = 'rev-public'`)).rowCount).toBe(1);
+      expect((await q(`select 1 from storage.objects where bucket_id = 'portfolio' and name = $1`, [storagePath])).rowCount).toBe(1);
       expect((await q(`select 1 from public.artists where user_id = $1`, [uid(700)])).rowCount).toBe(1);
-      expect((await q(`select 1 from public.booking_requests where manage_token = 'rev-token'`)).rowCount).toBe(1);
+      expect((await q(`select 1 from public.booking_requests where manage_token = $1`, [token])).rowCount).toBe(1);
     });
   });
 

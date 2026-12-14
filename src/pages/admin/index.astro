@@ -12,10 +12,12 @@ const user = Astro.locals.user;
 if (!user) return Astro.redirect('/admin/login');
 const allowed = user.role === 'admin';
 if (!allowed) Astro.response.status = 403;
-const queue = allowed ? await getRepository(Astro.cookies.get('sb-access-token')?.value).then((repo) => repo.moderationQueue()) : null;
 const adminRepo = allowed ? await getRepository(Astro.cookies.get('sb-access-token')?.value) : null;
-const invites = adminRepo ? await adminRepo.listInvites() : [];
-const identities = adminRepo ? await adminRepo.reviewIdentities() : [];
+const [queue, invites, identities] = await Promise.all([
+  adminRepo?.moderationQueue(),
+  adminRepo?.listInvites().catch(() => null),
+  adminRepo?.reviewIdentities().catch(() => null),
+]);
 const field = 'mt-1 w-full rounded-2xl border border-white/20 bg-black px-3 py-2';
 const button = 'rounded-full border border-white/20 px-3 py-2 text-sm';
 ---
@@ -54,7 +56,8 @@ const button = 'rounded-full border border-white/20 px-3 py-2 text-sm';
             <button class={button} type="submit">Create invitation</button>
           </form>
           <ul class="mt-4 space-y-2">
-            {invites.map((invite) => (
+            {invites === null && <p role="alert">Invitations could not be loaded. Refresh to try again.</p>}
+            {invites?.map((invite) => (
               <li class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm">
                 <span>{invite.email} · {invite.participantType} · {cityLabel(invite.citySlug)} · <strong>{invite.status}</strong> · expires {invite.expiresAt.slice(0, 10)}</span>
                 {invite.status === 'redeemed' && invite.redeemedBy && (
@@ -76,7 +79,7 @@ const button = 'rounded-full border border-white/20 px-3 py-2 text-sm';
           </ul>
           <h3 class="mt-6 text-lg font-semibold">Sign-in identities with no artist role (review only)</h3>
           <p class="mb-2 max-w-2xl text-sm text-white/70">Nothing here is removed automatically and this page cannot delete anyone. Revoked participants are listed so you can see them; their data is retained.</p>
-          {identities.length === 0 ? <p class="text-sm text-white/70">None.</p> : (
+          {identities === null ? <p role="alert">Sign-in identities could not be loaded. Refresh to try again.</p> : !identities?.length ? <p class="text-sm text-white/70">None.</p> : (
             <ul class="space-y-2">
               {identities.map((identity) => (
                 <li class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 px-4 py-3 text-sm">

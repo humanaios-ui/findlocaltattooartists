@@ -16,6 +16,8 @@ The canonical domain is https://findlocaltattooartists.com. It currently serves 
 
 Use `DEPLOY_TARGET=cloudflare-beta npm run build` to package the beta. Inspect `dist/server/wrangler.json` for the separate Worker name, no routes, disabled preview URLs, and required invitations. Use Wrangler's dry run while the [staging preflight](staging-preflight-e0.md) is open.
 
+For a protected hosted replay, set `FLTA_HOSTED_BETA=1` only after confirming the isolated bindings and exact-host Cloudflare Access application. Configure `FLTA_BETA_ACCESS_ISSUER`, `FLTA_BETA_ACCESS_AUD`, and `FLTA_BETA_ACCESS_EMAILS` (a JSON array of the two approved pilot addresses) through private Worker configuration. The application verifies signed Access assertions on dynamic requests. Cloudflare Access must also cover static assets. Leave `FLTA_S1_LOCAL` unset on the hosted Worker.
+
 Pages are static unless they export `prerender = false`. The home page, terms, and privacy are static. Search, city pages, profiles, artist pages, bookings, and moderation render on each request so a moderator’s decision shows up without another build.
 
 Form posts require a same-origin browser signal. Astro’s own origin check stays off. `security.allowedDomains` lists the canonical host from `src/config/site.ts`, plus `PUBLIC_SITE_URL` when that is set at build time, and localhost. On those hosts the Node adapter trusts `X-Forwarded-For`, so booking and sign-up limits are per visitor instead of one shared proxy address. The in-memory limiter is still per server process. Set Turnstile when more than one process is serving the site. A preview hostname that is not in that list keeps the proxy address until it is added.
