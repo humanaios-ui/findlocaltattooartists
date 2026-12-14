@@ -13,7 +13,7 @@ const cityList = CITIES.map((city) => `${city.name}, ${city.state}`).join(' and 
   <main class="hero relative flex min-h-screen items-center justify-center" style={`--hero-url: url('${hero.src}')`}>
     <div class="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black/90"></div>
     <div class="relative z-10 mx-auto max-w-5xl px-6 pt-24 text-center">
-      <h1 class="headline mb-6 text-5xl leading-none font-bold tracking-tighter text-ink md:text-7xl">
+      <h1 class="headline mb-6 text-5xl leading-none font-bold tracking-tighter text-link md:text-7xl">
         {siteConfig.brandName}
       </h1>
       <p class="mx-auto mb-12 max-w-3xl text-2xl font-light text-white/90 md:text-3xl">
@@ -38,9 +38,9 @@ const cityList = CITIES.map((city) => `${city.name}, ${city.state}`).join(' and 
         </div>
       </form>
       <p class="text-lg font-medium">
-        <a class="hover:text-ink" href="/artist/signup">List your work</a>
+        <a class="hover:text-link" href="/artist/signup">List your work</a>
         <span class="px-3 text-white/40">·</span>
-        <a class="hover:text-ink" href="/artist/login">Artist login</a>
+        <a class="hover:text-link" href="/artist/login">Artist login</a>
       </p>
     </div>
     <a href="#cities" class="absolute bottom-10 left-1/2 -translate-x-1/2 text-sm tracking-widest text-white/40">

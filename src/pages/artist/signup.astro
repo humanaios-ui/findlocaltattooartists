@@ -5,6 +5,18 @@ import Flash from '../../components/Flash.astro';
 import Turnstile from '../../components/Turnstile.astro';
 import Base from '../../layouts/Base.astro';
 import { siteConfig } from '../../config/site';
+import { readEnv, resolveMode } from '../../lib/mode';
+import { signupGate } from '../../lib/invites';
+
+const mode = resolveMode(readEnv());
+let needsInvite = false;
+let closed = false;
+try {
+  needsInvite = mode.mode === 'supabase' || mode.mode === 'demo' ? signupGate(readEnv(), mode.mode) === 'required' : false;
+} catch {
+  Astro.response.status = 503;
+  closed = true;
+}
 
 if (Astro.locals.user) return Astro.redirect('/artist/dashboard');
 ---
@@ -15,23 +27,30 @@ if (Astro.locals.user) return Astro.redirect('/artist/dashboard');
     <p class="mb-4 text-sm text-white/80">DRIP: Create your account first. Next, build your listing with a live preview, add your portfolio and submit your work for moderation.</p>
     <p class="mb-6 text-white/70">One listing, in Phoenix or Fort Walton Beach. You must be 18 or older.</p>
     <Flash />
-    <form method="post" action="/api/auth/signup" class="mt-6 grid gap-4">
+    {closed && <p role="alert" class="mt-6 rounded-2xl border border-white/20 p-4">Registration is closed while this site is being configured.</p>}
+    {!closed && <form method="post" action="/api/auth/signup" class="mt-6 grid gap-4">
+      {needsInvite && (
+        <label>Invitation code
+          <input required name="invite_code" autocomplete="off" spellcheck="false" maxlength="64" class="mt-1 w-full rounded-2xl border border-white/20 bg-black px-4 py-3 font-mono" />
+          <span class="mt-1 block text-sm text-white/60">This is a private beta. Use the code sent to the email address you register with.</span>
+        </label>
+      )}
       <label>Email
         <input required type="email" name="email" autocomplete="username" class="mt-1 w-full rounded-2xl border border-white/20 bg-black px-4 py-3" />
       </label>
       <label>Password
         <input required type="password" name="password" autocomplete="new-password" minlength="8" class="mt-1 w-full rounded-2xl border border-white/20 bg-black px-4 py-3" />
       </label>
-      <label class="flex items-start gap-3">
+      <label class="flex items-start gap-3 py-1">
         <input required type="checkbox" name="age" class="mt-1" />
         <span>I confirm I am 18 or older.</span>
       </label>
-      <label class="flex items-start gap-3">
+      <label class="flex items-start gap-3 py-1">
         <input required type="checkbox" name="image_rights" class="mt-1" />
         <span>I have the right to publish my portfolio images, including consent from the client for any tattoo of a person.</span>
       </label>
       <Turnstile />
       <button class="rounded-full bg-ink px-5 py-3 font-semibold" type="submit">Create account</button>
-    </form>
+    </form>}
   </main>
 </Base>
