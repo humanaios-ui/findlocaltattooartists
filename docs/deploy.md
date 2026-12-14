@@ -16,7 +16,7 @@ The canonical domain is https://findlocaltattooartists.com. It currently serves 
 
 Use `DEPLOY_TARGET=cloudflare-beta npm run build` to package the beta. Inspect `dist/server/wrangler.json` for the separate Worker name, no routes, disabled preview URLs, and required invitations. Use Wrangler's dry run while the [staging preflight](staging-preflight-e0.md) is open.
 
-For a protected hosted replay, set `FLTA_HOSTED_BETA=1` only after confirming the isolated bindings and exact-host Cloudflare Access application. Configure `FLTA_BETA_ACCESS_ISSUER`, `FLTA_BETA_ACCESS_AUD`, and `FLTA_BETA_ACCESS_EMAILS` (a JSON array of the two approved pilot addresses) through private Worker configuration. The application verifies signed Access assertions on dynamic requests. Cloudflare Access must also cover static assets. Leave `FLTA_S1_LOCAL` unset on the hosted Worker.
+For a protected hosted replay, set `FLTA_HOSTED_BETA=1` only after confirming the isolated bindings and exact-host Cloudflare Access application. Configure `FLTA_BETA_ACCESS_ISSUER` as the lowercase HTTPS origin `https://<team>.cloudflareaccess.com` with no trailing slash, `FLTA_BETA_ACCESS_AUD`, and `FLTA_BETA_ACCESS_EMAILS` as a JSON array of exactly two distinct lowercase approved pilot email addresses through private Worker configuration. The application verifies signed Access assertions on dynamic requests. Cloudflare Access must also cover static assets. Leave `FLTA_S1_LOCAL` unset on the hosted Worker.
 
 Pages are static unless they export `prerender = false`. The home page, terms, and privacy are static. Search, city pages, profiles, artist pages, bookings, and moderation render on each request so a moderator’s decision shows up without another build.
 
