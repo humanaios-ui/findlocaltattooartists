@@ -12,6 +12,9 @@ The canonical domain is https://findlocaltattooartists.com. It currently serves 
 |---|---|---|
 | `node` (default outside Workers Builds) | `@astrojs/node` standalone | Local development and CI only |
 | `cloudflare` | `@astrojs/cloudflare` | Cloudflare Workers; selected automatically with `WORKERS_CI=1` when `DEPLOY_TARGET` is unset |
+| `cloudflare-beta` | `@astrojs/cloudflare` | Closed beta Worker build using `wrangler.beta.candidate.jsonc` |
+
+Use `DEPLOY_TARGET=cloudflare-beta npm run build` to package the beta. Inspect `dist/server/wrangler.json` for the separate Worker name, no routes, disabled preview URLs, and required invitations. Use Wrangler's dry run while the [staging preflight](staging-preflight-e0.md) is open.
 
 Pages are static unless they export `prerender = false`. The home page, terms, and privacy are static. Search, city pages, profiles, artist pages, bookings, and moderation render on each request so a moderator’s decision shows up without another build.
 
