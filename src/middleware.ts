@@ -1,4 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
+import { allowedRoute, closed, stagingRequested } from "../staging/s1-e3/request-boundary";
 import { clearSession, writeSupabaseSession } from "./lib/auth/cookies";
 import { verifySession } from "./lib/auth/session";
 import { siteConfig } from "./config/site";
@@ -10,7 +11,18 @@ function plain(status: number, message: string): Response {
   return new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8" } });
 }
 
-export const onRequest = defineMiddleware(async (context, next) => {
+const standardOnRequest = defineMiddleware(async (context, next) => {
+  const sensitive = /^\/(?:artist\/reset|api\/auth\/reset)\/?$/.test(context.url.pathname) || context.url.searchParams.has("token_hash");
+  const finalize = (response: Response): Response => {
+    response.headers.set("x-content-type-options", "nosniff");
+    if (sensitive) {
+      response.headers.set("referrer-policy", "no-referrer");
+      response.headers.set("cache-control", "no-store");
+    } else if (response.headers.get("referrer-policy") !== "no-referrer") {
+      response.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+    }
+    return response;
+  };
   const env = readEnv();
   const mode = resolveMode(env);
   const allowedDemo = mode.mode === "demo" && demoAllowed(context.url.hostname, env);
@@ -18,15 +30,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.user = null;
 
   if (!context.isPrerendered) {
-    if (mode.mode === "misconfigured") return plain(503, mode.message);
+    if (mode.mode === "misconfigured") return finalize(plain(503, mode.message));
     if (mode.mode === "demo" && !allowedDemo) {
-      return plain(
+      return finalize(plain(
         503,
         "This server has no Supabase configuration. Demo artists only run under npm run dev. Set the Supabase keys, or set FLTA_DEMO=1 for a private preview.",
-      );
+      ));
     }
     if (mode.mode === "demo" && !import.meta.env.DEV && (env.SESSION_SECRET?.trim().length ?? 0) < 16) {
-      return plain(503, "FLTA_DEMO=1 outside npm run dev also needs SESSION_SECRET (at least 16 random characters).");
+      return finalize(plain(503, "FLTA_DEMO=1 outside npm run dev also needs SESSION_SECRET (at least 16 random characters)."));
     }
     if (mode.mode === "demo") {
       const token = context.cookies.get("flta_session")?.value;
@@ -50,8 +62,26 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
-  const response = await next();
-  response.headers.set("x-content-type-options", "nosniff");
-  response.headers.set("referrer-policy", "strict-origin-when-cross-origin");
-  return response;
+  return finalize(await next());
+});
+
+export const onRequest = defineMiddleware(async (context,next) => {
+  if (context.isPrerendered || !stagingRequested(context.request, process.env.FLTA_S1_LOCAL)) return (await standardOnRequest(context,next)) ?? closed(503);
+  if (!allowedRoute(context.request)) return closed(404);
+  if (process.env.FLTA_S1_LOCAL !== "1") return closed(503);
+  try {
+    const {localMarketplace} = await import("../staging/s1-e3/local-runtime");
+    const marketplace = await localMarketplace(context.request);
+    if (!marketplace) return closed(403);
+    context.locals.protectedMarketplace=marketplace;
+    context.locals.demo=false;
+    context.locals.user=null;
+    const response=await next();
+    response.headers.set("cache-control","private, no-store");
+    // Booking pages need the browser's same-origin POST signal. Never send a cross-origin referrer.
+    const bookingPage = context.request.method === "GET" && /^\/artists\/[a-z0-9-]+$/.test(context.url.pathname) && !context.url.searchParams.has("token_hash") && response.status === 200;
+    response.headers.set("referrer-policy",bookingPage ? "same-origin" : "no-referrer");
+    response.headers.set("x-content-type-options","nosniff");
+    return response;
+  } catch { return closed(503); }
 });

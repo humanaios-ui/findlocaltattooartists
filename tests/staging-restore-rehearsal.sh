@@ -7,7 +7,7 @@ umask 077
 cd "$(git rev-parse --show-toplevel)"
 unset DATABASE_URL PGHOST PGPORT PGUSER PGPASSWORD PGSERVICE PGSERVICEFILE PGDATABASE PGPASSFILE
 candidate=supabase/migrations/20261206160000_beta_invites.sql
-test "$(git hash-object "$candidate")" = b876ea8f277162e689578a4b09110cbbaca52be2
+test "$(git hash-object "$candidate")" = 974fc7cb2034e0fcde910e3b965d397fced7c0e6
 test "$(git hash-object supabase/tests/stubs.sql)" = fb29ac20c304a6320c15f140fdbf5ba13350c47a
 command -v docker >/dev/null
 docker image inspect postgres:17 >/dev/null

@@ -138,7 +138,7 @@ function dbError(error: { message: string } | null, code = "server"): void {
 export function createSupabaseRepository(
   config: { url: string; anonKey: string; serviceRoleKey: string },
   accessToken: string | null,
-  deps: { createClient?: typeof createSupabaseClient } = {},
+  deps: { createClient?: typeof createSupabaseClient; protectedMarketplace?: Pick<DataRepository, "search" | "cityListings" | "publicProfile" | "createBooking"> } = {},
 ): DataRepository {
   const createSupabase = deps.createClient ?? createSupabaseClient;
   const service = createSupabase(config.url, config.serviceRoleKey);
@@ -282,18 +282,21 @@ export function createSupabaseRepository(
     mode: "supabase",
 
     async search(input, now) {
+      if (deps.protectedMarketplace) return deps.protectedMarketplace.search(input, now);
       const rows = await loadRows();
       const records = (await Promise.all(rows.map((row) => toSearchRecord(row)))).filter((row): row is SearchRecord => row !== null);
       return runSearch(records, input, now);
     },
 
     async cityListings(city, now) {
+      if (deps.protectedMarketplace) return deps.protectedMarketplace.cityListings(city, now);
       const rows = await loadRows();
       const records = (await Promise.all(rows.map((row) => toSearchRecord(row)))).filter((row): row is SearchRecord => row !== null);
       return queryRecords(records, { city, styleSlug: null, text: null }, now ?? new Date());
     },
 
     async publicProfile(slug, now): Promise<PublicProfile | null> {
+      if (deps.protectedMarketplace) return deps.protectedMarketplace.publicProfile(slug, now);
       const { data, error } = await anon().from("listings").select(LISTING_COLUMNS).eq("slug", slug).maybeSingle();
       dbError(error);
       if (!data) return null;
@@ -438,9 +441,8 @@ export function createSupabaseRepository(
     async revokeAccess(userId) {
       const revoked = await service.rpc("revoke_artist_access", { p_user_id: userId });
       dbError(revoked.error);
-      // A banned identity cannot refresh its session; access tokens already issued lapse at their own expiry.
-      const banned = await service.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
-      dbError(banned.error);
+      if (revoked.data !== true) throw new AppError("not-found");
+      // Only FLTA role and listing revocation is confirmed here. Provider-wide account actions are separate.
     },
 
     async reviewIdentities(olderThanMs = 3_600_000) {
@@ -661,6 +663,7 @@ export function createSupabaseRepository(
     },
 
     async createBooking(input: BookingInput) {
+      if (deps.protectedMarketplace) return deps.protectedMarketplace.createBooking(input);
       requireBookingAge(input.age);
       const { data, error } = await anon().from("listings").select(LISTING_COLUMNS).eq("slug", input.listingSlug).maybeSingle();
       dbError(error);

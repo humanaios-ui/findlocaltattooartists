@@ -28,6 +28,15 @@ export const POST: APIRoute = async (context) => {
     if (!isEmail(guestEmail)) throw new AppError("email");
     if (guestPhone.replace(/\D/g, "").length < 7) throw new AppError("phone");
     if (notes.length < 3 || preferredDates.length < 2) throw new AppError("booking");
+    if (locals.protectedMarketplace) {
+      const city = formText(form, "preferred_city");
+      if (!isCitySlug(city)) throw new AppError("city");
+      await locals.protectedMarketplace.createBooking({
+        listingSlug: formText(form, "listing_slug"), guestName: formText(form, "guest_name"),
+        guestEmail, guestPhone, preferredCity: city, notes, preferredDates, age: formChecked(form, "age"),
+      });
+      return new Response("Synthetic booking stored. No notification sent.", { status: 201, headers: { "cache-control": "private, no-store" } });
+    }
     const ip = clientAddress(() => context.clientAddress);
     await rateLimit(`booking-ip:${ip}`, 8, 60 * 60 * 1000);
     await rateLimit(`booking-email:${guestEmail}`, 5, 60 * 60 * 1000);

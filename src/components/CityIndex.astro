@@ -2,7 +2,7 @@
 import ArtistCard from './ArtistCard.astro';
 import Base from '../layouts/Base.astro';
 import type { City } from '../lib/cities';
-import { getRepository } from '../lib/repository';
+import { marketplaceFor } from '../lib/marketplace-request';
 import { siteConfig } from '../config/site';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { city } = Astro.props;
-const repo = await getRepository(Astro.cookies.get('sb-access-token')?.value);
+const repo = await marketplaceFor(Astro.locals, Astro.cookies.get('sb-access-token')?.value);
 const cards = await repo.cityListings(city.slug);
 const title = `Tattoo artists in ${city.name}, ${city.stateName}`;
 ---

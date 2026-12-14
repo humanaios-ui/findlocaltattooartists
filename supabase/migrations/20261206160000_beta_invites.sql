@@ -264,6 +264,14 @@ as $$
 declare
   removed int;
 begin
+  -- Serialize role mutations within this synthetic candidate transaction.
+  lock table public.user_roles in share row exclusive mode;
+  if p_user_id is null or
+     not exists (select 1 from public.user_roles where user_id=p_user_id and role='artist') or
+     exists (select 1 from public.user_roles where user_id=p_user_id and role<>'artist') or
+     not exists (select 1 from public.beta_invites where redeemed_by=p_user_id and redeemed_at is not null and anonymized_at is null) then
+    return false;
+  end if;
   perform set_config('flta.system_action', 'revoke_access', true);
   delete from public.user_roles where user_id = p_user_id and role = 'artist';
   get diagnostics removed = row_count;

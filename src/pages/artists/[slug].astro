@@ -6,11 +6,11 @@ import Turnstile from '../../components/Turnstile.astro';
 import PortfolioGallery from '../../components/PortfolioGallery.astro';
 import Base from '../../layouts/Base.astro';
 import { CITIES } from '../../lib/cities';
-import { getRepository } from '../../lib/repository';
+import { marketplaceFor } from '../../lib/marketplace-request';
 import { siteConfig } from '../../config/site';
 
 const slug = Astro.params.slug ?? '';
-const repo = await getRepository(Astro.cookies.get('sb-access-token')?.value);
+const repo = await marketplaceFor(Astro.locals, Astro.cookies.get('sb-access-token')?.value);
 const profile = slug ? await repo.publicProfile(slug) : null;
 if (!profile) Astro.response.status = 404;
 const title = profile ? `${profile.listing.displayName} · ${profile.cityLabel}` : 'Artist not found';
