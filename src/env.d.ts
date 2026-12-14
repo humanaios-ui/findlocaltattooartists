@@ -19,6 +19,7 @@ interface SessionLocals {
 declare namespace App {
   interface Locals {
     protectedMarketplace?: import('../staging/s1-e3/request-boundary').ProtectedMarketplace;
+    hostedBeta?: boolean;
     demo: boolean;
     user: SessionLocals | null;
   }

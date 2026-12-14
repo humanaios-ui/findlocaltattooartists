@@ -28,7 +28,7 @@ export const POST: APIRoute = async (context) => {
     if (!isEmail(guestEmail)) throw new AppError("email");
     if (guestPhone.replace(/\D/g, "").length < 7) throw new AppError("phone");
     if (notes.length < 3 || preferredDates.length < 2) throw new AppError("booking");
-    if (locals.protectedMarketplace) {
+    if (locals.protectedMarketplace && !locals.hostedBeta) {
       const city = formText(form, "preferred_city");
       if (!isCitySlug(city)) throw new AppError("city");
       await locals.protectedMarketplace.createBooking({
@@ -44,7 +44,7 @@ export const POST: APIRoute = async (context) => {
     const listingSlug = formText(form, "listing_slug");
     const city = formText(form, "preferred_city");
     if (!isCitySlug(city)) throw new AppError("city");
-    const repo = await getRepository(cookies.get("sb-access-token")?.value);
+    const repo = await getRepository(cookies.get("sb-access-token")?.value, locals.protectedMarketplace);
     const created = await repo.createBooking({
       listingSlug,
       guestName: formText(form, "guest_name"),
@@ -55,7 +55,7 @@ export const POST: APIRoute = async (context) => {
       preferredDates: formText(form, "preferred_dates"),
       age: formChecked(form, "age"),
     });
-    const site = linkOrigin(request, { PUBLIC_SITE_URL: import.meta.env.PUBLIC_SITE_URL });
+    const site = linkOrigin(request, readEnv());
     const sent = await tryDeliver(
       bookingRequestedEmails({
         brand: siteConfig.brandName,

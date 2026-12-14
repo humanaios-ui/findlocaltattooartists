@@ -13,16 +13,20 @@ export function marketplaceRequestMode(request: Request, local: string | undefin
  return url.hostname === new URL(betaOrigin).hostname ? 'closed' : 'standard';
 }
 
-export async function verifyHostedBeta(request: Request, env: NodeJS.ProcessEnv, fetcher: typeof fetch = fetch) {
- if (new URL(request.url).origin !== betaOrigin) return false;
- // Reuse the signed Access assertion verifier for the approved two-tester pilot.
- return Boolean(await verify(request.headers.get('cf-access-jwt-assertion'), {
+export function hostedAccessEnv(env: NodeJS.ProcessEnv) {
+ return {
+  S1_MODE: 'synthetic-only',
   REVIEW_MODE: 'synthetic-only',
   ACCESS_ISSUER: env.FLTA_BETA_ACCESS_ISSUER,
   ACCESS_AUD: env.FLTA_BETA_ACCESS_AUD,
   REVIEW_EMAILS: env.FLTA_BETA_ACCESS_EMAILS,
- }, fetcher));
+ };
 }
+export async function verifyHostedBeta(request: Request, env: NodeJS.ProcessEnv, fetcher: typeof fetch = fetch) {
+ return new URL(request.url).origin === betaOrigin &&
+  Boolean(await verify(request.headers.get('cf-access-jwt-assertion'), hostedAccessEnv(env), fetcher));
+}
+
 export function closed(status:number){return new Response('Staging unavailable',{status,headers:{'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'}})}
 export async function bindMarketplace(request:Request,env:Env,sql:Sql,media:Media,fetcher:typeof fetch=fetch):Promise<ProtectedMarketplace|null>{
  if(env.S1_MODE!=='synthetic-only'||new URL(request.url).origin!==betaOrigin)return null;

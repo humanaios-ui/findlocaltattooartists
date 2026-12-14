@@ -5,6 +5,7 @@ import { siteConfig } from "../../../config/site";
 import { bookingDecisionEmails } from "../../../lib/email/templates";
 import { fail, formText, linkOrigin, readForm, redirect } from "../../../lib/http";
 import { tryDeliver } from "../../../lib/notify";
+import { readEnv } from "../../../lib/mode";
 import { getRepository } from "../../../lib/repository";
 
 export const POST: APIRoute = async ({ request, locals, cookies }) => {
@@ -15,7 +16,7 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
     const manageToken = formText(form, "token");
     const repo = await getRepository(cookies.get("sb-access-token")?.value);
     const result = await repo.cancelByToken(manageToken);
-    const site = linkOrigin(request, { PUBLIC_SITE_URL: import.meta.env.PUBLIC_SITE_URL });
+    const site = linkOrigin(request, readEnv());
     await tryDeliver(
       bookingDecisionEmails({
         brand: siteConfig.brandName,

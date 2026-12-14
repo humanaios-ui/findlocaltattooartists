@@ -5,7 +5,8 @@
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-11-23",
   "compatibility_flags": [
-    "global_fetch_strictly_public"
+    "global_fetch_strictly_public",
+    "nodejs_compat"
   ],
   "assets": {
     "binding": "ASSETS",
@@ -16,6 +17,7 @@
     "DEPLOY_TARGET": "cloudflare",
     "PUBLIC_SITE_URL": "https://beta.findlocaltattooartists.com",
     "FLTA_DEMO": "0",
+    "FLTA_BETA_BUILD": "1",
     "BETA_INVITE_REQUIRED": "1"
   }
 }

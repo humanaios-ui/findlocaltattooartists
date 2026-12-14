@@ -138,7 +138,7 @@ function dbError(error: { message: string } | null, code = "server"): void {
 export function createSupabaseRepository(
   config: { url: string; anonKey: string; serviceRoleKey: string },
   accessToken: string | null,
-  deps: { createClient?: typeof createSupabaseClient; protectedMarketplace?: Pick<DataRepository, "search" | "cityListings" | "publicProfile" | "createBooking"> } = {},
+  deps: { createClient?: typeof createSupabaseClient; protectedImages?: boolean; protectedMarketplace?: Pick<DataRepository, "search" | "cityListings" | "publicProfile" | "createBooking"> } = {},
 ): DataRepository {
   const createSupabase = deps.createClient ?? createSupabaseClient;
   const service = createSupabase(config.url, config.serviceRoleKey);
@@ -161,13 +161,15 @@ export function createSupabaseRepository(
   };
 
   async function signedUrl(path: string): Promise<string> {
+    if (deps.protectedImages) throw new AppError("config");
     const signed = await service.storage.from("portfolio").createSignedUrl(path, 600);
     if (signed.error || !signed.data?.signedUrl) return "";
     return signed.data.signedUrl;
   }
 
   async function mapImage(row: ImageRow, sign: boolean): Promise<PortfolioImageRecord> {
-    const url = sign && row.storage_path ? await signedUrl(row.storage_path) : "";
+    const url = !sign || !row.storage_path ? ""
+      : deps.protectedImages ? `/api/staging/images/${row.id}` : await signedUrl(row.storage_path);
     return {
       id: row.id,
       listingId: "",
@@ -904,17 +906,26 @@ export function createSupabaseRepository(
     },
 
     async createReport(input, now = new Date()) {
-      const { data, error } = await anon().from("listings").select("id, slug, display_name, published, moderation_status").eq("slug", input.slug).maybeSingle();
-      dbError(error);
-      if (!data || !data.published || data.moderation_status !== "approved") throw new AppError("not-found");
+      let target: { id: string; slug: string; displayName: string } | undefined;
+      if (deps.protectedMarketplace) {
+        target = (await deps.protectedMarketplace.publicProfile(input.slug))?.listing;
+      } else {
+        const { data, error } = await anon().from("listings")
+          .select("id, slug, display_name, published, moderation_status").eq("slug", input.slug).maybeSingle();
+        dbError(error);
+        if (data?.published && data.moderation_status === "approved") {
+          target = { id: data.id, slug: data.slug, displayName: data.display_name };
+        }
+      }
+      if (!target) throw new AppError("not-found");
       const reason = input.reason.trim();
       if (reason.length < 10) throw new AppError("report");
       const email = input.email.trim().toLowerCase();
       if (email && !isEmail(email)) throw new AppError("email");
       const inserted = await service.from("reports").insert({
-        listing_id: data.id,
-        listing_slug: data.slug,
-        artist_name: data.display_name,
+        listing_id: target.id,
+        listing_slug: target.slug,
+        artist_name: target.displayName,
         reporter_email: email,
         reason: reason.slice(0, 2000),
         created_at: now.toISOString(),
