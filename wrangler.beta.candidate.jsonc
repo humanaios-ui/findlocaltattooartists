@@ -1,0 +1,21 @@
+{
+  "name": "flta-marketplace-beta",
+  "workers_dev": false,
+  "preview_urls": false,
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-23",
+  "compatibility_flags": [
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist"
+  },
+  "keep_vars": false,
+  "vars": {
+    "DEPLOY_TARGET": "cloudflare",
+    "PUBLIC_SITE_URL": "https://beta.findlocaltattooartists.com",
+    "FLTA_DEMO": "0",
+    "BETA_INVITE_REQUIRED": "1"
+  }
+}
