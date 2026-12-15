@@ -6,6 +6,7 @@ import { bookingDecisionEmails } from "../../../lib/email/templates";
 import { AppError } from "../../../lib/errors";
 import { fail, formText, linkOrigin, readForm, redirect } from "../../../lib/http";
 import { tryDeliver } from "../../../lib/notify";
+import { readEnv } from "../../../lib/mode";
 import { getRepository } from "../../../lib/repository";
 import type { ArtistAction } from "../../../lib/types";
 
@@ -24,7 +25,7 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
       note: formText(form, "note"),
     });
     const label = action === "propose" ? "updated with a proposed time" : result.booking.status;
-    const site = linkOrigin(request, { PUBLIC_SITE_URL: import.meta.env.PUBLIC_SITE_URL });
+    const site = linkOrigin(request, readEnv());
     await tryDeliver(
       bookingDecisionEmails({
         brand: siteConfig.brandName,

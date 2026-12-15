@@ -15,7 +15,7 @@ export const POST: APIRoute = async (context) => {
     const ip = clientAddress(() => context.clientAddress);
     await rateLimit(`report:${ip}`, 10, 60 * 60 * 1000);
     await assertTurnstile(formText(form, "cf-turnstile-response"), ip, readEnv());
-    const repo = await getRepository(cookies.get("sb-access-token")?.value);
+    const repo = await getRepository(cookies.get("sb-access-token")?.value, context.locals.protectedMarketplace);
     await repo.createReport({
       slug: formText(form, "slug"),
       email: formText(form, "email"),
