@@ -1,0 +1,748 @@
+{
+  "schema": "flta-observatory-claims/1",
+  "note": "Claim definitions. A claim's status is derived by its rule from observations or attestations; it is never set here. Template claims (pr_ci, pr_threads) are expanded once per open pull request found in the observations.",
+  "claims": [
+    {
+      "id": "intent",
+      "chain": "intention",
+      "label_kind": "native",
+      "short": "Owned two-city marketplace intent",
+      "text": "HumanAIOS intends an owned marketplace for Phoenix and Fort Walton Beach where artists list and guests request bookings.",
+      "rule": {
+        "type": "attested",
+        "item": "intent"
+      }
+    },
+    {
+      "id": "mvp",
+      "chain": "requirements",
+      "label_kind": "native",
+      "short": "Issue #1 launch-day definition",
+      "text": "Issue #1 defines M0-M10 and the launch-day definition of done.",
+      "rule": {
+        "type": "attested",
+        "item": "mvp"
+      }
+    },
+    {
+      "id": "gates",
+      "chain": "requirements",
+      "label_kind": "native",
+      "short": "59 release gates in snapshot",
+      "text": "Operations #1523 gate snapshot holds 59 requirement texts; pass status is not in the snapshot.",
+      "rule": {
+        "type": "attested",
+        "item": "gates"
+      }
+    },
+    {
+      "id": "tiers",
+      "chain": "requirements",
+      "label_kind": "native",
+      "short": "Release tiers A, B, C",
+      "text": "Release tiers A static Coming Soon, B private invite-only lab, C limited two-city marketplace.",
+      "rule": {
+        "type": "attested",
+        "item": "tiers"
+      }
+    },
+    {
+      "id": "app-tree",
+      "chain": "resources",
+      "label_kind": "native",
+      "short": "Marketplace app in tree",
+      "text": "Astro marketplace app, migrations, email interface, moderation and booking routes exist at the observed revision.",
+      "rule": {
+        "type": "attested",
+        "item": "app-tree"
+      }
+    },
+    {
+      "id": "coming-soon-code",
+      "chain": "resources",
+      "label_kind": "native",
+      "short": "Coming Soon handler code",
+      "text": "The static Coming Soon handler and its local tests exist.",
+      "rule": {
+        "type": "attested",
+        "item": "coming-soon-code"
+      },
+      "depends_on": [
+        "ci-head"
+      ]
+    },
+    {
+      "id": "review-worker",
+      "chain": "resources",
+      "label_kind": "synthetic",
+      "short": "Private review Worker",
+      "text": "Synthetic-only private review Worker; deployment is an operator statement.",
+      "rule": {
+        "type": "attested",
+        "item": "review-worker"
+      }
+    },
+    {
+      "id": "release-desk",
+      "chain": "resources",
+      "label_kind": "synthetic",
+      "short": "Release desk fixture",
+      "text": "Release desk evidence compiler and guide adapter are synthetic fixtures.",
+      "rule": {
+        "type": "attested",
+        "item": "release-desk"
+      }
+    },
+    {
+      "id": "ibi-desk",
+      "chain": "resources",
+      "label_kind": "synthetic",
+      "short": "IBI field desk (unmounted)",
+      "text": "IBI private field desk candidate, unmounted, tested on a SQLite harness.",
+      "rule": {
+        "type": "attested",
+        "item": "ibi-desk"
+      }
+    },
+    {
+      "id": "resource-miner",
+      "chain": "resources",
+      "label_kind": "synthetic",
+      "short": "Resource Miner projection",
+      "text": "Resource Miner is a public-source projection only; Resource Brokerage has no implementation in this repository.",
+      "rule": {
+        "type": "attested",
+        "item": "resource-miner"
+      }
+    },
+    {
+      "id": "no-integration",
+      "chain": "resources",
+      "label_kind": "not-found",
+      "short": "Router/Graph/TMS/Reflex/SCVC/ACAT",
+      "text": "Not present in this repository (LOCAL ABSENT). Several exist in humanaios-ui/operations (CROSS-REPO) and none is integrated here.",
+      "rule": {
+        "type": "attested",
+        "item": "no-integration"
+      }
+    },
+    {
+      "id": "staging",
+      "chain": "resources",
+      "label_kind": "proposed",
+      "short": "Isolated staging environment",
+      "text": "Isolated staging preparation is authorized; an isolated staging environment is not established.",
+      "rule": {
+        "type": "attested",
+        "item": "staging"
+      }
+    },
+    {
+      "id": "restoration",
+      "chain": "resources",
+      "label_kind": "synthetic",
+      "short": "Rollback and restore rehearsal",
+      "text": "Apex rollback checkpoint is recorded; database restore is rehearsed only in draft PR #29 on synthetic data.",
+      "rule": {
+        "type": "attested",
+        "item": "restoration"
+      }
+    },
+    {
+      "id": "prs",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Open pull requests",
+      "text": "Open pull requests observed through the GitHub API.",
+      "rule": {
+        "type": "prs_open"
+      }
+    },
+    {
+      "id": "issues",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Open issues",
+      "text": "Open issues observed through the GitHub API.",
+      "rule": {
+        "type": "issues_open"
+      }
+    },
+    {
+      "id": "mvp-features",
+      "chain": "implementation",
+      "label_kind": "native",
+      "short": "M0-M9 features (README claim)",
+      "text": "Search, city pages, listing, portfolio, booking request and moderation are described as working; isolated replay R07-R11 is NOT RUN.",
+      "rule": {
+        "type": "attested",
+        "item": "mvp-features"
+      },
+      "depends_on": [
+        "app-tree",
+        "ci-head"
+      ]
+    },
+    {
+      "id": "cities",
+      "chain": "implementation",
+      "label_kind": "native",
+      "short": "Two-city scope in code",
+      "text": "City scope is limited to Phoenix and Fort Walton Beach.",
+      "rule": {
+        "type": "attested",
+        "item": "cities"
+      }
+    },
+    {
+      "id": "notices",
+      "chain": "implementation",
+      "label_kind": "native",
+      "short": "Booking notice evidence (#11)",
+      "text": "Booking notification claims: fix merged, issue open, delivery unverified.",
+      "rule": {
+        "type": "attested",
+        "item": "notices"
+      }
+    },
+    {
+      "id": "drip",
+      "chain": "implementation",
+      "label_kind": "native",
+      "short": "DRIP E0 guidance",
+      "text": "DRIP E0 private artist preview merged; human acceptance and real use are UNKNOWN.",
+      "rule": {
+        "type": "attested",
+        "item": "drip"
+      }
+    },
+    {
+      "id": "coop-research",
+      "chain": "implementation",
+      "label_kind": "not-found",
+      "short": "Cooperative research",
+      "text": "No cooperative-research artifact on main beyond the IBI desk.",
+      "rule": {
+        "type": "attested",
+        "item": "coop-research"
+      }
+    },
+    {
+      "id": "local-tests",
+      "chain": "tests",
+      "label_kind": "native",
+      "short": "Local tests (48 + 97)",
+      "text": "Local test runs at the observed revision; not hosted CI and not acceptance.",
+      "rule": {
+        "type": "attested",
+        "item": "local-tests"
+      }
+    },
+    {
+      "id": "ci-head",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "Hosted CI at exact observed head",
+      "text": "CI, CodeQL, Public landing checks and the pilot check must have run on exactly the observed SHA.",
+      "rule": {
+        "type": "ci_workflows",
+        "names": [
+          "CI",
+          "CodeQL",
+          "Public landing checks",
+          "FLTA bounded pilot checks"
+        ]
+      }
+    },
+    {
+      "id": "pages-fail",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "Legacy Pages deployment run",
+      "text": "The GitHub Pages build and deployment run failed at the observed head; Pages is not the intended host.",
+      "rule": {
+        "type": "workflow_failure",
+        "name": "pages build and deployment"
+      }
+    },
+    {
+      "id": "protection",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "Default branch protection",
+      "text": "Default branch protection as reported by the GitHub API.",
+      "rule": {
+        "type": "branch_protection"
+      }
+    },
+    {
+      "id": "pr-ci",
+      "template": "pr",
+      "chain": "tests",
+      "label_kind": "operational",
+      "short": "PR #{n} CI at its head",
+      "text": "Checks reported for the exact head of PR #{n}.",
+      "rule": {
+        "type": "pr_ci"
+      }
+    },
+    {
+      "id": "pr-thr",
+      "template": "pr",
+      "chain": "findings",
+      "label_kind": "operational",
+      "short": "PR #{n} review threads",
+      "text": "Unresolved review threads and review decision of PR #{n}.",
+      "rule": {
+        "type": "pr_threads"
+      }
+    },
+    {
+      "id": "pr28-body",
+      "chain": "findings",
+      "label_kind": "operational",
+      "short": "PR #28 description vs head CI",
+      "text": "Self-reported CI in the PR #28 description conflicts with the observed head.",
+      "rule": {
+        "type": "attested",
+        "item": "pr28-body"
+      }
+    },
+    {
+      "id": "counts",
+      "chain": "findings",
+      "label_kind": "native",
+      "short": "Test counts by revision",
+      "text": "Conflicting test counts are reconciled by revision.",
+      "rule": {
+        "type": "attested",
+        "item": "counts"
+      }
+    },
+    {
+      "id": "supply-phx",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Phoenix published listings",
+      "text": "Published Phoenix listings against the 25 target.",
+      "rule": {
+        "type": "measurement",
+        "key": "supply-phoenix"
+      }
+    },
+    {
+      "id": "supply-fwb",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Fort Walton Beach listings",
+      "text": "Published Fort Walton Beach listings against the 10 target.",
+      "rule": {
+        "type": "measurement",
+        "key": "supply-fwb"
+      }
+    },
+    {
+      "id": "artists",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Real artists onboarded",
+      "text": "Actual artist onboarding.",
+      "rule": {
+        "type": "measurement",
+        "key": "artist-onboarding"
+      }
+    },
+    {
+      "id": "bookings",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Real booking requests",
+      "text": "Real non-team booking requests.",
+      "rule": {
+        "type": "measurement",
+        "key": "real-bookings"
+      }
+    },
+    {
+      "id": "benefit",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Actual human benefit",
+      "text": "Actual human benefit.",
+      "rule": {
+        "type": "measurement",
+        "key": "human-benefit"
+      }
+    },
+    {
+      "id": "net",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Net resource benefit",
+      "text": "Net resource benefit.",
+      "rule": {
+        "type": "measurement",
+        "key": "net-resource-benefit"
+      }
+    },
+    {
+      "id": "gates-passed",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Release gates passed of 59",
+      "text": "Number of release gates passed.",
+      "rule": {
+        "type": "measurement",
+        "key": "gates-passed"
+      }
+    },
+    {
+      "id": "az-coming",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: Coming Soon",
+      "text": "Authorization for the public Coming Soon route.",
+      "rule": {
+        "type": "authorization",
+        "key": "coming-soon"
+      }
+    },
+    {
+      "id": "az-lab",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: private lab",
+      "text": "Authorization for private laboratory access.",
+      "rule": {
+        "type": "authorization",
+        "key": "private-lab"
+      }
+    },
+    {
+      "id": "az-beta",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: beta invitations",
+      "text": "Authorization for protected beta invitations.",
+      "rule": {
+        "type": "authorization",
+        "key": "beta-invites"
+      }
+    },
+    {
+      "id": "az-prod",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: production",
+      "text": "Authorization for production marketplace release.",
+      "rule": {
+        "type": "authorization",
+        "key": "production"
+      }
+    },
+    {
+      "id": "s-coming",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Public Coming Soon",
+      "text": "Surface 1: public Coming Soon.",
+      "rule": {
+        "type": "attested",
+        "item": "coming-soon-live"
+      },
+      "depends_on": [
+        "az-coming"
+      ]
+    },
+    {
+      "id": "s-lab",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Private research laboratory",
+      "text": "Surface 2: private research laboratory.",
+      "rule": {
+        "type": "attested",
+        "item": "private-lab-live"
+      },
+      "depends_on": [
+        "az-lab"
+      ]
+    },
+    {
+      "id": "s-beta",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Protected marketplace beta",
+      "text": "Surface 3: protected marketplace beta.",
+      "rule": {
+        "type": "attested",
+        "item": "beta-live"
+      },
+      "depends_on": [
+        "az-beta"
+      ]
+    },
+    {
+      "id": "s-prod",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Production release",
+      "text": "Surface 4: production marketplace release.",
+      "rule": {
+        "type": "attested",
+        "item": "production-live"
+      },
+      "depends_on": [
+        "az-prod"
+      ]
+    },
+    {
+      "id": "indep",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Independent verification",
+      "text": "Independent release review.",
+      "rule": {
+        "type": "attested",
+        "item": "indep-review"
+      }
+    },
+    {
+      "id": "human",
+      "chain": "outcomes",
+      "label_kind": "operational",
+      "short": "Human acceptance",
+      "text": "Owner acceptance decision.",
+      "rule": {
+        "type": "attested",
+        "item": "human-accept"
+      }
+    },
+    {
+      "id": "az-staging",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: staging preparation",
+      "text": "Champion authorization to prepare isolated staging (preparation only).",
+      "rule": {
+        "type": "authorization",
+        "key": "staging-prep"
+      }
+    },
+    {
+      "id": "az-h7",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: H7 replay",
+      "text": "Conditional authorization for the bounded H7 account-lifecycle replay.",
+      "rule": {
+        "type": "authorization",
+        "key": "h7-replay"
+      }
+    },
+    {
+      "id": "az-retention",
+      "chain": "tasks",
+      "label_kind": "operational",
+      "short": "Authorization: retention",
+      "text": "Scoped retention direction for test data; enforcement unverified.",
+      "rule": {
+        "type": "authorization",
+        "key": "retention"
+      }
+    }
+  ],
+  "ladder": [
+    {
+      "level": "Implemented",
+      "claim": "app-tree"
+    },
+    {
+      "level": "Locally tested",
+      "claim": "local-tests"
+    },
+    {
+      "level": "Hosted CI tested",
+      "claim": "ci-head"
+    },
+    {
+      "level": "Independently verified",
+      "claim": "indep"
+    },
+    {
+      "level": "Human accepted",
+      "claim": "human"
+    },
+    {
+      "level": "Authorized for deployment",
+      "claim": "az-prod"
+    },
+    {
+      "level": "Actual human benefit",
+      "claim": "benefit"
+    },
+    {
+      "level": "Net resource benefit",
+      "claim": "net"
+    }
+  ],
+  "surfaces": [
+    {
+      "name": "Public Coming Soon",
+      "claim": "s-coming"
+    },
+    {
+      "name": "Private research lab",
+      "claim": "s-lab"
+    },
+    {
+      "name": "Protected marketplace beta",
+      "claim": "s-beta"
+    },
+    {
+      "name": "Production release",
+      "claim": "s-prod"
+    }
+  ],
+  "actions": [
+    {
+      "id": "a1",
+      "actor": "agent",
+      "claim": "pr-ci:29",
+      "text": "Establish cause of the failed rls check on PR #29 at its head",
+      "critical": true
+    },
+    {
+      "id": "a2",
+      "actor": "agent",
+      "claim": "pr-thr:28",
+      "text": "Address the unresolved review thread on PR #28",
+      "critical": true
+    },
+    {
+      "id": "a3",
+      "actor": "human",
+      "claim": "indep",
+      "text": "Independent review of the protected-beta candidate (PR #28)",
+      "critical": true
+    },
+    {
+      "id": "a4",
+      "actor": "human",
+      "claim": "staging",
+      "text": "Identify or authorize an isolated staging project",
+      "critical": true
+    },
+    {
+      "id": "a5",
+      "actor": "agent",
+      "claim": "mvp-features",
+      "text": "Replay R07-R11 on isolated staging at an exact SHA",
+      "critical": true
+    },
+    {
+      "id": "a6",
+      "actor": "human",
+      "claim": "protection",
+      "text": "Configure default-branch protection and required checks",
+      "critical": false
+    },
+    {
+      "id": "a7",
+      "actor": "human",
+      "claim": "pr-thr:25",
+      "text": "Triage the unresolved review threads on PR #25",
+      "critical": false
+    },
+    {
+      "id": "a8",
+      "actor": "agent",
+      "claim": "notices",
+      "text": "Verify the #11 correction on staging, then update the issue",
+      "critical": false
+    },
+    {
+      "id": "a9",
+      "actor": "human",
+      "claim": "pages-fail",
+      "text": "Decide whether to disable the legacy Pages deployment",
+      "critical": false
+    },
+    {
+      "id": "a10",
+      "actor": "human",
+      "claim": "human",
+      "text": "Owner release decision after independent evidence",
+      "critical": false
+    }
+  ],
+  "hooks": [
+    {
+      "event": "New commit on default branch",
+      "github": "push (main)",
+      "kinds": [
+        "repo",
+        "ci",
+        "docs",
+        "tests"
+      ]
+    },
+    {
+      "event": "Changed PR head",
+      "github": "pull_request (synchronize)",
+      "kinds": [
+        "prs"
+      ]
+    },
+    {
+      "event": "CI completion or failure",
+      "github": "workflow_run (completed)",
+      "kinds": [
+        "ci",
+        "prs"
+      ]
+    },
+    {
+      "event": "Review finding",
+      "github": "pull_request_review, pull_request_review_comment",
+      "kinds": [
+        "prs"
+      ]
+    },
+    {
+      "event": "Resolved issue",
+      "github": "issues",
+      "kinds": [
+        "issues"
+      ]
+    },
+    {
+      "event": "Changed authorization",
+      "github": "none native; push touching attestations",
+      "kinds": [
+        "authorizations"
+      ]
+    },
+    {
+      "event": "Resource availability change",
+      "github": "none native; push touching attestations",
+      "kinds": [
+        "resources"
+      ]
+    },
+    {
+      "event": "Experiment result",
+      "github": "none native; push touching attestations",
+      "kinds": [
+        "experiments"
+      ]
+    },
+    {
+      "event": "Human outcome observation",
+      "github": "none native; push touching attestations",
+      "kinds": [
+        "outcomes"
+      ]
+    }
+  ]
+}

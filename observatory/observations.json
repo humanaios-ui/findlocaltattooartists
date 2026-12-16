@@ -1,0 +1,630 @@
+{
+  "schema": "flta-observations/2",
+  "repo": "humanaios-ui/findlocaltattooartists",
+  "observed_at": "2026-12-06T22:49:16.807Z",
+  "completed_at": "2026-12-06T22:49:23.310Z",
+  "repo_state": {
+    "default_branch": "main",
+    "head_sha": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+    "head_sha_end": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+    "branch_protected": false
+  },
+  "collector": {
+    "revision": "2fb8da13639c5db36e0aae238d74eae8eab7383e",
+    "clean": true
+  },
+  "collection": {
+    "complete": true,
+    "head_stable": true,
+    "requests": 18,
+    "timings_ms": {
+      "collection": 6503
+    },
+    "collections": {
+      "workflow_runs": {
+        "cap": 200,
+        "total_available": 5,
+        "inspected": 5,
+        "omitted": 0,
+        "inaccessible": 0,
+        "total_exact": true,
+        "complete": true
+      },
+      "prs": {
+        "cap": 100,
+        "total_available": 6,
+        "inspected": 6,
+        "omitted": 0,
+        "inaccessible": 0,
+        "total_exact": true,
+        "complete": true
+      },
+      "review_threads": {
+        "cap": 200,
+        "total_available": 32,
+        "inspected": 32,
+        "omitted": 0,
+        "inaccessible": 0,
+        "total_exact": true,
+        "complete": true
+      },
+      "check_runs": {
+        "cap": 200,
+        "total_available": 56,
+        "inspected": 56,
+        "omitted": 0,
+        "inaccessible": 0,
+        "total_exact": true,
+        "complete": true
+      },
+      "issues": {
+        "cap": 200,
+        "total_available": 3,
+        "inspected": 3,
+        "omitted": 0,
+        "inaccessible": 0,
+        "total_exact": true,
+        "complete": true
+      }
+    }
+  },
+  "ci": {
+    "head_sha": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+    "runs": [
+      {
+        "name": "pages build and deployment",
+        "event": "dynamic",
+        "conclusion": "failure",
+        "status": "completed",
+        "head_sha": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+        "run_id": 47659484631
+      },
+      {
+        "name": "CI",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "head_sha": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+        "run_id": 47659487313
+      },
+      {
+        "name": "Public landing checks",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "head_sha": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+        "run_id": 47659487363
+      },
+      {
+        "name": "CodeQL",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "head_sha": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+        "run_id": 47659487426
+      },
+      {
+        "name": "FLTA bounded pilot checks",
+        "event": "schedule",
+        "conclusion": "success",
+        "status": "completed",
+        "head_sha": "2ce5e340bb8a99a3bd27f4c50bab4d0c60e47e99",
+        "run_id": 47681598449
+      }
+    ]
+  },
+  "prs": [
+    {
+      "number": 18,
+      "title": "FLTA-MARKETING-STACK-E0 — draft marketing stack, ten concepts and foundation review",
+      "draft": false,
+      "head_sha": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28",
+      "review_decision": "CHANGES_REQUESTED",
+      "threads": {
+        "total_available": 12,
+        "inspected": 12,
+        "unresolved": 1,
+        "outdated": 11,
+        "unresolved_outdated": 1,
+        "complete": true
+      },
+      "check_runs": {
+        "total_available": 10,
+        "inspected": 10,
+        "complete": true,
+        "runs": [
+          {
+            "name": "Workers Builds: findlocaltattooartists",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28"
+          },
+          {
+            "name": "CodeQL",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28"
+          },
+          {
+            "name": "CodeRabbit",
+            "status": "completed",
+            "conclusion": "neutral",
+            "head_sha": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28"
+          },
+          {
+            "name": "cloudflare-build",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28"
+          },
+          {
+            "name": "rls",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28"
+          },
+          {
+            "name": "build",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28"
+          },
+          {
+            "name": "vhs-browser",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28"
+          },
+          {
+            "name": "analyze",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28"
+          },
+          {
+            "name": "public-landing",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28"
+          },
+          {
+            "name": "vhs-offline",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28"
+          }
+        ]
+      },
+      "combined_status": {
+        "state": "pending",
+        "sha": "30d8df7b75dca650acd7c77d443a44d0cb3a0e28",
+        "total_count": 0
+      }
+    },
+    {
+      "number": 21,
+      "title": "Synchronize private review Access issuer",
+      "draft": false,
+      "head_sha": "fb15797559d14bf5f0510d9ce40feebc821dd231",
+      "review_decision": "NONE",
+      "threads": {
+        "total_available": 1,
+        "inspected": 1,
+        "unresolved": 1,
+        "outdated": 0,
+        "unresolved_outdated": 0,
+        "complete": true
+      },
+      "check_runs": {
+        "total_available": 9,
+        "inspected": 9,
+        "complete": true,
+        "runs": [
+          {
+            "name": "copilot-pull-request-reviewer",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "fb15797559d14bf5f0510d9ce40feebc821dd231"
+          },
+          {
+            "name": "CodeQL",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "fb15797559d14bf5f0510d9ce40feebc821dd231"
+          },
+          {
+            "name": "Workers Builds: findlocaltattooartists",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "fb15797559d14bf5f0510d9ce40feebc821dd231"
+          },
+          {
+            "name": "CodeRabbit",
+            "status": "completed",
+            "conclusion": "neutral",
+            "head_sha": "fb15797559d14bf5f0510d9ce40feebc821dd231"
+          },
+          {
+            "name": "rls",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "fb15797559d14bf5f0510d9ce40feebc821dd231"
+          },
+          {
+            "name": "cloudflare-build",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "fb15797559d14bf5f0510d9ce40feebc821dd231"
+          },
+          {
+            "name": "public-landing",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "fb15797559d14bf5f0510d9ce40feebc821dd231"
+          },
+          {
+            "name": "build",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "fb15797559d14bf5f0510d9ce40feebc821dd231"
+          },
+          {
+            "name": "analyze",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "fb15797559d14bf5f0510d9ce40feebc821dd231"
+          }
+        ]
+      },
+      "combined_status": {
+        "state": "pending",
+        "sha": "fb15797559d14bf5f0510d9ce40feebc821dd231",
+        "total_count": 0
+      }
+    },
+    {
+      "number": 25,
+      "title": "Z1 Tattoo Heritage Band E1: styles, artist lineage and DRIP research",
+      "draft": false,
+      "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3",
+      "review_decision": "CHANGES_REQUESTED",
+      "threads": {
+        "total_available": 13,
+        "inspected": 13,
+        "unresolved": 13,
+        "outdated": 0,
+        "unresolved_outdated": 0,
+        "complete": true
+      },
+      "check_runs": {
+        "total_available": 17,
+        "inspected": 17,
+        "complete": true,
+        "runs": [
+          {
+            "name": "Workers Builds: findlocaltattooartists",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "CodeQL",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "CodeRabbit",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "rls",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "build",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "cloudflare-build",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "frozen-motion-comparison",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "analyze",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "synthetic-replay",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "readonly-ibi-thb",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "public-landing",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "audited-history",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "transmission-context",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "audited-history",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "readonly-ibi-thb",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "frozen-motion-comparison",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          },
+          {
+            "name": "transmission-context",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3"
+          }
+        ]
+      },
+      "combined_status": {
+        "state": "pending",
+        "sha": "678da0da03cdf6e054926cc5ac07899ab6f39cc3",
+        "total_count": 0
+      }
+    },
+    {
+      "number": 28,
+      "title": "Private beta: invite-only artist signup, Champion operations guide, requirements matrix",
+      "draft": false,
+      "head_sha": "eea3a4514671d037074d2308bf53469007985324",
+      "review_decision": "CHANGES_REQUESTED",
+      "threads": {
+        "total_available": 6,
+        "inspected": 6,
+        "unresolved": 1,
+        "outdated": 4,
+        "unresolved_outdated": 1,
+        "complete": true
+      },
+      "check_runs": {
+        "total_available": 10,
+        "inspected": 10,
+        "complete": true,
+        "runs": [
+          {
+            "name": "Workers Builds: findlocaltattooartists",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "eea3a4514671d037074d2308bf53469007985324"
+          },
+          {
+            "name": "CodeQL",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "eea3a4514671d037074d2308bf53469007985324"
+          },
+          {
+            "name": "public-landing",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "eea3a4514671d037074d2308bf53469007985324"
+          },
+          {
+            "name": "smoke",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "eea3a4514671d037074d2308bf53469007985324"
+          },
+          {
+            "name": "analyze",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "eea3a4514671d037074d2308bf53469007985324"
+          },
+          {
+            "name": "cloudflare-build",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "eea3a4514671d037074d2308bf53469007985324"
+          },
+          {
+            "name": "rls",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "eea3a4514671d037074d2308bf53469007985324"
+          },
+          {
+            "name": "invited-journey",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "eea3a4514671d037074d2308bf53469007985324"
+          },
+          {
+            "name": "build",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "eea3a4514671d037074d2308bf53469007985324"
+          },
+          {
+            "name": "CodeRabbit",
+            "status": "completed",
+            "conclusion": "neutral",
+            "head_sha": "eea3a4514671d037074d2308bf53469007985324"
+          }
+        ]
+      },
+      "combined_status": {
+        "state": "pending",
+        "sha": "eea3a4514671d037074d2308bf53469007985324",
+        "total_count": 0
+      }
+    },
+    {
+      "number": 29,
+      "title": "[FLTA] Staging preflight E0 — isolated restore rehearsal and closed beta candidate",
+      "draft": true,
+      "head_sha": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042",
+      "review_decision": "NONE",
+      "threads": {
+        "total_available": 0,
+        "inspected": 0,
+        "unresolved": 0,
+        "outdated": 0,
+        "unresolved_outdated": 0,
+        "complete": true
+      },
+      "check_runs": {
+        "total_available": 9,
+        "inspected": 9,
+        "complete": true,
+        "runs": [
+          {
+            "name": "Workers Builds: findlocaltattooartists",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042"
+          },
+          {
+            "name": "CodeQL",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042"
+          },
+          {
+            "name": "cloudflare-build",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042"
+          },
+          {
+            "name": "rls",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042"
+          },
+          {
+            "name": "build",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042"
+          },
+          {
+            "name": "invited-journey",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042"
+          },
+          {
+            "name": "staging-restore-rehearsal",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042"
+          },
+          {
+            "name": "public-landing",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042"
+          },
+          {
+            "name": "analyze",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042"
+          }
+        ]
+      },
+      "combined_status": {
+        "state": "pending",
+        "sha": "77cd5641cb1561bb0c06b0ab2ae99cec0f64e042",
+        "total_count": 0
+      }
+    },
+    {
+      "number": 30,
+      "title": "Product Observatory E0: evidence dashboard + disabled refresh workflow",
+      "draft": true,
+      "head_sha": "8e9acda19440b057360dd1b30b5a35b8b73b85db",
+      "review_decision": "NONE",
+      "threads": {
+        "total_available": 0,
+        "inspected": 0,
+        "unresolved": 0,
+        "outdated": 0,
+        "unresolved_outdated": 0,
+        "complete": true
+      },
+      "check_runs": {
+        "total_available": 1,
+        "inspected": 1,
+        "complete": true,
+        "runs": [
+          {
+            "name": "Workers Builds: findlocaltattooartists",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": "8e9acda19440b057360dd1b30b5a35b8b73b85db"
+          }
+        ]
+      },
+      "combined_status": {
+        "state": "pending",
+        "sha": "8e9acda19440b057360dd1b30b5a35b8b73b85db",
+        "total_count": 0
+      }
+    }
+  ],
+  "issues": [
+    {
+      "number": 1,
+      "title": "MVP tracking: two-city owned marketplace (Phoenix + Fort Walton Beach)"
+    },
+    {
+      "number": 9,
+      "title": "FLTA — Production Readiness and Design Convergence"
+    },
+    {
+      "number": 11,
+      "title": "Booking notices overstate email delivery evidence"
+    }
+  ]
+}
