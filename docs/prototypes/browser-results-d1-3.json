@@ -1,0 +1,168 @@
+{
+  "sha256": "1e5e6d6fb5aaed78ecedbe0f7972a4e94e74628f3cbe2718016bc6e944e06b14",
+  "results": [
+    [
+      "startup visible only if unavailable",
+      "PASS"
+    ],
+    [
+      "mobile no overflow and defaults empty",
+      "PASS"
+    ],
+    [
+      "sound manual and WAV metadata",
+      "PASS"
+    ],
+    [
+      "art PNG",
+      "PASS"
+    ],
+    [
+      "mock PNG",
+      "PASS"
+    ],
+    [
+      "lesson fixed and labeled",
+      "PASS"
+    ],
+    [
+      "actual native secure browser WebCrypto",
+      "BLOCKED"
+    ],
+    [
+      "insecure register and sidecar held",
+      "PASS"
+    ],
+    [
+      "real checkbox invalidates",
+      "PASS"
+    ],
+    [
+      "sound regeneration invalidates all binding",
+      "PASS"
+    ],
+    [
+      "programmatic state tamper rejects export",
+      "PASS"
+    ],
+    [
+      "reset clears state",
+      "PASS"
+    ],
+    [
+      "cancel and retry no stale output",
+      "PASS"
+    ],
+    [
+      "actual video decodes",
+      "PASS"
+    ],
+    [
+      "purpose change invalidates video",
+      "PASS"
+    ],
+    [
+      "persisted restore clears media and bindings",
+      "PASS"
+    ],
+    [
+      "no unexpected network or script errors",
+      "PASS"
+    ],
+    [
+      "test digest adapter: real downloaded sidecar and register match bytes",
+      "PASS"
+    ],
+    [
+      "digest unavailable visible and held",
+      "PASS"
+    ],
+    [
+      "scripts disabled workspace hidden",
+      "PASS"
+    ],
+    [
+      "script hash drift workspace hidden",
+      "PASS"
+    ],
+    [
+      "missing required element workspace hidden",
+      "PASS"
+    ],
+    [
+      "frame workspace hidden scripts=True",
+      "PASS"
+    ],
+    [
+      "frame workspace hidden scripts=False",
+      "PASS"
+    ],
+    [
+      "PNG null",
+      "PASS"
+    ],
+    [
+      "capture unavailable",
+      "PASS"
+    ],
+    [
+      "codec unavailable",
+      "PASS"
+    ],
+    [
+      "unified playback/download ownership and idempotent reset",
+      "PASS"
+    ],
+    [
+      "pending digest invalidated by page exit",
+      "PASS"
+    ],
+    [
+      "digest rejection fails loud and holds register",
+      "PASS"
+    ],
+    [
+      "start failure releases tracks",
+      "PASS"
+    ],
+    [
+      "recorder error releases tracks",
+      "PASS"
+    ],
+    [
+      "byte budget releases tracks",
+      "PASS"
+    ],
+    [
+      "stop throws releases tracks",
+      "PASS"
+    ],
+    [
+      "missing stop callback releases tracks",
+      "PASS"
+    ],
+    [
+      "complete draw coverage (mock recorder)",
+      "PASS"
+    ],
+    [
+      "skipped lesson scene (mock recorder)",
+      "PASS"
+    ],
+    [
+      "skipped disclosure (mock recorder)",
+      "PASS"
+    ]
+  ],
+  "pass": 37,
+  "fail": 0,
+  "blocked": 1,
+  "not_tested": [
+    "real file navigation",
+    "actual HTTP host framing/auth",
+    "native bfcache navigation",
+    "Safari/iOS",
+    "independent reviewer"
+  ],
+  "aborted": false
+}
